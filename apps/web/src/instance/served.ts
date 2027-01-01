@@ -19,3 +19,16 @@ export function served(page: Document = document): Served {
   if (!found) throw new Error("This app has to be served by its server, which says whose it is.");
   return JSON.parse(found) as Served;
 }
+
+const allowedProtocols = new Set(["https:", "http:", "mailto:"]);
+
+/** Returns a normalised link if its scheme is safe for navigation, or `undefined` otherwise. */
+export function safeLink(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url);
+    return allowedProtocols.has(parsed.protocol) ? parsed.href : undefined;
+  } catch {
+    return undefined;
+  }
+}

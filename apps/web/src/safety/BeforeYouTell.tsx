@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { instance } from "../instance";
+import { instance, safeLink } from "../instance";
 import { missing } from "./published";
 import "./safety.css";
 import { listIn } from "../shared/formats";
@@ -26,7 +26,7 @@ export function BeforeYouTell() {
           <ul className="safety__read">
             {links.map((key) => (
               <li key={key}>
-                <a href={instance.links[key]}>{t(`footer.${key}`)}</a>
+                <a href={safeLink(instance.links[key])}>{t(`footer.${key}`)}</a>
               </li>
             ))}
           </ul>

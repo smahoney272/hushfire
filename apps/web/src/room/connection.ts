@@ -556,10 +556,10 @@ export class RoomConnection {
       this.#set({ refused: outcome === "accepted" ? undefined : outcome.refused.reason });
     } else if ("blocked" in message) {
       const { reference, refused } = message.blocked;
-      this.#blocks.get(reference)?.(refused ?? "blocked");
+      this.#resolve(this.#blocks, reference, refused ?? "blocked");
     } else if ("thanked" in message) {
       const { reference, refused } = message.thanked;
-      this.#thanks.get(reference)?.(refused ?? "thanked");
+      this.#resolve(this.#thanks, reference, refused ?? "thanked");
     } else if ("renamed" in message) {
       const { reference, refused } = message.renamed;
       if (!refused) {
@@ -567,10 +567,12 @@ export class RoomConnection {
         const others = this.#state.warnings?.filter((w) => w.kind !== "force-rename");
         this.#set({ warnings: others });
       }
-      this.#renames.get(reference)?.(refused ? { refused } : { joined: null });
+      this.#resolve(this.#renames, reference, refused ? { refused } : { joined: null });
     } else if ("reported" in message) {
       const { reference, refused, report } = message.reported;
-      this.#reports.get(reference)?.(
+      this.#resolve(
+        this.#reports,
+        reference,
         refused || report === undefined ? { refused: refused ?? "unavailable" } : { kept: report },
       );
     } else if ("closed" in message) {
@@ -604,7 +606,7 @@ export class RoomConnection {
       this.#set({ corrected: message.corrected });
     } else if ("handed" in message) {
       const { reference, refused } = message.handed;
-      this.#handings.get(reference)?.(refused ?? "done");
+      this.#resolve(this.#handings, reference, refused ?? "done");
     } else if ("decided" in message) {
       this.#set({ decided: message.decided.by });
     } else if ("answer" in message) {
@@ -636,10 +638,17 @@ export class RoomConnection {
       this.#comings.shift()?.({ refused: message["voice-refused"].reason });
     } else if ("sent" in message) {
       const { reference, refused } = message.sent;
-      this.#sayings.get(reference)?.(refused ?? "sent");
+      this.#resolve(this.#sayings, reference, refused ?? "sent");
     } else {
       this.#set({ chat: hearChat(this.#state.chat, message) });
     }
+  }
+
+  /** Calls a pending request callback by numeric reference. */
+  #resolve<T>(pending: Map<number, (outcome: T) => void>, reference: number, outcome: T) {
+    if (typeof reference !== "number") return;
+    const callback = pending.get(reference);
+    if (typeof callback === "function") callback(outcome);
   }
 
   /** The connection dropped. What was on its way may not have arrived, and the screen will tell. */
