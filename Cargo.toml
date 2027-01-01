@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0-rc.1"
 edition = "2024"
 rust-version = "1.100"
 # Default license for workspace crates. The engine and schema crates override this with Apache-2.0
@@ -17,15 +17,15 @@ authors = ["Hushfire contributors"]
 # pure crates need them off; a crate that wants them turns them back on.
 [workspace.dependencies]
 futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
-hushfire-board = { path = "crates/hushfire-board", version = "0.0.0" }
-hushfire-engine = { path = "crates/hushfire-engine", version = "0.0.0" }
-hushfire-games = { path = "crates/hushfire-games", version = "0.0.0" }
-hushfire-maker = { path = "crates/hushfire-maker", version = "0.0.0" }
-hushfire-packs = { path = "crates/hushfire-packs", version = "0.0.0" }
-hushfire-scenario = { path = "crates/hushfire-scenario", version = "0.0.0" }
-hushfire-schema = { path = "crates/hushfire-schema", version = "0.0.0" }
-hushfire-sim = { path = "crates/hushfire-sim", version = "0.0.0" }
-hushfire-stdlib = { path = "crates/hushfire-stdlib", version = "0.0.0" }
+hushfire-board = { path = "crates/hushfire-board", version = "0.1.0-rc.1" }
+hushfire-engine = { path = "crates/hushfire-engine", version = "0.1.0-rc.1" }
+hushfire-games = { path = "crates/hushfire-games", version = "0.1.0-rc.1" }
+hushfire-maker = { path = "crates/hushfire-maker", version = "0.1.0-rc.1" }
+hushfire-packs = { path = "crates/hushfire-packs", version = "0.1.0-rc.1" }
+hushfire-scenario = { path = "crates/hushfire-scenario", version = "0.1.0-rc.1" }
+hushfire-schema = { path = "crates/hushfire-schema", version = "0.1.0-rc.1" }
+hushfire-sim = { path = "crates/hushfire-sim", version = "0.1.0-rc.1" }
+hushfire-stdlib = { path = "crates/hushfire-stdlib", version = "0.1.0-rc.1" }
 insta = { version = "1.49", features = ["json"] }
 proptest = "1.12"
 schemars = { version = "1.2", default-features = false, features = ["derive", "std"] }

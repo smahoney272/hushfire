@@ -1886,7 +1886,7 @@ checksum = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"
 
 [[package]]
 name = "hushfire-board"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-engine",
  "hushfire-games",
@@ -1901,7 +1901,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-engine"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-engine",
  "insta",
@@ -1916,7 +1916,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-games"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-engine",
  "hushfire-packs",
@@ -1932,7 +1932,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-maker"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-board",
  "hushfire-engine",
@@ -1947,7 +1947,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-packs"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-schema",
  "proptest",
@@ -1958,7 +1958,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-scenario"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-engine",
  "hushfire-games",
@@ -1975,7 +1975,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-schema"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "fluent-syntax",
  "hushfire-engine",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-server"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-sim"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "bytes",
  "futures-util",
@@ -2064,7 +2064,7 @@ dependencies = [
 
 [[package]]
 name = "hushfire-stdlib"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "hushfire-engine",
  "insta",
