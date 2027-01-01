@@ -1,0 +1,5 @@
+players: { min: 5, max: 7 }
+roles: [lamplighter, watcher, shade]
+settings:
+  counts:
+    shade: 1

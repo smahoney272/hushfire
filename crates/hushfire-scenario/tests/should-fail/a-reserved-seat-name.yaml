@@ -1,0 +1,4 @@
+# fails: Narrator can't be a seat's name
+name: a seat named like a keyword
+game: toy
+seats: [Ana, Narrator]

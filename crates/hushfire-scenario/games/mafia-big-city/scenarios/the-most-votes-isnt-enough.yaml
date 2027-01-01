@@ -1,0 +1,36 @@
+name: half of the living isn't enough to vote anyone out
+game: mafia-big-city
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the mobster
+      - the Narrator deals Ben the mobster
+      - the Narrator deals Cai the detective
+      - the Narrator deals Dee the doctor
+      - the Narrator deals Eli the vigilante
+      - the Narrator deals Fay the drifter
+      - the Narrator deals Gus the citizen
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+    expect: { everyone: [it is night] }
+  - do:
+      - the Narrator sends the doctor back to sleep
+      - the Narrator sends the mafia back to sleep
+      - the Narrator sends the vigilante back to sleep
+      - the Narrator sends the detective back to sleep
+  - do:
+      - Ana votes for Gus
+      - Ben votes for Gus
+      - Cai votes for Gus
+      - Dee votes for Ana
+      - Eli votes for Ana
+    expect: { everyone: [it is day] }
+  - do: [the Narrator closes the vote]
+expect:
+  everyone: [the vote spared everyone, it is night]

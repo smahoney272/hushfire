@@ -1,0 +1,60 @@
+name: the twin-flame lures two players, and luring itself, it passes the flame to the thrall the Narrator picks
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - the Narrator ends the day's voting
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Ana+Eli,
+        the Narrator closes slot 3,
+      ]
+  - the Narrator answers Dee
+  - do: [the Narrator closes slot 4, the Narrator closes slot 5, the Narrator closes slot 6]
+  # The new twin-flame learns its role at dawn, with the deaths.
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+  - expect:
+      everyone: { sees: [it is day, Ana is dead, Eli is dead], not-sees: [the game is over] }
+      Dee: [Dee is the twin-flame]
+      Cai: { not-sees: [which role Dee holds] }
+  - the Narrator ends the day's voting
+  # The new twin-flame lures two more.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Dee lures Ben+Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+expect:
+  everyone: [Ben is dead, Cai is dead, the mire wins]

@@ -1,0 +1,18 @@
+name: nobody has to be the banker to stop someone borrowing
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to borrow, Ben lets it happen]
+    expect:
+      everyone: { not-sees: [Ana gained 2] }
+  - do: [Cai blocks as the banker, Ana believes it, Ben believes it]
+    expect:
+      everyone: { sees: [it's Ben to act], not-sees: [Ana gained 2] }
+  - do: [Ben chooses to borrow, Ana lets it happen, Cai lets it happen]
+    expect:
+      everyone: [Ben gained 2]

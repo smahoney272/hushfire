@@ -1,0 +1,35 @@
+# Readable phrases for Folk Mafia in the big city (content/official/mafia, setup big-city), used by
+# its scenarios. Each phrase stands for one line of the runner's core syntax
+# (docs/pack-authors/scenarios.md).
+actions:
+  # Setup: the Narrator deals by hand, checks, then reveals.
+  "the Narrator deals {seat} the {role}": "Narrator: setup assign seat {seat} role {role}"
+  "the Narrator reveals the roles": "Narrator: setup reveal"
+  "{seat} has seen their role": "{seat}: setup seen"
+  # Night: each step's seats choose, and the Narrator closes the step.
+  "{by} looks after {target}": "{by}: night-order choose {target}"
+  "{by} goes for {target}": "{by}: night-order choose {target}"
+  "{by} shoots {target}": "{by}: night-order choose {target}"
+  "{by} looks into {target}": "{by}: night-order choose {target}"
+  # Steps are numbered from 0: the doctor, the mafia, the vigilante, then the detective.
+  "the Narrator sends the doctor back to sleep": "Narrator: night-order close-slot 0"
+  "the Narrator sends the mafia back to sleep": "Narrator: night-order close-slot 1"
+  "the Narrator sends the vigilante back to sleep": "Narrator: night-order close-slot 2"
+  "the Narrator sends the detective back to sleep": "Narrator: night-order close-slot 3"
+  # Day.
+  "{by} votes for {target}": "{by}: vote vote {target}"
+  "the Narrator closes the vote": "Narrator: vote close"
+statements:
+  "{seat} is the {role}": "{seat} role is {role}"
+  "{seat} seems to be the mafia's": "{seat} team is mafia"
+  "{seat} seems to be the town's": "{seat} team is town"
+  "which side {seat} is on": "{seat} team"
+  "{seat} is dead": "{seat} alive is false"
+  "whether {seat} died": "{seat} alive"
+  "it is night": "phase is night"
+  "it is day": "phase is day"
+  "{seat} was voted out": "vote: executed seat {seat}"
+  "the vote spared everyone": "vote: no-execution"
+  "the town wins": "end-check: team-won team town"
+  "the mafia win": "end-check: team-won team mafia"
+  "the game is over": "game has ended"

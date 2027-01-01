@@ -1,0 +1,15 @@
+# cargo-nextest (https://nexte.st), which CI and `pnpm check` run the Rust tests with.
+
+# The slowest tests start first, so they don't begin last and keep the run going on their own.
+[[profile.default.overrides]]
+filter = "binary(simulated) | binary(screens) | binary(properties) | test(deadlines_end_by_themselves)"
+priority = 100
+
+# Each of these tests makes its own database in one shared Postgres, and starts a server on it. With
+# too many at once, some wait for a connection longer than they allow and fail.
+[test-groups]
+database = { max-threads = 6 }
+
+[[profile.default.overrides]]
+filter = "package(hushfire-server) & kind(test)"
+test-group = "database"

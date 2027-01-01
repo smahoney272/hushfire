@@ -1,0 +1,109 @@
+{
+  "roles": [
+    {
+      "id": "farmer",
+      "team": "village",
+      "category": "village",
+      "max-copies": 6
+    },
+    {
+      "id": "lookout",
+      "team": "village",
+      "category": "village"
+    },
+    {
+      "id": "healer",
+      "team": "village",
+      "category": "village"
+    },
+    {
+      "id": "hermit",
+      "team": "village",
+      "category": "village"
+    },
+    {
+      "id": "apprentice",
+      "team": "village",
+      "category": "village"
+    },
+    {
+      "id": "howler",
+      "team": "pack",
+      "category": "pack",
+      "max-copies": 4
+    },
+    {
+      "id": "ringleader",
+      "team": "pack",
+      "category": "pack",
+      "adjusts": [
+        {
+          "pack": 1,
+          "village": -1
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "5": {
+      "village": 4,
+      "pack": 1
+    },
+    "6": {
+      "village": 4,
+      "pack": 2
+    },
+    "7": {
+      "village": 5,
+      "pack": 2
+    },
+    "8": {
+      "village": 6,
+      "pack": 2
+    },
+    "9": {
+      "village": 6,
+      "pack": 3
+    },
+    "10": {
+      "village": 7,
+      "pack": 3
+    },
+    "11": {
+      "village": 8,
+      "pack": 3
+    },
+    "12": {
+      "village": 8,
+      "pack": 4
+    }
+  },
+  "constraints": [
+    {
+      "required": "lookout"
+    },
+    {
+      "excludes": ["healer", "hermit"]
+    },
+    {
+      "needs": {
+        "role": "apprentice",
+        "needs": "lookout"
+      }
+    }
+  ],
+  "shape": "circle",
+  "seat-rules": [
+    {
+      "never-next-to": {
+        "a": {
+          "team": "pack"
+        },
+        "b": {
+          "team": "pack"
+        }
+      }
+    }
+  ],
+  "teams-that-know-each-other": ["pack"]
+}

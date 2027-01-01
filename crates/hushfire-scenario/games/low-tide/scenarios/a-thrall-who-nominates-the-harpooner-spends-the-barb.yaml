@@ -1,0 +1,36 @@
+name: a thrall nominating the harpooner first is safe, and the barb is spent for the rest of the game
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [Dee nominates Ana]
+    expect: { everyone: { sees: [it is day], not-sees: [Dee is dead] } }
+  - do: [the Narrator closes the vote, "the Narrator ends the day's voting"]
+  - do: [the Narrator closes slot 0, the Narrator closes slot 1, the Narrator closes slot 2]
+  - do: [the Narrator closes slot 3, the Narrator closes slot 4, the Narrator closes slot 5]
+  - do: [the Narrator closes slot 6, the Narrator closes slot 7]
+  # The next day, a warden's nomination is no longer the first.
+  - do: [Cai nominates Ana]
+expect:
+  everyone: { sees: [it is day], not-sees: [Cai is dead] }

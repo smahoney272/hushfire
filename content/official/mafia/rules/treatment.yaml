@@ -1,0 +1,9 @@
+# A treated player survives an attack.
+game-abilities:
+  - ability:
+      id: treatment
+      trigger:
+        static:
+          query: defence
+          filter: { has: { on: { field: { of: arg, field: "0" } }, kind: treated } }
+          value: { int: 1 }

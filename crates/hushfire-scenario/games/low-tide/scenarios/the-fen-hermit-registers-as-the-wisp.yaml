@@ -1,0 +1,35 @@
+name: the Narrator may show the fen-hermit to the lanternkeeper as the wisp, and to the harpooner's harpoon
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the fen-hermit
+      - the Narrator deals Ben the harpooner
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the lanternkeeper
+      - the Narrator deals Eli the mire-brewer
+      - the Narrator deals Fay the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do: [the Narrator closes slot 0, the Narrator closes slot 1, the Narrator closes slot 2]
+  - do: [the Narrator closes slot 3, Dee looks at Ana+Cai, the Narrator closes slot 4]
+  # The hermit may be seen as the wisp, so the Narrator gives the answer.
+  - the Narrator answers true
+  - do: [the Narrator closes slot 5, the Narrator closes slot 6]
+    expect:
+      Dee: [the wisp is among the two]
+      Ana: { not-sees: [whether the wisp is among the two] }
+  # By day, the Narrator decides that the harpoon strikes the hermit as if it were the wisp.
+  - Ben throws the harpoon at Ana
+  - the Narrator decides the harpoon true
+expect:
+  everyone:
+    {
+      sees: [someone died by day, Ana is dead, it is day],
+      not-sees: [the mire wins, the lantern wins],
+    }

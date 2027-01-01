@@ -1,0 +1,26 @@
+name: five teams turned down in a row strand the caravan, and the raiders win
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Dee, Ana approves, Ben approves, Cai refuses, Dee refuses, Eli refuses]
+  - do: [Ben proposes Ben+Cai, Ana approves, Ben approves, Cai refuses, Dee refuses, Eli refuses]
+  - do: [Cai proposes Cai+Dee, Ana approves, Ben approves, Cai refuses, Dee refuses, Eli refuses]
+  - do: [Dee proposes Dee+Eli, Ana approves, Ben approves, Cai refuses, Dee refuses, Eli refuses]
+    expect:
+      everyone: { sees: [it is camp], not-sees: [the caravan is stranded] }
+  - do: [Eli proposes Eli+Ana, Ana approves, Ben approves, Cai refuses, Dee refuses, Eli refuses]
+expect:
+  everyone: [the caravan is stranded, the raiders win, the game is over]

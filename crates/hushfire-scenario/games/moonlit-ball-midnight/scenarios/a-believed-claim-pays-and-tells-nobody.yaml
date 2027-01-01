@@ -1,0 +1,19 @@
+name: a claim nobody doubts is paid, and nobody is told whether it was true
+game: moonlit-ball-midnight
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana puts on their mask,
+        Ben puts on their mask,
+        Cai puts on their mask,
+        Dee puts on their mask,
+      ]
+  - do: [Ana chooses to sing]
+  - do: [Ben believes it, Cai believes it, Dee believes it]
+    expect:
+      everyone: [Ana scored 2 and has 2]
+      Ben: { not-sees: [which mask Ana has] }
+      public: { not-sees: [which mask Ana has] }
+      Dee: { not-sees: [which mask Ana has] }

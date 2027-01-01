@@ -1,0 +1,58 @@
+team: lantern
+category: warden
+abilities:
+  # Once a game, by day and in front of everyone, names a player, who dies if they're the wisp.
+  # Anyone may claim to be the Harpooner. If the target may register otherwise, the Narrator
+  # decides whether the harpoon strikes.
+  - ability:
+      id: harpoon
+      trigger: { act: { window: day, claim: harpooner } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick: { var: target, from: { players: null } }
+        - let:
+            var: strikes
+            value:
+              {
+                test:
+                  {
+                    is:
+                      { of: { get: target }, facet: category, value: { name: wisp }, lens: "true" },
+                  },
+              }
+        - if:
+            cond:
+              in:
+                - { attr: { of: { get: target }, facet: role, lens: "true" } }
+                - { of: [{ name: fen-hermit }, { name: sleepwalker }, { name: corpse-candle }] }
+            then:
+              - pick:
+                  var: strikes
+                  by: fac
+                  from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] }
+                  default: { value: { get: strikes } }
+        - if:
+            cond: { holds: { get: strikes } }
+            then:
+              - kill: { target: { get: target }, cause: harpoon }
+  # The first time it's nominated, a warden who nominated it is executed at once.
+  - ability:
+      id: hidden-barb
+      trigger:
+        event:
+          event: nomination
+          filter: { cmp: [{ field: { of: event, field: nominee } }, eq, me] }
+      options: { limit: { uses: 1 } }
+      body:
+        - if:
+            cond:
+              {
+                is:
+                  {
+                    of: { field: { of: event, field: by } },
+                    facet: category,
+                    value: { name: warden },
+                  },
+              }
+            then:
+              - kill: { target: { field: { of: event, field: by } }, cause: execution }

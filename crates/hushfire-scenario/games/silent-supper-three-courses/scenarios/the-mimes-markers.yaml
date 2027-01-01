@@ -1,0 +1,34 @@
+name: the mime speaks only through markers, two tiles a course, and moves an old one on the last
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust, Eli leaves behind ticket]
+  - refused: Ben marks place cellar
+  - refused: Cai marks mood calm
+  - do: [Cai marks place cellar, Cai marks hour midnight]
+    expect:
+      everyone:
+        [Cai marked the place as cellar, Cai marked the hour as midnight, the inquiry is open]
+  - refused: Cai accuses Eli
+  - refused: Cai marks place garden
+  - do:
+      [
+        timer inquiry-timer fires,
+        Cai marks mood hurried,
+        Cai marks feel gritty,
+        timer inquiry-timer fires,
+        Cai marks size small,
+      ]
+    expect:
+      everyone: [the mime is marking]
+  - do: [Cai moves a marker to garden]
+    expect:
+      everyone:
+        [
+          Cai marked the place as garden,
+          Cai marked the hour as midnight,
+          Cai marked the size as small,
+          the inquiry is open,
+        ]

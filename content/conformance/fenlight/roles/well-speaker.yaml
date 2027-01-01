@@ -1,0 +1,18 @@
+team: lantern
+category: warden
+abilities:
+  # Each day, privately, it may visit the Narrator, who tells it two things aloud, one true and one
+  # false. Once a game it may ask for advice instead. What's said is spoken, not recorded here.
+  - ability:
+      id: visit-the-well
+      trigger: { act: { window: day } }
+      guard: { not: { has: { on: me, kind: at-the-well } } }
+      body:
+        - mark: { on: me, kind: at-the-well, until: dusk }
+  - ability:
+      id: ask-the-well
+      trigger: { act: { window: day } }
+      guard: { not: { has: { on: me, kind: at-the-well } } }
+      options: { limit: { uses: 1 } }
+      body:
+        - mark: { on: me, kind: at-the-well, until: dusk }

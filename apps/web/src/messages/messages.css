@@ -1,0 +1,14 @@
+.messages {
+  max-width: 48rem;
+}
+.messages__one {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+/* The start of it is enough to know which it is. */
+.messages__last {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

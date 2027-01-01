@@ -1,0 +1,35 @@
+name: the well-speaker visits the narrator in private, once a day
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [Ana visits the well]
+    expect:
+      Ana: [someone acted in private]
+      Ben: { not-sees: [someone acted in private] }
+  - refused: Ana visits the well
+  - refused: Ana asks the well for advice
+expect:
+  everyone: [it is day]

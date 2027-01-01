@@ -1,0 +1,74 @@
+# Locked Box: one of you knows what's in it, and may only answer yes, no, maybe or close. It tests a player with a
+# limited set of answers and a limited number of them, and isn't a game instances offer by default.
+id: locked-box
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [guessers, confidants]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  suspicion:
+    vote: { seconds: 90 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: lock }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: lock
+      modules: [{ module: cues, settings: { cue: the-box-is-locked } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: guessing }
+    # Everyone asks aloud. The keeper answers with a word of the four, until they run out or time does.
+    - id: guessing
+      modules:
+        - module: day-clock
+          settings: { deadline: box-timer, seconds: 300 }
+        - module: day-actions
+          settings:
+            { actions: [{ ability: answer }, { ability: nearly }, { ability: open-the-box }] }
+      exits:
+        - when: { event: { module: abilities, name: box-opened } }
+          then: { to: suspicion }
+        - when: { event: { module: abilities, name: out-of-answers } }
+          then: { to: reckoning }
+        - when: { deadline: box-timer }
+          then: { to: out-of-time }
+        - when: advance
+          then: { to: out-of-time }
+    - id: out-of-time
+      modules: [{ module: cues, settings: { cue: nobody-guessed } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: reckoning }
+    # The word was found, perhaps with help from somebody who knew it. Who?
+    - id: suspicion
+      modules:
+        - module: vote
+          settings: { kind: choose, outcome: announce, needed: plurality, ties: no-one, skip: true }
+      exits:
+        - when: { event: { module: vote, name: chosen } }
+          then: { to: reckoning }
+        - when: { event: { module: vote, name: none-chosen } }
+          then: { to: reckoning }
+    - id: reckoning
+      modules: [{ module: end-check }]
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end

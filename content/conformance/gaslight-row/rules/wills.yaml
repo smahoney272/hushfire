@@ -1,0 +1,11 @@
+# What players leave to be read once they're dead, in an online game.
+decls:
+  wills:
+    who: [everyone]
+    # The syndicate can leave a note on whoever they kill.
+    notes: [{ team: syndicate }]
+    # What the forger writes is found with whoever they planted papers on.
+    forgeries: [{ role: forger }]
+  states:
+    # The Narrator can say a player has lost their hearing. They still talk, and vote.
+    deafened: { withholds: [hear] }

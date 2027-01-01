@@ -1,0 +1,59 @@
+team: mire
+category: wisp
+# One more wanderer, one fewer warden.
+adjusts:
+  - { wanderer: 1, warden: -1 }
+abilities:
+  # Each night after the first: the player it chose last night might come back from the dead,
+  # as the Narrator decides. Then it kills a player. The first wanderer it picks becomes the
+  # Bog-lurer instead and joins the mire, and the old one dies.
+  - ability:
+      id: lure-into-the-bog
+      trigger: { act: { window: night } }
+      body:
+        - let: { var: last, value: { var: { name: last-lured, scope: role } } }
+        - if:
+            cond:
+              and:
+                - not: { cmp: [{ get: last }, eq, { lit: unit }] }
+                - is:
+                    {
+                      of: { get: last },
+                      facet: alive,
+                      value: { lit: { bool: false } },
+                      lens: "true",
+                    }
+            then:
+              - pick:
+                  var: returns
+                  by: fac
+                  kind: might
+                  from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] }
+                  default: { value: { lit: { bool: false } } }
+              - if:
+                  cond: { holds: { get: returns } }
+                  then:
+                    - become: { target: { get: last }, set: { alive: { lit: { bool: true } } } }
+        - pick: { var: player, from: { players: null }, visit: true }
+        - set: { name: last-lured, scope: role, value: { get: player } }
+        - if:
+            cond:
+              and:
+                - is:
+                    {
+                      of: { get: player },
+                      facet: category,
+                      value: { name: wanderer },
+                      lens: "true",
+                    }
+                - { cmp: [{ var: { name: lurer-leapt, scope: game } }, eq, { lit: unit }] }
+            then:
+              - set: { name: lurer-leapt, scope: game, value: { lit: { bool: true } } }
+              - become:
+                  target: { get: player }
+                  set: { role: { name: bog-lurer }, team: { name: mire } }
+                  inform: true
+                  on-enter: skip
+              - kill: { target: me, cause: leap, bypass: true }
+            else:
+              - kill: { target: { get: player }, cause: wisp }

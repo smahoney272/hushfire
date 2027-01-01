@@ -1,0 +1,88 @@
+name: with seven players the second crooked decree brings an audit, and the third a special sitting
+game: guild-hall-council
+seed: 21
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the guildmaster
+      - the Narrator deals Ben the guildmaster
+      - the Narrator deals Cai the guildmaster
+      - the Narrator deals Dee the guildmaster
+      - the Narrator deals Eli the fixer
+      - the Narrator deals Fay the fixer
+      - the Narrator deals Gus the kingpin
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+  - do:
+      [
+        Ana names Ben as clerk,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+        Fay votes yes,
+        Gus votes yes,
+      ]
+  - do: [Ana puts aside card-1]
+  - do: [Ben passes card-1]
+    expect:
+      everyone: { sees: [the crooked track stands at 1], not-sees: [an audit is due] }
+  - do:
+      [
+        Ben names Cai as clerk,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+        Fay votes yes,
+        Gus votes yes,
+      ]
+  - do: [Ben puts aside card-1]
+  - do: [Cai passes card-2]
+    expect:
+      everyone: [the crooked track stands at 2, an audit is due]
+  - refused: Ben audits Eli
+  - do: [Cai audits Gus]
+    expect:
+      Cai: { sees: [Gus is in the ring], not-sees: [which role Gus holds] }
+      Ana: { not-sees: [which side Gus is on] }
+      public: { not-sees: [which side Gus is on] }
+  - do:
+      [
+        Cai names Dee as clerk,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+        Fay votes yes,
+        Gus votes yes,
+      ]
+  - do: [Cai puts aside card-1]
+  - do: [Dee passes card-1]
+    expect:
+      everyone: [the crooked track stands at 3, a special sitting is due]
+      Dee: { not-sees: [what the next decree is] }
+  - refused: Dee gives Fay the chair
+  - do: [Cai gives Fay the chair]
+  - do:
+      [
+        Fay names Ana as clerk,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes no,
+        Eli votes yes,
+        Fay votes yes,
+        Gus votes yes,
+      ]
+expect:
+  everyone: [Dee has the chair]

@@ -1,0 +1,35 @@
+[package]
+name = "hushfire-sim"
+description = "Simulated players: they play Hushfire rooms over the network, and check everything they're sent."
+# Like the scenario runner, it uses only the engine's types and never links the server, so other
+# tools can embed it (docs/design/testing.md).
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dev-dependencies]
+# Fuzzing what reads files people write: packs, Fluent text and scenarios.
+proptest.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes = "1.11"
+futures-util.workspace = true
+# The engine's checks on screens, and its list of the answers a prompt offers.
+hushfire-engine = { workspace = true, features = ["toy"] }
+hushfire-games.workspace = true
+hushfire-scenario.workspace = true
+http-body-util = "0.1"
+hyper = { version = "1.13", default-features = false, features = ["client", "http1"] }
+hyper-util = { version = "0.1.22", default-features = false, features = ["tokio"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite.workspace = true

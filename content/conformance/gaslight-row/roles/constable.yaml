@@ -1,0 +1,12 @@
+team: row
+abilities:
+  # By day, picks who to hold tonight. They can talk to each other all night, the one held isn't told
+  # who has them, and nothing they'd do happens. Nothing gets to them either, not even a fire.
+  - ability:
+      id: hold
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1, per: day } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - mark: { on: { get: player }, kind: held, until: dawn }
+        - mark: { on: me, kind: holding, until: dawn }

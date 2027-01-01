@@ -1,0 +1,14 @@
+name: the gale wins when the storm-caller is on the captain's deck at landfall
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [timer first-hour-timer fires]
+  - do: [Ana sends Cai, Ben sends Dee]
+  - do: [timer second-hour-timer fires]
+  - do: [Ana sends Dee, Ben sends Fay]
+  - do: [timer last-hour-timer fires]
+  - do: [Ana sends Eli, Ben sends Dee]
+expect:
+  everyone: [Cai is on the lower deck, Eli is on the lower deck, the gale wins, the game is over]

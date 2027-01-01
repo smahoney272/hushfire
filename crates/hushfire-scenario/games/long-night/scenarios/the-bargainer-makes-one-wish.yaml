@@ -1,0 +1,42 @@
+name: the bargainer makes one wish, which the narrator may grant, carry out and note down
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # The Narrator grants it, then does what granting it takes and notes down the wish. The
+  # Bargainer is told only once it's done.
+  - do: [Cai makes a wish, the Narrator grants the wish]
+    expect:
+      Cai: { not-sees: [whether the wish is granted] }
+  - do: the Narrator notes down the wish text:1
+    expect:
+      Cai: { sees: [the wish is granted, someone acted in private], not-sees: [any note on a wish] }
+      Ben: { not-sees: [whether the wish is granted, someone acted in private, any note on a wish] }
+      public: { not-sees: [any note on a wish] }
+      Narrator: [the wish Cai made is noted as text:1]
+  - refused: Cai makes a wish
+expect:
+  Cai: [the wish is granted]
+  Narrator: [the wish Cai made is noted as text:1]

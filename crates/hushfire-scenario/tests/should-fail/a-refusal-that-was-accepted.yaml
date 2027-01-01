@@ -1,0 +1,6 @@
+# fails: step 1: "Ana accuses Theo" was accepted, but the scenario expects it to be refused
+name: a fine accusation is expected to be refused
+game: toy
+seats: [Ana, Theo, Kofi]
+steps:
+  - refused: Ana accuses Theo

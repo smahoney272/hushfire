@@ -1,0 +1,100 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 60dvh;
+}
+@media (max-width: 760px) {
+  .home {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+  .home__hearth {
+    order: -1;
+    max-width: 260px;
+  }
+}
+
+.home__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.home__words > * {
+  margin: 0;
+}
+.home__eyebrow {
+  color: var(--ember);
+}
+.home__building {
+  padding: var(--space-4);
+  border-inline-start: 4px solid var(--smoke);
+  background: var(--surface);
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-paper);
+  color: var(--text);
+}
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.home__actions .hf-button {
+  text-decoration: none;
+}
+
+.home__hearth {
+  width: 100%;
+  justify-self: center;
+}
+.home__ring {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed var(--line);
+  background: radial-gradient(circle at 50% 55%, var(--glow) 0, transparent 62%);
+}
+.home__chair {
+  position: absolute;
+  left: 50%; /* The same either way. */
+  top: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-paper);
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateX(min(19vw, 150px))
+    rotate(calc(-1 * var(--angle)));
+}
+@media (max-width: 760px) {
+  .home__chair {
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(108px)
+      rotate(calc(-1 * var(--angle)));
+  }
+}
+.home__fire {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.home__fire svg {
+  width: 28%;
+  height: auto;
+  transform-origin: 50% 90%;
+  animation: home-flicker 3.2s ease-in-out infinite alternate;
+}
+@keyframes home-flicker {
+  0% {
+    transform: scale(1) rotate(-1deg);
+  }
+  50% {
+    transform: scale(1.04, 0.98) rotate(1deg);
+  }
+  100% {
+    transform: scale(0.98, 1.03) rotate(-0.5deg);
+  }
+}

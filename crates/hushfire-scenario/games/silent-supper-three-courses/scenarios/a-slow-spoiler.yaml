@@ -1,0 +1,12 @@
+name: a spoiler can only pick from what is in front of them, and one who runs out of time has it picked for them
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - refused: Eli spoils it with ink
+  - do: [timer spoiling-timer fires]
+    expect:
+      everyone: [the mime is marking]
+      Cai: [Eli is the spoiler, how Eli spoiled it, what Eli left]
+      Ben: { not-sees: [how Eli spoiled it, what Eli left] }

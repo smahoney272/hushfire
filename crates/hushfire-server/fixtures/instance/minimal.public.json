@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "name": "Lantern Club",
+    "short_name": "Lantern",
+    "description": "Games night at the Lantern."
+  },
+  "icons": {
+    "favicon": "instance/favicon.svg",
+    "app": "instance/app-icon.svg",
+    "maskable": "instance/app-icon-maskable.svg"
+  },
+  "links": {
+    "source_code": "https://example.org/source"
+  },
+  "attribution": {
+    "show": "shown"
+  },
+  "theme": {
+    "default": "system",
+    "night": {},
+    "day": {}
+  },
+  "content": {
+    "default_locale": "en",
+    "enabled_games": []
+  },
+  "rooms": {
+    "online": "off",
+    "keep_days": 30,
+    "keep_chat_days": 30,
+    "keep_minors_games_days": 90,
+    "audience": "mixed",
+    "feed": false
+  },
+  "safety": {
+    "minimum_age": 13,
+    "audiences": ["mixed", "adults-only"],
+    "photos": true
+  },
+  "accounts": {
+    "methods": []
+  }
+}

@@ -1,0 +1,72 @@
+name: the understudy learns a warden's part, and takes its ability when that player dies
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the understudy
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # The Narrator shows Ana the Compass-woman's part.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator answers Ben,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+    expect:
+      Ana: [the part to play is the compass-woman]
+      Ben: { not-sees: [which part to play] }
+  - do: [the Narrator ends the day's voting]
+  # The twin-flame lures Ben and Cai. Ben's still alive as the night begins, so reads the wind.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Ben+Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  # Ben was lured before his step, so Ana, holding his ability now, wakes in it on her own turn.
+  - the Narrator answers neither
+  - the Narrator closes slot 6
+  - do: [the Narrator answers mire, the Narrator closes slot 7]
+  - expect:
+      {
+        Ana: [the Narrator thinks neither is ahead],
+        Dee: { not-sees: [who the Narrator thinks is ahead] },
+      }
+  - expect: { everyone: [it is day, Ben is dead] }
+  - do: [the Narrator ends the day's voting]
+  # Ana reads the wind every night now, in the Compass-woman's step.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator answers lantern,
+        the Narrator closes slot 7,
+      ]
+expect:
+  Ana: [the Narrator thinks lantern is ahead]
+  Dee: { not-sees: [who the Narrator thinks is ahead] }

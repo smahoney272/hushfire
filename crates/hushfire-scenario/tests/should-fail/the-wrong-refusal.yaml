@@ -1,0 +1,7 @@
+# fails: step 1: "Ana accuses Ana" was refused with bad-target, not ended
+name: the wrong reason is expected
+game: toy
+seats: [Ana, Theo]
+steps:
+  - refused: Ana accuses Ana
+    because: ended

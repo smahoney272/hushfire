@@ -1,0 +1,76 @@
+team: lantern
+category: warden
+abilities:
+  # By day, in front of everyone: names a player as one of the mire. The names stand until dusk.
+  - ability:
+      id: call-a-name
+      trigger: { act: { window: day } }
+      body:
+        - pick: { var: player, from: { players: null } }
+        - mark: { on: { get: player }, kind: called, until: dusk }
+  # Once a day, in front of everyone: if the players it has named today are exactly the thralls
+  # and the wisp, the lantern wins.
+  - ability:
+      id: call-the-mire
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1, per: day } }
+      body:
+        - let:
+            var: named
+            value: { set: { players: { has: { on: it, kind: called, owner: me } } } }
+        - let:
+            var: mire
+            value:
+              set:
+                players:
+                  is: { of: it, facet: team, value: { name: mire }, lens: "true" }
+        - if:
+            cond:
+              and:
+                - { cmp: [{ get: named }, subset, { get: mire }] }
+                - { cmp: [{ get: mire }, subset, { get: named }] }
+            then:
+              - win: { who: { of: [{ name: lantern }] } }
+  # On its first day, the player it nominates first is remembered.
+  - ability:
+      id: first-word
+      trigger:
+        event:
+          event: nomination
+          filter: { cmp: [{ field: { of: event, field: by } }, eq, me] }
+      guard:
+        and:
+          - { cmp: [{ var: { name: day, scope: game } }, eq, { int: 1 }] }
+          - { cmp: [{ var: { name: first-word, scope: role } }, eq, { lit: unit }] }
+      body:
+        - set:
+            name: first-word
+            scope: role
+            value: { field: { of: event, field: nominee } }
+  # If that player is executed that day, the wisp kills nobody tonight.
+  - ability:
+      id: hush-the-night
+      trigger:
+        event:
+          event: executed
+          filter:
+            cmp:
+              - { field: { of: event, field: seat } }
+              - eq
+              - { var: { name: first-word, scope: role } }
+      guard: { cmp: [{ var: { name: day, scope: game } }, eq, { int: 1 }] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - mark: { kind: hushed, until: dawn }
+  - ability:
+      id: hushed-night
+      trigger:
+        intercept:
+          event: kill-attempt
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: wisp }] }
+              - has: { kind: hushed }
+      options: { flags: { dead-ok: true } }
+      body:
+        - cancel

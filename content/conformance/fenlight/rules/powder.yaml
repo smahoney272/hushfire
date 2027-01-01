@@ -1,0 +1,7 @@
+# What everyone is told of the Powder-keg's game, and what takes Long Night to its phase and back.
+decls:
+  events:
+    fuse-lit: public
+    fuse-out: public
+    powder-blew: public
+    powder-spent: public

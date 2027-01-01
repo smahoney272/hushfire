@@ -1,0 +1,32 @@
+name: when both ways are as near, the Narrator says which way the compass-woman points
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the cutthroat
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the twin-flame
+      - the Narrator deals Dee the ember-taker
+      - the Narrator deals Eli the name-caller
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # Ana and Cai of the mire sit either side of Ben, so the Narrator is asked.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+      ]
+    expect: { Ben: { not-sees: [which way the nearest of the mire sits] } }
+  - do: [the Narrator answers clockwise, the Narrator closes slot 6, the Narrator closes slot 7]
+    expect:
+      Ben: [the nearest of the mire sits clockwise]
+      Dee: { not-sees: [which way the nearest of the mire sits] }
+      everyone: [it is day]

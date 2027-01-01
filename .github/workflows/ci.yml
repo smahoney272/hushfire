@@ -1,0 +1,240 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests, wasm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Installs the toolchain pinned in rust-toolchain.toml and caches builds.
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - run: cargo nextest run --workspace --locked --no-tests=pass
+      - run: cargo test --workspace --doc --locked
+      # The board brings in the engine, the standard library and the games.
+      - name: The in-person board builds for WebAssembly
+        run: cargo build -p hushfire-board --target wasm32-unknown-unknown --locked
+      - name: Generated TypeScript types and sample screens are current
+        run: |
+          cargo test -p hushfire-engine --features ts --lib --locked typescript
+          cargo run -p hushfire-games --features ts --example typescript --locked
+          cargo run -p hushfire-server --features ts --example protocol-typescript --locked
+          git add --intent-to-add packages/engine/src/generated apps/web/src/room/generated apps/web/src/account/generated
+          git diff --exit-code -- packages/engine/src/generated apps/web/src/room/generated apps/web/src/account/generated
+
+  load:
+    name: Load check (traffic, memory, database writes, Valkey calls)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      # About a hundred simulated players for about ten minutes, against Postgres and Valkey in
+      # containers. Fails if anything is more than 10% worse than
+      # crates/hushfire-server/tests/load-baseline.json (docs/design/testing.md#load-tests).
+      - name: The load check
+        timeout-minutes: 30
+        run: cargo test -p hushfire-server --test load --locked -- --ignored --nocapture
+
+  supply-chain:
+    name: Dependencies (licenses, advisories, sources)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Installed as a prebuilt binary rather than through a container action, because Docker Hub
+      # rate-limits shared runners.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+
+  licensing:
+    name: REUSE licensing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The REUSE tool from PyPI rather than its container action, because Docker Hub rate-limits
+      # shared runners.
+      - run: pipx run reuse lint
+
+  format:
+    name: Formatting (Prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+
+  web:
+    name: Web app (lint, types, tests, accessibility)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Installs the toolchain pinned in rust-toolchain.toml and caches builds.
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      # The same version as the library in Cargo.lock. The build stops if they differ.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - name: Build the rules engine for the app
+        run: pnpm build:engine
+      - name: Games come out the same in Rust and in WebAssembly
+        run: pnpm test:same
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:web
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @hushfire/web exec playwright install --with-deps chromium
+      # axe-core on every screen in both themes, keyboard-only flows, reflow, offline install.
+      - run: pnpm e2e
+
+  online:
+    name: Online rooms (browsers, server, database and Valkey)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # The official image through Amazon's public mirror, because Docker Hub rate-limits shared
+        # CI runners.
+        image: public.ecr.aws/docker/library/postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+      valkey:
+        # Valkey's own image on Amazon's public registry, for the same reason.
+        image: public.ecr.aws/valkey/valkey:9-alpine
+        env:
+          VALKEY_EXTRA_FLAGS: --requirepass valkey
+          REDISCLI_AUTH: valkey
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping | grep -q PONG" --health-interval 2s --health-retries 20
+      livekit:
+        # Voice in rooms. The same version and settings as in deploy/compose.dev.yaml.
+        image: livekit/livekit-server:v1.14.1
+        env:
+          LIVEKIT_CONFIG: |
+            port: 7880
+            rtc:
+              tcp_port: 7881
+              udp_port: 7882
+              use_external_ip: false
+              node_ip: 127.0.0.1
+            keys:
+              hushfire: hushfire-local-voice-secret-0123456789
+            logging:
+              level: warn
+        ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:7880/" --health-interval 2s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Installs the toolchain pinned in rust-toolchain.toml and caches builds.
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      # The same version as the library in Cargo.lock. The build stops if they differ.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - name: Build the rules engine for the app
+        run: pnpm build:engine
+      - name: Build the server
+        run: cargo build --locked -p hushfire-server
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @hushfire/web exec playwright install --with-deps chromium
+      # The server serves as a login of its own, which can't get past row-level security.
+      - name: Make the server's database login
+        run: >-
+          psql postgres://postgres:postgres@127.0.0.1:5432/postgres -v login=hushfire_app
+          -v password=hushfire-server-ci -f deploy/postgres/server-login.sql
+      # Whole games, with a browser for each person.
+      - run: pnpm e2e:online
+        env:
+          HUSHFIRE_E2E_DATABASE_URL: postgres://hushfire_app:hushfire-server-ci@127.0.0.1:5432/postgres
+          HUSHFIRE_E2E_MIGRATION_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          HUSHFIRE_E2E_VALKEY_URL: redis://:valkey@127.0.0.1:6379
+
+  compose:
+    name: Compose file (a small instance, with HTTPS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Builds the container image too, with the app in it.
+      - name: Start a small instance and check that it works
+        timeout-minutes: 60
+        run: deploy/try.sh
+
+  commits:
+    name: Commits (Conventional Commits, DCO sign-off)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Conventional Commits
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+      - name: DCO sign-off
+        run: sh scripts/check-signoff.sh --range "$BASE_SHA..$HEAD_SHA"

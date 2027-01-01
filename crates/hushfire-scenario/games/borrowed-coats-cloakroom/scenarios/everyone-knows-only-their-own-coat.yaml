@@ -1,0 +1,20 @@
+name: everyone knows the coat they were handed, and nobody else's
+game: borrowed-coats-cloakroom
+seed: 20
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+    expect:
+      Ana:
+        {
+          sees: [Ana is the smuggler],
+          not-sees: [whose coat Ben has, which role Dee has, whats on the rack],
+        }
+      Ben: { sees: [Ben is the pickpocket], not-sees: [whose coat Ana has] }
+      public: { not-sees: [which role Ana has, whose coat Ana has, whats on the rack] }
+      Narrator: [Ana is the smuggler]
+  - do: [the night ends]
+    expect:
+      Ana: { sees: [Dee is the smuggler] }
+      Dee: [Ana is the smuggler]
+      Ben: { not-sees: [which role Ana has] }

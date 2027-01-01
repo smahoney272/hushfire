@@ -1,0 +1,58 @@
+---
+source: crates/hushfire-engine/tests/toy_game.rs
+expression: "authority.project(Viewer::Public)"
+---
+{
+  "public": {
+    "phase": {
+      "in": {
+        "phase": "search",
+        "interrupted": []
+      }
+    },
+    "seats": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "known": [],
+    "events": [
+      {
+        "phase-entered": {
+          "phase": "deal",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "token-deal",
+          "name": "token-dealt",
+          "data": "unit"
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "search",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "token-search",
+          "name": "accused",
+          "data": {
+            "map": {
+              "by": {
+                "seat": 0
+              },
+              "target": {
+                "seat": 1
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

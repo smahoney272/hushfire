@@ -1,0 +1,41 @@
+name: nobody is examined when two players are picked equally often
+game: winter-station-long-dark
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+  - do:
+      [
+        Ben sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+  - do: [Ana picks Eli, Ben picks Eli, Cai picks Ana, Dee picks Ana, Eli abstains]
+expect:
+  everyone: [the examination comes to nothing, Cai has the watch]
+  Ana: { not-sees: [which side Eli is on] }

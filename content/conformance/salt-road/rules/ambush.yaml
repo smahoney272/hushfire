@@ -1,0 +1,33 @@
+# When the third stage is safe, the raiders get one guess at who read the stars.
+decls:
+  events:
+    city-in-sight: public
+game-abilities:
+  - ability:
+      id: sight-the-city
+      trigger:
+        event:
+          event: track-reached
+          filter: { cmp: [{ field: { of: event, field: track } }, eq, { name: safe }] }
+      body:
+        - each:
+            var: raider
+            set:
+              { players: { is: { of: it, facet: team, value: { name: raiders }, lens: "true" } } }
+            body:
+              - grant: { target: { get: raider }, ability: { name: name-the-star-reader } }
+        - emit: { event: city-in-sight }
+abilities:
+  # Whichever raider speaks first speaks for all of them.
+  - ability:
+      id: name-the-star-reader
+      trigger: { act: { window: ambush } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - if:
+            cond:
+              is: { of: { get: player }, facet: role, value: { name: star-reader }, lens: "true" }
+            then:
+              - win: { who: { of: [{ name: raiders }] } }
+            else:
+              - win: { who: { of: [{ name: caravan }] } }

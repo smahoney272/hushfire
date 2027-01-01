@@ -1,0 +1,13 @@
+# cargo-mutants (https://mutants.rs) makes small mistakes in the engine, one at a time, and says which of them no test
+# notices. How to run it is in CONTRIBUTING.md.
+
+test_tool = "nextest"
+
+# The rules engine alone. A mistake anywhere else is easier to see and to put right.
+examine_globs = ["crates/hushfire-engine/src/**/*.rs"]
+
+# A game made up for the tests.
+exclude_globs = ["crates/hushfire-engine/src/toy.rs"]
+
+# What's written in logs for developers.
+exclude_re = ["impl (fmt::)?(Debug|Display) for"]

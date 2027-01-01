@@ -1,0 +1,16 @@
+# For 5 to 10 players. The fixers know each other and the kingpin. The kingpin knows them only at a
+# small table.
+players: { min: 5, max: 10 }
+roles: [guildmaster, fixer, kingpin]
+settings:
+  max-copies: { guildmaster: 6, fixer: 3 }
+  counts:
+    - { players: 5, masters: 3, fixers: 1, kingpins: 1 }
+    - { players: 6, masters: 4, fixers: 1, kingpins: 1 }
+    - { players: 7, masters: 4, fixers: 2, kingpins: 1 }
+    - { players: 8, masters: 5, fixers: 2, kingpins: 1 }
+    - { players: 9, masters: 5, fixers: 3, kingpins: 1 }
+    - { players: 10, masters: 6, fixers: 3, kingpins: 1 }
+  knows:
+    - { who: { category: fixers }, learns: { team: ring }, fact: role }
+    - { who: { category: kingpins }, learns: { category: fixers }, fact: role, players-at-most: 6 }

@@ -1,0 +1,32 @@
+.exact summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.exact__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+.exact p {
+  margin: 0;
+}
+.exact__terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.exact__terms dt {
+  font-weight: 700;
+}
+.exact__terms dd {
+  margin: 0;
+}
+@media print {
+  .exact:not([open]) {
+    display: none;
+  }
+}

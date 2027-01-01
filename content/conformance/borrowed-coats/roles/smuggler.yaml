@@ -1,0 +1,23 @@
+team: ring
+abilities:
+  # The smugglers learn who the other one is, if there is one.
+  - ability:
+      id: nod
+      trigger: { phase: { phase: night } }
+      body:
+        - each:
+            var: other
+            set:
+              {
+                players:
+                  {
+                    and:
+                      [
+                        { cmp: [it, ne, me] },
+                        { is: { of: it, facet: role, value: { name: smuggler }, lens: "true" } },
+                      ],
+                  },
+              }
+            body:
+              - tell:
+                  { to: { of: [me] }, about: { get: other }, fact: role, value: { name: smuggler } }

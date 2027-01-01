@@ -1,0 +1,86 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+# Default license for workspace crates. The engine and schema crates override this with Apache-2.0
+# (see REUSE.toml and LICENSE.md).
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/smahoney272/hushfire"
+authors = ["Hushfire contributors"]
+
+# Versions shared by more than one crate live here, so every crate builds against the same ones.
+# Crates name them with `workspace = true` and add features they need. Defaults are off where the
+# pure crates need them off; a crate that wants them turns them back on.
+[workspace.dependencies]
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+hushfire-board = { path = "crates/hushfire-board", version = "0.0.0" }
+hushfire-engine = { path = "crates/hushfire-engine", version = "0.0.0" }
+hushfire-games = { path = "crates/hushfire-games", version = "0.0.0" }
+hushfire-maker = { path = "crates/hushfire-maker", version = "0.0.0" }
+hushfire-packs = { path = "crates/hushfire-packs", version = "0.0.0" }
+hushfire-scenario = { path = "crates/hushfire-scenario", version = "0.0.0" }
+hushfire-schema = { path = "crates/hushfire-schema", version = "0.0.0" }
+hushfire-sim = { path = "crates/hushfire-sim", version = "0.0.0" }
+hushfire-stdlib = { path = "crates/hushfire-stdlib", version = "0.0.0" }
+insta = { version = "1.49", features = ["json"] }
+proptest = "1.12"
+schemars = { version = "1.2", default-features = false, features = ["derive", "std"] }
+serde = { version = "1.0.230", default-features = false, features = ["derive", "std"] }
+serde_json = "1.0"
+tempfile = "3.27"
+thiserror = { version = "2.0.21", default-features = false }
+tokio = "1.54.2"
+tokio-tungstenite = "0.29.0"
+tracing = "0.1"
+# Only what a zip needs by default: stored and deflated files.
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+# Correctness, suspicious, style, complexity and perf groups are hard errors. Pedantic is on as
+# warnings (CI promotes warnings to errors). Allow individual lints locally with a reason.
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Non-test code propagates errors instead of panicking. clippy.toml allows these in tests.
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "warn"
+allow_attributes_without_reason = "deny"
+
+# Panics and backtraces name files and lines, but a debugger can't show variables. That more than
+# halves target/ and speeds up builds. For a debugger, set CARGO_PROFILE_DEV_DEBUG=full.
+[profile.dev]
+debug = "line-tables-only"
+
+# The slowest tests play thousands of whole games, nearly all of it in these crates. Optimizing them
+# a little saves more in every test run than it adds to a build. Overflow checks and debug
+# assertions stay on.
+[profile.dev.package.hushfire-engine]
+opt-level = 1
+
+[profile.dev.package.hushfire-schema]
+opt-level = 1
+
+[profile.dev.package.hushfire-stdlib]
+opt-level = 1
+
+# The engine as phones download it, so small comes before fast. "z" is a tenth smaller than "s", and a step of a game
+# still takes a millisecond or two.
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "debuginfo"

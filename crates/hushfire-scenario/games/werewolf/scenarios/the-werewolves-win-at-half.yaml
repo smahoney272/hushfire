@@ -1,0 +1,35 @@
+name: the werewolves win once they are half of the living
+game: werewolf
+seats: [Ana, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the villager
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+    expect: { everyone: [it is night] }
+  # Night 1: Fay dies.
+  - do: [Dee protects Dee, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Fay, the Narrator sends the werewolves back to sleep]
+  - do: [Cai looks at Dee, the Narrator sends the seer back to sleep]
+  # Day 1: a tie, so nobody is voted out.
+  - the discussion timer runs out
+  - do: [Ana votes for Cai, Cai votes for Ana, Dee votes for Cai, Eli votes for Ana]
+    expect: { everyone: [the vote spared everyone, it is night] }
+  # Night 2: Cai dies, leaving Ana with Dee and Eli.
+  - do: [Dee protects Eli, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Cai, the Narrator sends the werewolves back to sleep]
+  - do: [Cai looks at Ana, the Narrator sends the seer back to sleep]
+  - the Narrator ends the discussion
+  # Day 2: Dee is voted out, leaving Ana and Eli.
+  - do: [Ana votes for Dee, Dee votes for Ana, Eli votes for Dee]
+    expect: { everyone: [Dee was voted out, Dee is the protector] }
+expect:
+  everyone: [the werewolves win, the game is over]

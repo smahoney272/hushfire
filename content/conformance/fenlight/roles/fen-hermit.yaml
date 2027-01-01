@@ -1,0 +1,17 @@
+team: lantern
+category: wanderer
+abilities:
+  # Checks may see it as a thrall or the wisp: each check that can says so.
+  # If the table executes it, the mire wins.
+  - ability:
+      id: hermits-curse
+      trigger:
+        event:
+          event: death
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: execution }] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - win: { who: { of: [me] }, result: lose }

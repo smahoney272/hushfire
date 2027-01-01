@@ -1,0 +1,17 @@
+name: when the search timer runs out the game ends and the token stays hidden
+game: toy
+seats:
+  Ana:
+  Theo:
+  Kofi:
+  Rowan: holds the token
+steps:
+  - Theo accuses Ana
+  - the search timer runs out
+  - refused: Kofi accuses Rowan
+    because: ended
+expect:
+  everyone: { sees: [the game is over], not-sees: [the token was found] }
+  Ana: { not-sees: [whether Rowan holds the token] }
+  public: { not-sees: [whether Rowan holds the token] }
+  Rowan: [Rowan holds the token]

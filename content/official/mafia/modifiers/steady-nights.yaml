@@ -1,0 +1,4 @@
+# How long a night takes never hints at who did what.
+settings:
+  night:
+    night-order: { least-seconds: 60 }

@@ -1,0 +1,29 @@
+team: house
+abilities:
+  # Swaps coats with another player, and looks at the new one.
+  - ability:
+      id: lift
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - let: { var: first, value: { set: { zone: { zone: coat, owner: me } } } }
+        - let: { var: second, value: { set: { zone: { zone: coat, owner: { get: player } } } } }
+        - move:
+            {
+              items: { value: { get: first } },
+              from: { zone: coat, owner: me },
+              to: { zone: coat, owner: { get: player } },
+              face: unseen,
+            }
+        - move:
+            {
+              items: { value: { get: second } },
+              from: { zone: coat, owner: { get: player } },
+              to: { zone: coat, owner: me },
+              face: unseen,
+            }
+        - tell:
+            to: { of: [me] }
+            about: me
+            fact: coat
+            value: { set: { zone: { zone: coat, owner: me } } }

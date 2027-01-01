@@ -1,0 +1,83 @@
+---
+source: crates/hushfire-stdlib/tests/night.rs
+expression: table
+---
+[
+    (
+        "rowan guards kofi",
+        [
+            "public: ",
+            "ana watcher: ",
+            "theo wolf: ",
+            "kofi villager: ",
+            "rowan guard: choice-made",
+            "mina wolf: ",
+        ],
+    ),
+    (
+        "guard slot closes",
+        [
+            "public: slot-opened",
+            "ana watcher: slot-opened, woken",
+            "theo wolf: slot-opened, woken",
+            "kofi villager: slot-opened, woken",
+            "rowan guard: slot-opened, woken",
+            "mina wolf: slot-opened, woken",
+        ],
+    ),
+    (
+        "theo picks ana",
+        [
+            "public: ",
+            "ana watcher: ",
+            "theo wolf: choice-made",
+            "kofi villager: ",
+            "rowan guard: ",
+            "mina wolf: choice-made",
+        ],
+    ),
+    (
+        "wolf slot closes",
+        [
+            "public: slot-opened",
+            "ana watcher: slot-opened, woken",
+            "theo wolf: slot-opened, woken",
+            "kofi villager: slot-opened, woken",
+            "rowan guard: slot-opened, woken",
+            "mina wolf: slot-opened, woken",
+        ],
+    ),
+    (
+        "narrator answers ana",
+        [
+            "public: ",
+            "ana watcher: ",
+            "theo wolf: ",
+            "kofi villager: ",
+            "rowan guard: ",
+            "mina wolf: ",
+        ],
+    ),
+    (
+        "ana checks mina",
+        [
+            "public: ",
+            "ana watcher: choice-made",
+            "theo wolf: ",
+            "kofi villager: ",
+            "rowan guard: ",
+            "mina wolf: ",
+        ],
+    ),
+    (
+        "watcher slot closes",
+        [
+            "public: announced alive, dawn",
+            "ana watcher: learned team, learned team, announced alive, dawn",
+            "theo wolf: announced alive, dawn",
+            "kofi villager: announced alive, dawn",
+            "rowan guard: announced alive, dawn",
+            "mina wolf: announced alive, dawn",
+        ],
+    ),
+]

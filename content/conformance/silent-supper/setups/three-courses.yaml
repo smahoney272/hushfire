@@ -1,0 +1,11 @@
+# For 6 to 8 players: a mime, a spoiler, a taster and a scullion, and the rest are diners.
+players: { min: 6, max: 8 }
+roles: [mime, spoiler, taster, scullion, diner]
+settings:
+  max-copies: { diner: 4 }
+  constraints:
+    [{ required: mime }, { required: spoiler }, { required: taster }, { required: scullion }]
+  counts:
+    - { players: 6, diners: 4, meddlers: 2 }
+    - { players: 7, diners: 5, meddlers: 2 }
+    - { players: 8, diners: 6, meddlers: 2 }

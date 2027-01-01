@@ -1,0 +1,25 @@
+[package]
+name = "hushfire-stdlib"
+description = "Standard library of game modules for the Hushfire engine: night order, voting, setup."
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+hushfire-engine.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# The engine's checks on screens.
+hushfire-engine = { workspace = true, features = ["toy"] }
+insta.workspace = true
+proptest.workspace = true
+serde_json.workspace = true

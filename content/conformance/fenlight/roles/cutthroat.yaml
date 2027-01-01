@@ -1,0 +1,39 @@
+team: mire
+category: thrall
+abilities:
+  # Each night: chooses whether to be drunk until dusk.
+  - ability:
+      id: drink-deep
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: drunk, from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] } }
+        - if:
+            cond: { holds: { get: drunk } }
+            then:
+              - mark: { on: me, kind: malfunction, until: dusk }
+  # Each day, before anyone is nominated, it may kill a player in front of everyone.
+  - ability:
+      id: cut-a-throat
+      trigger: { act: { window: day } }
+      guard:
+        cmp:
+          - { var: { name: nominated-on, scope: game } }
+          - ne
+          - { var: { name: day, scope: game } }
+      options: { limit: { uses: 1, per: day } }
+      body:
+        - pick:
+            var: player
+            from:
+              players:
+                and:
+                  - { cmp: [it, ne, me] }
+                  - is: { of: it, facet: alive, value: { lit: { bool: true } } }
+        - kill: { target: { get: player }, cause: cutthroat }
+  # Remembers the day of the latest nomination, which ends the chance to kill.
+  - ability:
+      id: watch-the-nominations
+      trigger: { event: { event: nomination } }
+      options: { flags: { dead-ok: true } }
+      body:
+        - set: { name: nominated-on, scope: game, value: { var: { name: day, scope: game } } }

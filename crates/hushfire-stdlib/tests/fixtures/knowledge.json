@@ -1,0 +1,119 @@
+{
+  "roles": [
+    {
+      "id": "lamp",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "gull",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "keeper",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "eel",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "heron",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "wick",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "reed",
+      "team": "lantern",
+      "category": "warden"
+    },
+    {
+      "id": "drifter",
+      "team": "lantern",
+      "category": "wanderer"
+    },
+    {
+      "id": "hermit",
+      "team": "lantern",
+      "category": "wanderer"
+    },
+    {
+      "id": "brewer",
+      "team": "mire",
+      "category": "thrall"
+    },
+    {
+      "id": "glint",
+      "team": "mire",
+      "category": "thrall"
+    },
+    {
+      "id": "candle",
+      "team": "mire",
+      "category": "wisp"
+    }
+  ],
+  "counts": {
+    "6": {
+      "warden": 3,
+      "wanderer": 1,
+      "thrall": 1,
+      "wisp": 1
+    },
+    "7": {
+      "warden": 4,
+      "wanderer": 1,
+      "thrall": 1,
+      "wisp": 1
+    }
+  },
+  "knows": [
+    {
+      "who": {
+        "category": "thrall"
+      },
+      "learns": {
+        "category": "wisp"
+      },
+      "fact": "category",
+      "players-at-least": 7
+    },
+    {
+      "who": {
+        "category": "wisp"
+      },
+      "learns": {
+        "category": "thrall"
+      },
+      "fact": "category",
+      "players-at-least": 7
+    }
+  ],
+  "bluffs": {
+    "to": {
+      "category": "wisp"
+    },
+    "count": 3,
+    "from": ["warden", "wanderer"]
+  },
+  "believes": {
+    "drifter": "warden"
+  },
+  "marks": [
+    {
+      "role": "keeper",
+      "mark": "decoy",
+      "on": {
+        "team": "lantern"
+      }
+    }
+  ]
+}

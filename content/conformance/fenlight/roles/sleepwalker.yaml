@@ -1,0 +1,4 @@
+# Believes it's a warden: the setup tells it a warden role not in play, and it wakes as that role
+# with false information. Checks may see it as a thrall or the wisp: each check that can says so.
+team: lantern
+category: wanderer

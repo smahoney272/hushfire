@@ -1,0 +1,14 @@
+team: village
+complex: true
+abilities:
+  # Looks at one player and learns their team.
+  - ability:
+      id: second-sight
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null } }
+        - tell:
+            to: { of: [me] }
+            about: { get: player }
+            fact: team
+            value: { attr: { of: { get: player }, facet: team } }

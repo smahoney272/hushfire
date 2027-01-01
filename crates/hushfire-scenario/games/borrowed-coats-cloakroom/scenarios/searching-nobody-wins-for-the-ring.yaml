@@ -1,0 +1,10 @@
+name: with a smuggler about, searching nobody wins for the ring
+game: borrowed-coats-cloakroom
+seed: 20
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+  - do: [the night ends]
+  - do: [the Narrator closes the vote]
+expect:
+  everyone: [the ring wins, the game is over]

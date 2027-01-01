@@ -1,0 +1,102 @@
+# Moonlit Ball: everyone wears a mask, nobody is sure which, and claiming to be somebody pays only if you
+# are. It tests swaps that may be pretence, and isn't a game instances offer by default.
+id: moonlit-ball
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [dancers]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  turn:
+    bluffs: { seconds: 45 }
+  behind-the-curtain:
+    day-clock: { deadline: curtain-timer, seconds: 30 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: next }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: next
+      modules: [{ module: leader }]
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: turn }
+    # Swap masks with someone, or only seem to. Look at your own. Or say who you are, and be paid for it
+    # unless somebody doubts you and is right.
+    - id: turn
+      modules:
+        - module: bluffs
+          settings:
+            actions:
+              - { action: slip-away, target: true }
+              - { action: look }
+              - { action: hold-court, claims: duchess }
+              - { action: pick-pockets, claims: rogue, target: true }
+              - { action: sing, claims: nightingale }
+      exits:
+        - when: { event: { module: bluffs, name: action-stood } }
+          then: { to: aside }
+        - when: { event: { module: bluffs, name: action-stopped } }
+          then: { to: score }
+        - when: { event: { module: bluffs, name: turn-passed } }
+          then: { to: score }
+    # Whether two dancers slipped away.
+    - id: aside
+      modules: [{ module: cues, settings: { cue: who-slipped-away } }]
+      exits:
+        - when: { event: { module: abilities, name: behind-the-curtain } }
+          then: { to: behind-the-curtain }
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: score }
+    # Whoever slipped away with someone now decides, unseen, whether the two masks change places.
+    - id: behind-the-curtain
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: under-the-masks, public: false }] }
+      exits:
+        - when: { event: { module: abilities, name: curtain-opens } }
+          then: { to: score }
+        - when: { deadline: curtain-timer }
+          then: { to: score }
+        - when: advance
+          then: { to: score }
+    # What a turn was worth. The first to six wins, or whoever has most after forty turns.
+    - id: score
+      modules:
+        - module: scores
+          settings:
+            target: 6
+            rounds: 40
+            points:
+              - to: { seat-in: by }
+                gives: 3
+                on: [{ module: bluffs, event: action-stood, where: { action: hold-court } }]
+              - to: { seat-in: by }
+                gives: 2
+                on: [{ module: bluffs, event: action-stood, where: { action: sing } }]
+              - to: { seat-in: by }
+                gives: 1
+                on: [{ module: bluffs, event: action-stood, where: { action: pick-pockets } }]
+              - to: { seat-in: target }
+                takes: 1
+                on: [{ module: bluffs, event: action-stood, where: { action: pick-pockets } }]
+              - { to: { seat-in: seat }, takes: 1, on: [{ module: bluffs, event: challenge-lost }] }
+      exits:
+        - when: { event: { module: scores, name: match-won } }
+          then: end
+        - when: { event: { module: scores, name: next-round } }
+          then: { to: next }

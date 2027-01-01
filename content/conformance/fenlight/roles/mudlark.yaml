@@ -1,0 +1,27 @@
+team: lantern
+category: wanderer
+abilities:
+  # When it learns it has died, it may cry out from the mud: once, by day and in front of everyone,
+  # it names another player, who dies if they're of the mire.
+  - ability:
+      id: wake-in-the-mud
+      trigger:
+        event:
+          event: death-told
+          filter: { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - mark: { on: me, kind: mud-cry }
+  # Any other player may be named, the living and the dead alike, so what it's offered tells it
+  # nothing about deaths the table wasn't told of.
+  - ability:
+      id: cry-from-the-mud
+      trigger: { act: { window: day } }
+      guard: { has: { on: me, kind: mud-cry } }
+      options: { limit: { uses: 1 }, flags: { dead-ok: true } }
+      body:
+        - pick: { var: target, from: { players: { cmp: [it, ne, me] } } }
+        - if:
+            cond: { is: { of: { get: target }, facet: team, value: { name: mire }, lens: "true" } }
+            then:
+              - kill: { target: { get: target }, cause: mud-cry }

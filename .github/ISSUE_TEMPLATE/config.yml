@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue or hidden-information leak
+    url: https://github.com/smahoney272/hushfire/security/advisories/new
+    about: Please report privately.
+  - name: Content or IP takedown request
+    url: https://github.com/smahoney272/hushfire/security/advisories/new
+    about: Report privately and mark it "Content / IP". See CONTENT_POLICY.md.

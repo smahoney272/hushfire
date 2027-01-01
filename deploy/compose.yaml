@@ -1,0 +1,157 @@
+# A small instance: the server with its app, Postgres and Valkey. From the repository root:
+#   docker compose -f deploy/compose.yaml up --build
+# Then open http://localhost:8080. Profiles add HTTPS, voice and backups: deploy/README.md says how to put it on
+# the internet, with the settings in deploy/.env.
+#
+# The passwords below are for local use only. Set POSTGRES_PASSWORD, HUSHFIRE_SERVER_PASSWORD and
+# VALKEY_PASSWORD for anything else. Valkey publishes no port, so only the server can reach it.
+#
+# Two logins reach the database (docs/adr/0027-tenancy.md): `hushfire` owns the tables and runs
+# the migrations, and the server serves as `hushfire_app`, which owns nothing and can't get past
+# row-level security. deploy/postgres makes it when the database is first created.
+
+name: hushfire
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hushfire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hushfire-local}
+      POSTGRES_DB: hushfire
+      HUSHFIRE_SERVER_PASSWORD: ${HUSHFIRE_SERVER_PASSWORD:-hushfire-server-local}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./postgres/server-login.sql:/etc/hushfire/server-login.sql:ro
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hushfire -d hushfire"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Presence, rate limits and routing rooms between nodes (docs/design/instances.md section 6).
+  # It holds nothing that can't be rebuilt, so it keeps no volume.
+  valkey:
+    image: valkey/valkey:9-alpine
+    environment:
+      VALKEY_EXTRA_FLAGS: --requirepass ${VALKEY_PASSWORD:-hushfire-local}
+      # valkey-cli reads the password from here, for the health check.
+      REDISCLI_AUTH: ${VALKEY_PASSWORD:-hushfire-local}
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Encrypted backups, one a day (docs/operators/backups.md). It starts only when asked for, and needs the public key
+  # to encrypt them to:
+  #   BACKUP_RECIPIENT=age1... docker compose -f deploy/compose.yaml --profile backups up --build
+  backup:
+    image: ${HUSHFIRE_BACKUP_IMAGE:-hushfire-backup}
+    build: backup
+    profiles: ["backups"]
+    environment:
+      PGHOST: db
+      PGUSER: hushfire
+      PGPASSWORD: ${POSTGRES_PASSWORD:-hushfire-local}
+      PGDATABASE: hushfire
+      BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-35}
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "hushfire-backup", "recent"]
+      interval: 10m
+      start_period: 5m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Voice in rooms (docs/operators/voice.md). It starts only when asked for:
+  #   docker compose -f deploy/compose.yaml --profile voice up --build
+  # Set LIVEKIT_API_SECRET, and LIVEKIT_NODE_IP to the address players reach this machine at.
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    profiles: ["voice"]
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: false
+          node_ip: ${LIVEKIT_NODE_IP:-127.0.0.1}
+        keys:
+          hushfire: ${LIVEKIT_API_SECRET:-hushfire-local-voice-secret-0123456789}
+        logging:
+          level: warn
+    ports:
+      # Browsers only talk to it over HTTPS, so a proxy on this machine stands in front.
+      - "127.0.0.1:7880:7880"
+      # The sound itself, which goes straight to it.
+      - "7881:7881"
+      - "7882:7882/udp"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7880/"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  server:
+    # A release's image, if deploy/.env names one, or one built from the source around this file.
+    image: ${HUSHFIRE_IMAGE:-hushfire-server}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      DATABASE_URL: postgres://hushfire_app:${HUSHFIRE_SERVER_PASSWORD:-hushfire-server-local}@db:5432/hushfire
+      DATABASE_MIGRATION_URL: postgres://hushfire:${POSTGRES_PASSWORD:-hushfire-local}@db:5432/hushfire
+      VALKEY_URL: redis://:${VALKEY_PASSWORD:-hushfire-local}@valkey:6379
+      # Only read when the instance file's [mail] provider is "smtp".
+      SMTP_URL: ${SMTP_URL:-}
+      # Only read when the instance file has a [discord] section.
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      # Only read when the instance file has a [voice] section.
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      # The example the image comes with, or your own in deploy/instance.
+      HUSHFIRE_CONFIG: ${HUSHFIRE_CONFIG:-/etc/hushfire/instance.toml}
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - ./instance.example.toml:/etc/hushfire/instance.toml:ro
+      - ./instance:/etc/hushfire/instance:ro
+    ports:
+      # Only this machine reaches it. Everyone else comes through the proxy.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  # HTTPS, which everything but a try on this machine needs. It starts only when asked for, with the instance's name in
+  # HUSHFIRE_DOMAIN, and gets a certificate for it by itself. Ports 80 and 443 have to reach this machine.
+  proxy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    environment:
+      HUSHFIRE_DOMAIN: ${HUSHFIRE_DOMAIN:-localhost}
+      VOICE_DOMAIN: ${VOICE_DOMAIN:-http://voice.invalid}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates. Asking for new ones at each start would soon be refused.
+      - proxy-data:/data
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    restart: unless-stopped
+    depends_on:
+      - server
+
+volumes:
+  db-data:
+  proxy-data:

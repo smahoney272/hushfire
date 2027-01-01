@@ -1,0 +1,40 @@
+# The instance the online browser tests use: rooms are on, and Low Tide is offered after Folk
+# Werewolf.
+version = 1
+
+[server]
+public_url = "http://localhost:4174"
+
+[identity]
+name = "Lantern Club"
+short_name = "Lanterns"
+description = "Social deduction games with friends."
+
+[links]
+source_code = "https://example.org/source"
+
+[content]
+default_locale = "en"
+enabled_games = ["werewolf", "low-tide", "mafia-small-town"]
+
+[rooms]
+online = "invite_only"
+
+# Every browser here comes from one address.
+[limits]
+rooms_an_hour = 100000
+joins_an_hour = 100000
+accounts_a_day = 100000
+
+# Passkeys only, so no mail is needed. The browser tests use Chromium's virtual authenticator.
+[accounts]
+methods = ["passkey"]
+
+# The LiveKit server that `pnpm dev:db` starts.
+[voice]
+url = "ws://127.0.0.1:7880"
+api_key = "hushfire"
+
+# Tests ask nothing of the project's own site.
+[updates]
+check = false

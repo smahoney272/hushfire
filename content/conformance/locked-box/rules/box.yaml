@@ -1,0 +1,113 @@
+decls:
+  events:
+    box-opened: public
+    so-close: public
+    out-of-answers: public
+  channels:
+    # The keeper reads what's asked here, and can only answer with the answers they have.
+    attic: { who: [everyone], write: [{ role: guesser }, { role: confidant }] }
+    narrator: { who: [everyone], private: true }
+game-abilities:
+  - ability:
+      id: lock-the-box
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: the-box-is-locked }] },
+            },
+        }
+      body:
+        - pick:
+            {
+              var: word,
+              by: rand,
+              from:
+                {
+                  of:
+                    [
+                      { name: kettle },
+                      { name: compass },
+                      { name: umbrella },
+                      { name: candle },
+                      { name: ladder },
+                      { name: piano },
+                      { name: anchor },
+                      { name: lantern },
+                      { name: mirror },
+                      { name: violin },
+                    ],
+                },
+            }
+        - each:
+            var: player
+            set:
+              {
+                players:
+                  {
+                    in:
+                      [
+                        { attr: { of: it, facet: role, lens: "true" } },
+                        { of: [{ name: keeper }, { name: confidant }] },
+                      ],
+                  },
+              }
+            body:
+              - tell:
+                  {
+                    to: { of: [{ get: player }] },
+                    about: { get: player },
+                    fact: secret,
+                    value: { get: word },
+                  }
+              - if:
+                  cond:
+                    {
+                      is:
+                        { of: { get: player }, facet: role, value: { name: keeper }, lens: "true" },
+                    }
+                  then:
+                    - tell:
+                        {
+                          to: { players: null },
+                          about: { get: player },
+                          fact: role,
+                          value: { name: keeper },
+                          kind: public,
+                        }
+  - ability:
+      id: nobody-opens-it
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: nobody-guessed }] },
+            },
+        }
+      body:
+        - win: { who: { of: [{ name: guessers }] }, result: draw }
+  - ability:
+      id: point-at-the-confidant
+      trigger: { event: { event: chosen } }
+      body:
+        - if:
+            cond:
+              {
+                is:
+                  {
+                    of: { field: { of: event, field: seat } },
+                    facet: role,
+                    value: { name: confidant },
+                    lens: "true",
+                  },
+              }
+            then: [{ win: { who: { of: [{ name: guessers }] } } }]
+            else: [{ win: { who: { of: [{ name: confidants }] } } }]
+  - ability:
+      id: point-at-nobody
+      trigger: { event: { event: none-chosen } }
+      body:
+        - win: { who: { of: [{ name: confidants }] } }

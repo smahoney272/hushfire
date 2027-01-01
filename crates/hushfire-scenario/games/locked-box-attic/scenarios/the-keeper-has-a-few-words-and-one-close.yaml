@@ -1,0 +1,23 @@
+name: only the keeper answers, and there is one close to give
+game: locked-box-attic
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+      ]
+  - do: [Ana answers yes]
+    expect:
+      everyone: [Ana answered yes]
+  - refused: Ben answers no
+  - refused: Cai opens the box
+  - refused: Ana answers perhaps
+  - do: [Ana says close]
+    expect:
+      everyone: [thats close]
+  - refused: Ana says close
+  - do: [Ana answers maybe]

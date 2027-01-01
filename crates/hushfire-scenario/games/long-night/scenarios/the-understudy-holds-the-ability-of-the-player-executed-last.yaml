@@ -1,0 +1,58 @@
+name: the understudy holds the ability of the player executed last
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the understudy
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the feverling
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator answers Ben,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # Ana can't name anyone until she holds the Name-caller's ability.
+  - refused: Ana names Eli as the mire
+  - do:
+      [
+        Ana nominates Dee,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Fay votes yes,
+        the Narrator closes the vote,
+      ]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [Dee was executed, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Cai+Fay,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+  - do: [Ana names Eli as the mire]
+expect:
+  everyone: { sees: [it is day, Ana named Eli as the mire], not-sees: [the game is over] }

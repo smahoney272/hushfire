@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Motion prototypes</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,600,100;1,9..144,600,100&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="motion.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Four moments</h1>
+      <p>
+        Prototypes of the few times the table should be loud. Play each one, then try it with less
+        motion.
+      </p>
+    </header>
+
+    <main>
+      <div class="controls">
+        <fieldset>
+          <legend>Moment</legend>
+          <label><input type="radio" name="scene" value="night" checked /> Night falls</label>
+          <label><input type="radio" name="scene" value="wake" /> Being woken</label>
+          <label><input type="radio" name="scene" value="knock" /> A knock</label>
+          <label><input type="radio" name="scene" value="reveal" /> The reveal</label>
+        </fieldset>
+        <fieldset>
+          <legend>Motion</legend>
+          <label><input type="radio" name="motion" value="full" checked /> Full</label>
+          <label><input type="radio" name="motion" value="calm" /> Calm</label>
+          <label><input type="radio" name="motion" value="off" /> Off</label>
+        </fieldset>
+        <div class="buttons">
+          <button type="button" id="play" class="primary">Play</button>
+          <button type="button" id="skip">Skip to the end</button>
+        </div>
+      </div>
+
+      <!-- The drawings say nothing the caption doesn't. -->
+      <div id="stage" class="stage"></div>
+      <p id="caption" class="caption" role="status"></p>
+      <p id="why" class="why"></p>
+    </main>
+
+    <script src="motion.js"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+name: after fifteen answers the box stays shut and nobody wins
+game: locked-box-attic
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+      ]
+  - do:
+      [
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+        Ana answers no,
+      ]
+    expect:
+      everyone: { not-sees: [the answers run out] }
+  - do: [Ana answers yes]
+expect:
+  everyone:
+    { sees: [the answers run out, nobody wins, the game is over], not-sees: [the confidants win] }

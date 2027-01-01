@@ -1,0 +1,33 @@
+# Low Tide: fourteen characters for 5 to 10 players. Thralls and the wisp know each other from 7
+# players up, and the wisp is shown three characters not in play to pass itself off as.
+players: { min: 5, max: 10 }
+roles:
+  - netmender
+  - eelcatcher
+  - reed-reader
+  - lanternkeeper
+  - wardwife
+  - bog-oak
+  - harpooner
+  - hanger-on
+  - sleepwalker
+  - fen-hermit
+  - mire-brewer
+  - glimmer-eye
+  - tide-caller
+  - corpse-candle
+settings:
+  counts:
+    - { players: 5, warden: 3, wanderer: 0, thrall: 1, wisp: 1 }
+    - { players: 6, warden: 3, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 7, warden: 4, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 8, warden: 5, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 9, warden: 6, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 10, warden: 6, wanderer: 1, thrall: 2, wisp: 1 }
+  knows:
+    - { who: { category: thrall }, learns: { category: wisp }, fact: category, players-at-least: 7 }
+    - { who: { category: wisp }, learns: { category: thrall }, fact: category, players-at-least: 7 }
+  bluffs: { to: { category: wisp }, count: 3, from: [warden, wanderer] }
+  believes: { sleepwalker: warden }
+  marks:
+    - { role: lanternkeeper, mark: decoy, on: { team: lantern } }

@@ -1,0 +1,48 @@
+team: lantern
+category: warden
+abilities:
+  # Each night: how many of its two living neighbours are of the mire. It keeps its vigil after it
+  # dies, and still wakes for it. If either neighbour may register otherwise, the Narrator gives
+  # the number.
+  - ability:
+      id: keep-vigil
+      trigger: { phase: { phase: night } }
+      options: { flags: { dead-ok: true } }
+      body:
+        - let:
+            var: near
+            value:
+              set:
+                ring:
+                  from: me
+                  k: { int: 1 }
+                  skip: { not: { is: { of: it, facet: alive, value: { lit: { bool: true } } } } }
+        - let:
+            var: count
+            value:
+              agg:
+                agg: count
+                set:
+                  where:
+                    - { value: { get: near } }
+                    - is: { of: it, facet: team, value: { name: mire }, lens: "true" }
+        - if:
+            cond:
+              qnt:
+                q: any
+                var: s
+                set: { value: { get: near } }
+                test:
+                  in:
+                    - { attr: { of: { get: s }, facet: role, lens: "true" } }
+                    - { of: [{ name: corpse-candle }] }
+            then:
+              - pick:
+                  var: count
+                  by: fac
+                  from: { of: [{ int: 0 }, { int: 1 }, { int: 2 }] }
+                  default: { value: { get: count } }
+        - tell:
+            to: { of: [me] }
+            fact: mire-neighbours
+            value: { get: count }

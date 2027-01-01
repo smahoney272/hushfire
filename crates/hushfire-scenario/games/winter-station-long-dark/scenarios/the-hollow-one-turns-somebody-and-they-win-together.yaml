@@ -1,0 +1,75 @@
+name: after the first failure the hollow one turns somebody, and only the two of them know who
+game: winter-station-long-dark
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana sends out Ana+Ben+Eli,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Eli harms]
+    expect:
+      everyone:
+        {
+          sees: [on outing 1 2 helped and 1 harmed so it failed, the ice calls],
+          not-sees: [who harmed, somebody was turned],
+        }
+  - refused: Ana turns Ben
+  - do: [Eli turns Cai]
+    expect:
+      everyone: [somebody was turned, Ben has the watch]
+      Cai: [Cai is with the hollow, Eli is with the hollow]
+      Eli: [Cai is with the hollow]
+      Ana: { not-sees: [which side Cai is on, Eli turned Cai, which side Eli is on] }
+      Narrator: [Cai is with the hollow, Eli turned Cai]
+      public: { not-sees: [which side Cai is on, Eli turned Cai] }
+  # Cai can harm from now on, and it takes only one of them each time.
+  - do:
+      [
+        Ben sends out Ben+Cai+Dee,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ben helps, Cai harms, Dee helps]
+    expect:
+      everyone:
+        { sees: [on outing 2 2 helped and 1 harmed so it failed, it's time to examine someone] }
+  - do: [Ana abstains, Ben abstains, Cai abstains, Dee abstains, Eli abstains]
+    expect:
+      everyone: [the examination comes to nothing, Cai has the watch]
+  - do:
+      [
+        Cai sends out Cai+Dee+Eli,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Cai harms, Dee helps, Eli harms]
+expect:
+  everyone:
+    {
+      sees: [on outing 3 1 helped and 2 harmed so it failed, the hollow win, the game is over],
+      not-sees: [the cold creeps in],
+    }

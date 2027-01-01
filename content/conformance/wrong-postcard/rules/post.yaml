@@ -1,0 +1,139 @@
+decls:
+  events:
+    somebody-is-accused: public
+    somebody-knows: public
+abilities:
+  # Everyone has this: once a round, stop the game and accuse somebody.
+  - ability:
+      id: accuse
+      trigger: { act: { window: question } }
+      guard: { not: { has: { on: me, kind: has-accused } } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - mark: { on: me, kind: has-accused }
+        - each:
+            var: before
+            set: { players: { has: { on: it, kind: accused } } }
+            body:
+              - mark: { on: { get: before }, kind: accused, op: remove }
+        - mark: { on: { get: player }, kind: accused }
+        - emit: { event: somebody-is-accused }
+game-abilities:
+  - ability:
+      id: deliver-the-post
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: the-post-comes }] },
+            },
+        }
+      body:
+        - pick:
+            {
+              var: place,
+              by: rand,
+              from:
+                {
+                  of:
+                    [
+                      { name: lighthouse },
+                      { name: market },
+                      { name: harbour },
+                      { name: vineyard },
+                      { name: library },
+                      { name: glacier },
+                      { name: theatre },
+                      { name: bakery },
+                      { name: observatory },
+                      { name: island },
+                      { name: station },
+                      { name: orchard },
+                    ],
+                },
+            }
+        - pick: { var: stranger, by: rand, from: { players: null } }
+        - set: { name: place, scope: game, value: { get: place } }
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - mark: { on: { get: player }, kind: accused, op: remove }
+              - mark: { on: { get: player }, kind: has-accused, op: remove }
+              - grant: { target: { get: player }, ability: { name: accuse }, op: remove }
+              - grant: { target: { get: player }, ability: { name: accuse } }
+              - if:
+                  cond: { cmp: [{ get: player }, eq, { get: stranger }] }
+                  then:
+                    - become:
+                        {
+                          target: { get: player },
+                          set: { role: { name: stranger }, team: { name: strangers } },
+                          inform: true,
+                        }
+                    - tell:
+                        {
+                          to: { of: [{ get: player }] },
+                          about: { get: player },
+                          fact: postcard,
+                          value: { name: blank },
+                        }
+                  else:
+                    - become:
+                        {
+                          target: { get: player },
+                          set: { role: { name: correspondent }, team: { name: friends } },
+                          inform: true,
+                        }
+                    - tell:
+                        {
+                          to: { of: [{ get: player }] },
+                          about: { get: player },
+                          fact: postcard,
+                          value: { get: place },
+                        }
+  # More than half agreed with the accusation, so it had better be right.
+  - ability:
+      id: found-out
+      trigger: { event: { event: poll-passed } }
+      body:
+        - if:
+            cond:
+              {
+                qnt:
+                  {
+                    q: any,
+                    var: p,
+                    set: { players: { has: { on: it, kind: accused } } },
+                    test:
+                      {
+                        is:
+                          { of: { get: p }, facet: team, value: { name: strangers }, lens: "true" },
+                      },
+                  },
+              }
+            then: [{ win: { who: { of: [{ name: friends }] } } }]
+            else: [{ win: { who: { of: [{ name: strangers }] } } }]
+  - ability:
+      id: last-chance
+      trigger: { event: { event: chosen } }
+      body:
+        - if:
+            cond:
+              {
+                is:
+                  {
+                    of: { field: { of: event, field: seat } },
+                    facet: team,
+                    value: { name: strangers },
+                    lens: "true",
+                  },
+              }
+            then: [{ win: { who: { of: [{ name: friends }] } } }]
+            else: [{ win: { who: { of: [{ name: strangers }] } } }]
+  - ability:
+      id: nobody-found
+      trigger: { event: { event: none-chosen } }
+      body:
+        - win: { who: { of: [{ name: strangers }] } }

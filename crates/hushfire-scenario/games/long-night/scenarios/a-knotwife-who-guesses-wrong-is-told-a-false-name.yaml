@@ -1,0 +1,35 @@
+name: a knotwife who guesses wrong is given a false name for the wisp
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the knotwife
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the ember-taker
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator answers Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      [Ana guesses Ben is in the knot, the Narrator names Eli by day, the Narrator names Fay by day]
+expect:
+  Ana: { sees: [Fay is named as the wisp], not-sees: [Eli is named as the wisp] }
+  Ben: { not-sees: [whom the wisp is said to be] }

@@ -1,0 +1,11 @@
+team: town
+complex: true
+abilities:
+  # Once a game, at night, may shoot another player.
+  - ability:
+      id: rough-justice
+      trigger: { act: { window: night } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+        - kill: { target: { get: player }, cause: vigilante }

@@ -1,0 +1,33 @@
+# The village green with the wise woman among the village's roles, for 5 to 15 players. She wakes
+# after the seer, and on the one night she asks, the Narrator answers her and notes it down.
+narrator: needed
+players: { min: 5, max: 15 }
+roles: [villager, werewolf, seer, protector, hunter, wise-woman]
+settings:
+  max-copies: { villager: 12, werewolf: 4 }
+  teams-that-know-each-other: [werewolves]
+  counts:
+    - { players: 5, village: 4, werewolves: 1 }
+    - { players: 6, village: 5, werewolves: 1 }
+    - { players: 7, village: 5, werewolves: 2 }
+    - { players: 8, village: 6, werewolves: 2 }
+    - { players: 9, village: 7, werewolves: 2 }
+    - { players: 10, village: 7, werewolves: 3 }
+    - { players: 11, village: 8, werewolves: 3 }
+    - { players: 12, village: 9, werewolves: 3 }
+    - { players: 13, village: 10, werewolves: 3 }
+    - { players: 14, village: 10, werewolves: 4 }
+    - { players: 15, village: 11, werewolves: 4 }
+plan:
+  settings:
+    night:
+      night-order:
+        # The Narrator answers her question, so the night asks them.
+        narrator-choices: ask
+        steps:
+          - role: protector
+          - role: werewolf
+            acts: together
+            release: dawn
+          - role: seer
+          - role: wise-woman

@@ -1,0 +1,35 @@
+[package]
+name = "hushfire-board"
+description = "Runs a game on the Narrator's own device, for the in-person app. Built for WebAssembly."
+# Part of the game-definition SDK, like the engine. `packages/engine` ships it.
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hushfire-engine.workspace = true
+hushfire-games.workspace = true
+hushfire-schema.workspace = true
+hushfire-stdlib.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Has to match the `wasm-bindgen` tool that packages/engine/build.mjs runs.
+wasm-bindgen = "0.2.130"
+
+[dev-dependencies]
+# The engine's checks on screens.
+hushfire-engine = { workspace = true, features = ["scripts", "toy"] }
+proptest.workspace = true

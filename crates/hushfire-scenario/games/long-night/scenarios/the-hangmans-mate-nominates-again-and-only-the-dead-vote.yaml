@@ -1,0 +1,49 @@
+name: while the hangman's mate lives only it and the dead vote, one vote is enough, and it nominates again after the first execution
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      [Narrator seats Zed after Eli, Narrator gives Zed the drop-in role hangmans-mate on team mire]
+    expect:
+      everyone: [Zed is the traveller hangmans-mate]
+      Ana: { not-sees: [Zed plays for mire] }
+  - Zed nominates Ana
+  # Nobody else living may vote.
+  - refused: Ben votes yes
+  # Its one vote is the only one to wait for, so the vote closes. One vote is enough.
+  - do: [Zed votes yes, the Narrator ends the day's voting]
+    expect:
+      everyone: { sees: [Ana was executed, the voting resumed, it is day] }
+      Zed: [I may nominate again]
+      Ben: { not-sees: [I may nominate again] }
+  # The voting has resumed for the Hangman's mate alone.
+  - refused: Ben nominates Cai
+  - Zed nominates Cai
+  # A dead player may vote, once. With no nominations left, the day's voting ends with the vote.
+  - do: [Ana votes yes, the Narrator closes the vote]
+expect:
+  everyone:
+    { sees: [Ana was executed, Cai was executed, it is night], not-sees: [the game is over] }

@@ -1,0 +1,31 @@
+name: everyone but the stranger knows the place, and nobody knows who the stranger is
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+    expect:
+      Ana:
+        {
+          sees: [Ana got a card from the lighthouse],
+          not-sees: [what card Ben got, which role Ben has],
+        }
+      Ben:
+        {
+          sees: [Ben got a blank card, Ben is the stranger],
+          not-sees: [what card Ana got, what card Cai got],
+        }
+      Cai: { sees: [Cai got a card from the lighthouse], not-sees: [what card Ben got] }
+      public:
+        {
+          sees: [Ana asks next],
+          not-sees: [what card Ana got, what card Ben got, which role Ben has],
+        }
+  - refused: Ben asks Cai
+  - refused: Cai says its the lighthouse
+  - do: [Ana asks Dee]
+    expect:
+      everyone: [Dee asks next]
+  - do: [Dee asks Ben]
+    expect:
+      everyone: [Ben asks next]

@@ -1,0 +1,16 @@
+# For 5 to 10 players. The raiders know each other. The star-reader knows the outriders, and isn't
+# shown the sand-ghost.
+players: { min: 5, max: 10 }
+roles: [drover, star-reader, outrider, sand-ghost]
+settings:
+  max-copies: { drover: 5, outrider: 3 }
+  teams-that-know-each-other: [raiders]
+  counts:
+    - { players: 5, hands: 2, guides: 1, outriders: 1, shadows: 1 }
+    - { players: 6, hands: 3, guides: 1, outriders: 1, shadows: 1 }
+    - { players: 7, hands: 3, guides: 1, outriders: 2, shadows: 1 }
+    - { players: 8, hands: 4, guides: 1, outriders: 2, shadows: 1 }
+    - { players: 9, hands: 5, guides: 1, outriders: 2, shadows: 1 }
+    - { players: 10, hands: 5, guides: 1, outriders: 3, shadows: 1 }
+  knows:
+    - { who: { role: star-reader }, learns: { category: outriders }, fact: team }

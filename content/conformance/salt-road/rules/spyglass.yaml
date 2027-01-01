@@ -1,0 +1,59 @@
+# The spyglass goes from player to player. Whoever has it looks at someone who hasn't had it, learns
+# their side, and hands it to them.
+decls:
+  events:
+    spyglass-ready: public
+    spyglass-passed: public
+abilities:
+  - ability:
+      id: look-through
+      trigger: { act: { window: lookout } }
+      body:
+        - pick:
+            var: player
+            from:
+              players:
+                and:
+                  - { cmp: [it, ne, me] }
+                  - { not: { has: { on: it, kind: had-spyglass } } }
+        - tell:
+            to: { of: [me] }
+            about: { get: player }
+            fact: team
+            value: { attr: { of: { get: player }, facet: team } }
+        - mark: { on: { get: player }, kind: had-spyglass }
+        - grant: { target: { get: player }, ability: { name: look-through } }
+        - grant: { target: me, ability: { name: look-through }, op: remove }
+        - emit:
+            event: spyglass-passed
+            fields: { by: me, to: { get: player } }
+game-abilities:
+  # The first time, chance says who has it, and everyone is told.
+  - ability:
+      id: find-the-spyglass
+      trigger:
+        event:
+          event: track-reached
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: track } }, eq, { name: stages }] }
+              - { cmp: [{ field: { of: event, field: at } }, eq, { int: 2 }] }
+      body:
+        - pick: { var: finder, by: rand, from: { players: null } }
+        - mark: { on: { get: finder }, kind: had-spyglass }
+        - grant: { target: { get: finder }, ability: { name: look-through } }
+        - tell:
+            to: { players: null }
+            about: { get: finder }
+            fact: found-spyglass
+            value: { lit: { bool: true } }
+            kind: public
+  - ability:
+      id: use-the-spyglass
+      trigger:
+        event:
+          event: track-reached
+          filter: { cmp: [{ field: { of: event, field: track } }, eq, { name: stages }] }
+      options: { order: { tier: 1 } }
+      body:
+        - emit: { event: spyglass-ready }

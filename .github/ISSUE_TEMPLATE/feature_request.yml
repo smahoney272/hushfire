@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea or a game mechanic Hushfire should support.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Who is it for (players, facilitators, game designers, instance operators), and what can't they do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe mechanics generically. Please don't paste rules text, role text or art from other games (see CONTENT_POLICY.md).
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

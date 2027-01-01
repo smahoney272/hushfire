@@ -1,0 +1,23 @@
+name: the curtain opens by itself with the masks as they were
+game: moonlit-ball-midnight
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana puts on their mask,
+        Ben puts on their mask,
+        Cai puts on their mask,
+        Dee puts on their mask,
+      ]
+  - do: [Ana chooses to slip-away, Ana aims at Dee]
+  - refused: Dee decides to swap
+  - refused: Ben decides to swap
+  - do: [Narrator advances]
+    expect:
+      everyone: [Ben has the next turn]
+      Narrator: [Ana is the wallflower, Dee is the duchess]
+  - do: [Ben chooses to slip-away, Ben aims at Cai, Ben decides to swap]
+    expect:
+      Narrator:
+        [Ana is the wallflower, Ben is the rogue, Cai is the nightingale, Dee is the duchess]

@@ -1,0 +1,9 @@
+team: mafia
+abilities:
+  # The mafia choose one victim together.
+  - ability:
+      id: hit
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null }, visit: true }
+        - kill: { target: { get: player }, cause: mafia }

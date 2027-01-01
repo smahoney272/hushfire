@@ -1,0 +1,65 @@
+name: the cold may get into nobody, and four repairs win for the crew
+game: winter-station-long-dark
+seed: 5
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+  - do:
+      [
+        Ben sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+  - do: [Ana abstains, Ben abstains, Cai abstains, Dee abstains, Eli abstains]
+  - do:
+      [
+        Cai sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+    expect:
+      Ana: { sees: [Ana drew warm], not-sees: [what Ben drew] }
+      Dee: [Dee drew warm]
+      Eli: { sees: [Eli drew warm, Eli is with the hollow], not-sees: [what Dee drew] }
+  - refused: Dee harms
+  - do:
+      [
+        Dee sends out Ana+Ben+Dee,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Dee helps]
+expect:
+  everyone: [the mended track stands at 4, the crew wins, the game is over]

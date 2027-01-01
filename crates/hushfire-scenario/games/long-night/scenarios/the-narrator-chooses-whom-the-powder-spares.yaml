@@ -1,0 +1,55 @@
+name: the Narrator chooses which three the powder spares, and nobody dies until they do
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the powder-keg
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the ember-taker
+      - the Narrator deals Gus the weir-keeper
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      - Ana nominates Cai
+      - Ana votes yes
+      - Ben votes yes
+      - Dee votes yes
+      - Fay votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+      - the Narrator readies a duel round
+      - the Narrator asks Ana+Cai
+      - Ana plays stone
+      - Cai plays blade
+      - the Narrator closes the choice
+    # The Narrator is asked which three to spare, with three drawn at random filled in.
+    expect:
+      everyone:
+        sees: [the hands were shown]
+        not-sees: [the powder blows for Cai, Cai is dead, Ana is dead, Ben is dead]
+  - do:
+      - the Narrator spares Ben+Eli+Gus
+    expect:
+      everyone:
+        sees: [the powder blows for Cai, Cai is dead, Ana is dead, Dee is dead, Fay is dead]
+        not-sees: [Ben is dead, Eli is dead, Gus is dead]

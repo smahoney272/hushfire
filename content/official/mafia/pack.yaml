@@ -1,0 +1,99 @@
+# Folk Mafia: the traditional town-against-mafia game, with an open vote that runs all day, led by a
+# Narrator or run by the rules.
+id: mafia
+version: 0.3.4
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+content-tags: [death]
+base-language: en
+teams: [town, mafia]
+narrator: optional
+# Without a Narrator the app deals, and a timer moves on whatever waits for players.
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  night:
+    # Online nobody has to be called, so roles that can't affect each other choose at once.
+    night-order: { seconds: 30, parallel: true }
+  day:
+    vote: { seconds: 300 }
+# The timers a Narrator can change during a game, in seconds.
+timers:
+  setup: { module: setup, least: 10, most: 600, usual: 60 }
+  night: { module: night-order, least: 10, most: 300, usual: 30 }
+  day: { module: vote, least: 60, most: 3600, usual: 300 }
+plan:
+  start: setup
+  phases:
+    # The Narrator deals by hand, from cards at a real table or on screen, then reveals.
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: night }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # The doctor, then the mafia together, then the vigilante, then the detective.
+    - id: night
+      modules:
+        - module: night-order
+          settings:
+            style: ordered
+            reveal: role
+            steps:
+              - role: doctor
+              - role: mobster
+                acts: together
+                release: dawn
+              - role: vigilante
+                release: dawn
+              - role: detective
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: daybreak }
+    - id: daybreak
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: town, when: none-left, of: mafia }
+              - { wins: mafia, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: day }
+    # Everyone talks and votes at the same time, and can change their vote until the day ends. More
+    # than half of the living have to agree, or nobody is out.
+    - id: day
+      modules:
+        - module: day-clock
+        - module: vote
+          settings:
+            kind: choose
+            needed: more-than-half
+            change-votes: true
+            skip: true
+            reveal: role
+      exits:
+        - when: { event: { module: vote, name: executed } }
+          then: { to: dusk }
+        - when: { event: { module: vote, name: no-execution } }
+          then: { to: dusk }
+        - when: advance
+          then: { to: dusk }
+    - id: dusk
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: town, when: none-left, of: mafia }
+              - { wins: mafia, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: night }

@@ -1,0 +1,26 @@
+name: the porter wakes last, and sees what the valet did
+game: borrowed-coats-cloakroom
+seed: 12
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+  - do: [Eli mixes up Ben+Cai, Dee goes to Dee, the night ends]
+    expect:
+      Ben: { sees: [Ben has the stowaway coat], not-sees: [whose coat Cai has] }
+      Cai: { not-sees: [whose coat Ben has, Cai has the porter coat] }
+      Dee: { sees: [the rack starts with guest+smuggler], not-sees: [whose coat Ana has] }
+      Ana: { not-sees: [Ana has the smuggler coat, whats on the rack] }
+      public: { not-sees: [whats on the rack, whose coat Ben has] }
+  - do: [Ana picks Ben, Ben picks Ben, Cai picks Ben, the Narrator closes the vote]
+expect:
+  everyone:
+    {
+      sees:
+        [
+          Ana had the smuggler coat,
+          Ben had the stowaway coat,
+          the stowaways wins,
+          the game is over,
+        ],
+      not-sees: [the ring wins, the house wins],
+    }

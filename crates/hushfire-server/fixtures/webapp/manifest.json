@@ -1,0 +1,26 @@
+{
+  "name": "The Lantern Club",
+  "short_name": "Lantern",
+  "description": "Games night at the Lantern.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14121F",
+  "theme_color": "#14121F",
+  "icons": [
+    {
+      "src": "https://cdn.example.org/lantern-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "brand/lantern-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+# Gaslight Row: a foggy street where everyone acts at once by night, and the rules alone settle what
+# came of it. It tests automated games with many powers, and isn't a game instances offer by default.
+id: gaslight-row
+version: 0.2.0
+licence: CC-BY-4.0
+provenance: original
+rating: teen
+content-tags: [death]
+base-language: en
+teams: [row, syndicate, chapel, fire, farce]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  night:
+    night-order: { seconds: 45 }
+  day:
+    vote: { seconds: 300 }
+  trial:
+    trial: { defence: 30, seconds: 30 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: night }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # Everyone chooses at once. What they do then happens in order of priority, lowest first: moving
+    # people, keeping them in, protecting and framing, attacking, converting, and watching.
+    - id: night
+      modules:
+        - module: night-order
+          settings:
+            style: simultaneous
+            reveal: role
+            steps:
+              - { role: cabman, priority: 1 }
+              - { role: turnkey, priority: 2 }
+              - { role: physician, priority: 3 }
+              - { role: forger, priority: 3 }
+              - { role: ringleader, priority: 4, default: random }
+              - { role: firebug, priority: 5 }
+              - { role: preacher, priority: 6, acts: together }
+              - { role: watchman, priority: 7 }
+              - { role: inspector, priority: 7 }
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: morning }
+    - id: morning
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: row, when: none-left, of: [syndicate, chapel, fire] }
+              - { wins: syndicate, when: at-least-half }
+              - { wins: fire, when: at-least-half }
+              - { wins: chapel, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: day }
+    # The vote picks who stands trial, if more than half agree. The constable picks who to hold tonight.
+    - id: day
+      modules:
+        - module: day-clock
+        - module: day-actions
+          settings: { actions: [{ ability: hold, public: false }] }
+        - module: vote
+          settings:
+            kind: choose
+            outcome: announce
+            needed: more-than-half
+            change-votes: true
+            skip: true
+      exits:
+        - when: { event: { module: vote, name: chosen } }
+          then: { to: trial }
+        - when: { event: { module: vote, name: none-chosen } }
+          then: { to: night }
+    - id: trial
+      modules:
+        - module: trial
+          settings: { reveal: role }
+      exits:
+        - when: { event: { module: trial, name: convicted } }
+          then: { to: evening }
+        - when: { event: { module: trial, name: acquitted } }
+          then: { to: night }
+        - when: { event: { module: trial, name: trial-dropped } }
+          then: { to: evening }
+    - id: evening
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: row, when: none-left, of: [syndicate, chapel, fire] }
+              - { wins: syndicate, when: at-least-half }
+              - { wins: fire, when: at-least-half }
+              - { wins: chapel, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: night }

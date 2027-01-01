@@ -1,0 +1,4 @@
+[env]
+# The numbers Rhai's lookup tables are mixed with, which it otherwise picks for each build. They never
+# change what a script does, and fixing them keeps builds of the same source the same (ADR 0018).
+RHAI_HASHING_SEED = "[17, 4242, 90210, 31337]"

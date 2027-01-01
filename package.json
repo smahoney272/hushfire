@@ -1,0 +1,43 @@
+{
+  "name": "hushfire",
+  "private": true,
+  "description": "Open-source, system-agnostic platform for social deduction games.",
+  "license": "AGPL-3.0-or-later",
+  "repository": "github:smahoney272/hushfire",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:engine": "pnpm --filter @hushfire/engine build",
+    "build:app": "pnpm --filter @hushfire/web build:release",
+    "prepare": "lefthook install",
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/dev.mjs up",
+    "dev:db": "node scripts/dev.mjs db",
+    "dev:seed": "node scripts/dev.mjs seed",
+    "dev:down": "node scripts/dev.mjs down",
+    "dev:reset": "node scripts/dev.mjs reset",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "test:web": "pnpm -r test && pnpm test:scripts",
+    "test:scripts": "node --test scripts/release.test.mjs",
+    "test:same": "node packages/engine/same.mjs",
+    "e2e": "pnpm --filter @hushfire/web e2e",
+    "e2e:online": "pnpm --filter @hushfire/web e2e:online"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

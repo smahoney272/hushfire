@@ -1,0 +1,10 @@
+# For 3 to 6 players. Everyone is a guest: what they can truly claim is in their hand.
+players: { min: 3, max: 6 }
+roles: [guest]
+settings:
+  max-copies: { guest: 6 }
+  counts:
+    - { players: 3, guests: 3 }
+    - { players: 4, guests: 4 }
+    - { players: 5, guests: 5 }
+    - { players: 6, guests: 6 }

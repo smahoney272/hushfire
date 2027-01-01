@@ -1,0 +1,42 @@
+<!-- @dsCard height=300 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+.cover{position:relative;width:960px;height:300px;overflow:hidden;background:var(--bg,#14121F)}
+.cover svg{position:absolute;inset:0}
+.smoke{fill:var(--smoke,#A99BFF)}
+.ember{fill:var(--ember-fill,#FF9A57)}
+.lantern{fill:var(--lantern,#FFB547)}
+.relief{fill:var(--text-muted,#B8AC9C);rx:var(--radius-paper,4px)}
+.text{position:absolute;left:48px;bottom:48px;max-width:440px}
+.name{margin:0;font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:96px;line-height:.92;letter-spacing:-0.01em;color:var(--text,#F3E9DA)}
+.tag{margin:12px 0 0;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text-muted,#B8AC9C)}
+</style>
+</head>
+<body>
+<div class="cover">
+<svg width="960" height="300" viewBox="0 0 960 300" aria-hidden="true">
+<!--
+blocks: smoke 384x96 curtain bleeding top-right (+12 scallops r=space-4), ember-fill hearth arch 128 wide (radius 64 = half, space-16), lantern disc r=space-8, text-muted relief tile 96x96 at radius-paper
+arrangement: a curtain hung across the top right, a glowing hearth arch rising from the bottom edge beneath it, a lantern and a paper tile as satellites; everything right of x=480
+pattern: paper-theatre scallops (literal motif row: half-rounds built from radius-round) because the README stages big moments as cut-paper theatre over a hearth
+scales: space-4 16 (scallop radius), space-8 32 (lantern), space-12 48 (insets, rows), space-16 64 (arch radius); radius-round, radius-paper
+-->
+<rect class="smoke" x="576" y="0" width="384" height="96"/>
+<circle class="smoke" cx="592" cy="96" r="16"/><circle class="smoke" cx="624" cy="96" r="16"/><circle class="smoke" cx="656" cy="96" r="16"/><circle class="smoke" cx="688" cy="96" r="16"/><circle class="smoke" cx="720" cy="96" r="16"/><circle class="smoke" cx="752" cy="96" r="16"/><circle class="smoke" cx="784" cy="96" r="16"/><circle class="smoke" cx="816" cy="96" r="16"/><circle class="smoke" cx="848" cy="96" r="16"/><circle class="smoke" cx="880" cy="96" r="16"/><circle class="smoke" cx="912" cy="96" r="16"/><circle class="smoke" cx="944" cy="96" r="16"/>
+<path class="ember" d="M640 304V208A64 64 0 0 1 768 208V304Z"/>
+<circle class="lantern" cx="864" cy="224" r="32"/>
+<rect class="relief" x="496" y="208" width="96" height="96"/>
+</svg>
+<div class="text">
+<p class="name">Hushfire</p>
+<p class="tag">A warm room after dark, with a theatre for the big moments.</p>
+</div>
+</div>
+</body>
+</html>

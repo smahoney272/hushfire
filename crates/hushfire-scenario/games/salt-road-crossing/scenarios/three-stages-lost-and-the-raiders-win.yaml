@@ -1,0 +1,48 @@
+name: three stages lost, and the raiders win without an ambush
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Ben, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Ana helps, Ben harms]
+  - do:
+      [
+        Ben proposes Ben+Cai+Dee,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+      ]
+  - do: [Ben harms, Cai harms, Dee helps]
+    expect:
+      everyone: [on stage 2 1 helped and 2 harmed so it was lost, the lookout begins]
+  - do: [Narrator advances]
+    expect:
+      everyone: [it is camp]
+  - do: [Cai proposes Cai+Eli, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Cai harms, Eli helps]
+expect:
+  everyone:
+    {
+      sees:
+        [
+          on stage 3 1 helped and 1 harmed so it was lost,
+          the track lost reached 3,
+          the raiders win,
+          the game is over,
+        ],
+      not-sees: [the ambush begins],
+    }

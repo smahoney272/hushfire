@@ -1,0 +1,11 @@
+---
+source: crates/hushfire-schema/tests/compile.rs
+expression: errors.render(&files)
+---
+error: anchors and aliases (& and *) aren't allowed; write the value out in full
+  --> pack.yaml:6:9
+  |
+6 | rating: &r everyone
+  |         ^
+
+1 error, 0 warnings

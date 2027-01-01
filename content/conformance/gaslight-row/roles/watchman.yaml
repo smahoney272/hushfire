@@ -1,0 +1,36 @@
+team: row
+abilities:
+  # Learns who came to one player's door tonight.
+  - ability:
+      id: keep-watch
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        # Whoever the cab sent to another door still thinks it's the one they set out for.
+        - let:
+            var: door
+            value:
+              op:
+                if:
+                  - { has: { on: me, kind: misled } }
+                  - field:
+                      of: { set: { project: [{ marks: { kind: misled, holder: me } }, value] } }
+                      field: "0"
+                  - { get: player }
+        - tell:
+            to: { of: [me] }
+            about: { get: door }
+            fact: visitors
+            value:
+              set:
+                project:
+                  - log:
+                      event: visit
+                      window: phase
+                      filter:
+                        and:
+                          - cmp: [{ field: { of: it, field: target } }, eq, { get: player }]
+                          - { cmp: [{ field: { of: it, field: actor } }, ne, me] }
+                  - actor

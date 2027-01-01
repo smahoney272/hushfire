@@ -1,0 +1,45 @@
+[package]
+name = "hushfire-games"
+description = "Builds playable games from compiled packs. Used by the board, the server and the scenario runner."
+# Part of the game-definition SDK, like the engine.
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# For the `typescript` example. Never on in anything that ships.
+ts = ["hushfire-engine/ts", "hushfire-schema/json-schema"]
+
+[[example]]
+name = "typescript"
+required-features = ["ts"]
+
+[[test]]
+name = "described"
+required-features = ["ts"]
+
+[dependencies]
+hushfire-engine.workspace = true
+hushfire-schema.workspace = true
+hushfire-stdlib.workspace = true
+# Reads a setup's settings into the setup module's configuration. Already in the tree through
+# hushfire-schema.
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+hushfire-packs.workspace = true
+# The engine's checks on screens.
+hushfire-engine = { workspace = true, features = ["toy"] }
+insta.workspace = true
+# Checks the official packs against the JSON Schemas of their files.
+jsonschema = { version = "0.68", default-features = false }
+proptest.workspace = true

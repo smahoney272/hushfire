@@ -1,0 +1,8 @@
+team: lantern
+category: wanderer
+# It mustn't let on that it's a wanderer. The Narrator keeps that in the madness ledger, and may
+# execute it with the vote's own `execute` if it breaks madness. When it dies, the Narrator gains
+# the ability of one of the script's thralls: the Narrator picks it, notes it and plays it by hand.
+# The Powder-keg's is the exception: Long Night's rule `the-fever-gift` asks the Narrator, that
+# night, whether a living thrall gains it.
+abilities: []

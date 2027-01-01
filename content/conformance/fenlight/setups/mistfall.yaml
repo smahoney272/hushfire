@@ -1,0 +1,33 @@
+# Mistfall: ten characters for 5 to 7 players, where the dead keep watch and some deaths go
+# unseen. Thralls and the wisp know each other at 7 players, and the wisp is shown three
+# characters not in play to pass itself off as. Two Narrators run it, and one of them lies.
+players: { min: 5, max: 7 }
+roles:
+  - vigil-keeper
+  - netmender
+  - reed-reader
+  - wardwife
+  - bog-oak
+  - harpooner
+  - eelcatcher
+  - mudlark
+  - mist-weaver
+  - corpse-candle
+settings:
+  counts:
+    - { players: 5, warden: 2, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 6, warden: 3, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 7, warden: 4, wanderer: 1, thrall: 1, wisp: 1 }
+  knows:
+    - { who: { category: thrall }, learns: { category: wisp }, fact: category, players-at-least: 7 }
+    - { who: { category: wisp }, learns: { category: thrall }, fact: category, players-at-least: 7 }
+  bluffs: { to: { category: wisp }, count: 3, from: [warden, wanderer] }
+# Two Narrators, one who lies. Every player asks Narrator 1, who tells the truth, until they
+# choose otherwise, at night or by day, in front of everyone. What a player's character learns
+# from the liar is false. The Narrator may swap the two once, in secret.
+plan:
+  settings:
+    night:
+      narrators: { in-play: true, truthful: narrator-1, swap: secret }
+    day:
+      narrators: { in-play: true, truthful: narrator-1, swap: secret }

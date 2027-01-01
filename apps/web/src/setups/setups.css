@@ -1,0 +1,22 @@
+/* Setups kept to play again (docs/adr/0103-keeping-setups.md) */
+.setups__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setups__list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.setups__list p {
+  margin: 0;
+}
+.setups__find {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}

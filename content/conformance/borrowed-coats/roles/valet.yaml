@@ -1,0 +1,26 @@
+team: house
+abilities:
+  # Swaps two other players' coats, without looking at either.
+  - ability:
+      id: mix-up
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: pair, from: { players: { cmp: [it, ne, me] } }, n: 2 }
+        - let: { var: one, value: { field: { of: { get: pair }, field: "0" } } }
+        - let: { var: other, value: { field: { of: { get: pair }, field: "1" } } }
+        - let: { var: first, value: { set: { zone: { zone: coat, owner: { get: one } } } } }
+        - let: { var: second, value: { set: { zone: { zone: coat, owner: { get: other } } } } }
+        - move:
+            {
+              items: { value: { get: first } },
+              from: { zone: coat, owner: { get: one } },
+              to: { zone: coat, owner: { get: other } },
+              face: unseen,
+            }
+        - move:
+            {
+              items: { value: { get: second } },
+              from: { zone: coat, owner: { get: other } },
+              to: { zone: coat, owner: { get: one } },
+              face: unseen,
+            }

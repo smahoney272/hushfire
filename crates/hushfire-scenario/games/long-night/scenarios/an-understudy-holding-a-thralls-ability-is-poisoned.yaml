@@ -1,0 +1,57 @@
+name: an understudy holding a thrall's ability is poisoned, so its kill by day fails
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the understudy
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the feverling
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator answers Ben,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      [
+        Ana nominates Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Dee votes yes,
+        Fay votes yes,
+        the Narrator closes the vote,
+      ]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [Cai was executed, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Dee+Fay,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+  # Ana holds the Cutthroat's ability, but is poisoned until the next execution.
+  - do: [Ana kills Ben]
+expect:
+  everyone: { sees: [it is day, Ana killed Ben by day], not-sees: [Ben is dead] }

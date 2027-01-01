@@ -1,0 +1,29 @@
+name: the mire-brewer poisons the netmender, and the Narrator gives it false information
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the netmender
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Dee poisons Ana, the Narrator closes slot 0, the Narrator closes slot 1]
+  - do:
+      - the Narrator answers warden
+      - the Narrator answers Ben
+      - the Narrator answers wardwife
+      - the Narrator answers Cai
+  # Poisoned, the netmender's news about each player is what the Narrator says instead.
+  - do: [the Narrator answers harpooner, the Narrator answers harpooner]
+    expect:
+      Ana:
+        sees: [Ben might be the harpooner, Cai might be the harpooner]
+        not-sees: [Ben might be the wardwife]
+      Narrator: [Ben is the wardwife]

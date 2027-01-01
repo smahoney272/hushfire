@@ -1,0 +1,83 @@
+---
+source: crates/hushfire-schema/tests/compile.rs
+expression: errors.render(&files)
+---
+error: the base language has no message `art-lamplighter`, to describe art/lamplighter.svg for people who can't see it
+  --> i18n/en.ftl
+
+error: the base language has no message `role-lamplighter`, to name role `lamplighter`
+  --> i18n/en.ftl
+
+error: the base language has no message `role-watcher`, to name role `watcher`
+  --> i18n/en.ftl
+
+error: the base language has no message `setup-small-circle`, to name setup `small-circle`
+  --> i18n/en.ftl
+
+error: the base language has no message `team-shades`, to name team `shades`
+  --> i18n/en.ftl
+
+error: this isn't valid Fluent: Expected a token starting with "="
+  --> i18n/en.ftl:3:12
+  |
+3 | role-shade Shade
+  |            ^
+
+warning: message `role-shade` isn't in the base language, so it's never used
+  --> i18n/fr.ftl
+
+error: packs don't use this file; they hold pack.yaml, roles/, setups/, rules/, scripts/, i18n/, art/ and Markdown notes
+  --> notes.txt
+
+warning: no role plays for team `shades`
+  --> pack.yaml:9:8
+  |
+9 | teams: [keepers, shades]
+  |        ^
+
+error: unknown variant `hide`, expected `ability` or `preset`
+  --> roles/shade.yaml:3:5
+  |
+3 |   - hide: yes
+  |     ^
+
+error: team `keeprs` isn't defined in pack.yaml or a dependency; did you mean `keepers`?
+  --> roles/watcher.yaml:1:7
+  |
+1 | team: keeprs
+  |       ^
+
+error: `watcher.svg` isn't in art/
+  --> roles/watcher.yaml:2:7
+  |
+2 | icon: watcher.svg
+  |       ^
+
+error: no ability uses script hide
+  --> scripts/hide.rhai
+
+error: expected a whole number, found quoted text
+  --> setups/big.yaml:1:25
+  |
+1 | players: { min: 8, max: '12' }
+  |                         ^
+
+error: a setup needs at least 1 player and `min` no greater than `max` (5 to 3)
+  --> setups/small-circle.yaml:1:10
+  |
+1 | players: { min: 5, max: 3 }
+  |          ^
+
+error: role `wathcer` isn't defined in roles/ or a dependency; did you mean `watcher`?
+  --> setups/small-circle.yaml:2:22
+  |
+2 | roles: [lamplighter, wathcer, shade, shade]
+  |                      ^
+
+error: role `shade` is listed more than once
+  --> setups/small-circle.yaml:2:38
+  |
+2 | roles: [lamplighter, wathcer, shade, shade]
+  |                                      ^
+
+15 errors, 2 warnings

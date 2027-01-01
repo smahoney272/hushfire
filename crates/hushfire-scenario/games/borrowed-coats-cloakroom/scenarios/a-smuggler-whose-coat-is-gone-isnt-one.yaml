@@ -1,0 +1,14 @@
+name: searching somebody whose coat was swapped away wins for the ring
+game: borrowed-coats-cloakroom
+seed: 20
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+  - do: [Ben goes to Ana, Eli goes to Ana, Cai mixes up Ana+Dee, the night ends]
+  - do: [Ana picks Dee, Ben picks Dee, Cai picks Dee, the Narrator closes the vote]
+expect:
+  everyone:
+    {
+      sees: [Dee was searched, Dee had the pickpocket coat, the ring wins, the game is over],
+      not-sees: [the house wins],
+    }

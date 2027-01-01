@@ -1,0 +1,26 @@
+team: row
+abilities:
+  # Learns which side one player seems to be on.
+  - ability:
+      id: look-into
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        # Whoever the cab sent to another door still thinks it's the one they set out for.
+        - let:
+            var: door
+            value:
+              op:
+                if:
+                  - { has: { on: me, kind: misled } }
+                  - field:
+                      of: { set: { project: [{ marks: { kind: misled, holder: me } }, value] } }
+                      field: "0"
+                  - { get: player }
+        - tell:
+            to: { of: [me] }
+            about: { get: door }
+            fact: team
+            value: { attr: { of: { get: player }, facet: team } }

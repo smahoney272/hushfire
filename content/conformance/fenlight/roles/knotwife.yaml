@@ -1,0 +1,33 @@
+team: lantern
+category: wanderer
+abilities:
+  # First night: the Narrator ties one other player in a knot. They're drunk for the rest of the
+  # game, even if the Knotwife dies. It mustn't let on that it's a wanderer, which the Narrator
+  # keeps in the madness ledger.
+  - ability:
+      id: tie-a-knot
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - pick: { var: knot, by: fac, from: { players: { cmp: [it, ne, me] } }, default: rand }
+        - set: { name: knot, scope: role, value: { get: knot } }
+        - mark: { on: { get: knot }, kind: malfunction, until: game }
+  # Once a game, by day and privately, it guesses who's in the knot. Right, it learns who the wisp
+  # is; wrong, the Narrator names someone who isn't.
+  - ability:
+      id: guess-the-knot
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick: { var: guess, from: { players: { cmp: [it, ne, me] } } }
+        - pick:
+            var: wisp
+            by: fac
+            from:
+              players: { is: { of: it, facet: category, value: { name: wisp }, lens: "true" } }
+            default: first
+        - if:
+            cond: { cmp: [{ get: guess }, eq, { var: { name: knot, scope: role } }] }
+            then:
+              - tell: { to: { of: [me] }, fact: wisp-is, value: { get: wisp }, truth: "true" }
+            else:
+              - tell: { to: { of: [me] }, fact: wisp-is, value: { get: wisp }, truth: false }

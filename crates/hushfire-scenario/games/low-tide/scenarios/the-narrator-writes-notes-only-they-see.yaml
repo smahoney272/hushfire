@@ -1,0 +1,47 @@
+name: the Narrator writes notes at any time, and only the Narrator sees them
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  # Before anything is dealt.
+  - do: [the Narrator notes text:1]
+    expect:
+      Narrator: [the note text:1]
+      everyone: { not-sees: [any note, how many notes there are] }
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # At night, with the first slot open.
+  - do: [the Narrator notes text:2]
+    expect:
+      Narrator: [the note text:1, the note text:2]
+      everyone: { not-sees: [any note, how many notes there are] }
+  # Players never write notes, and a note is always words someone wrote.
+  - refused: Dee notes text:3
+    because: not-allowed
+  - refused: the Narrator notes nothing
+    because: bad-answer
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  # By day.
+  - do: [the Narrator notes text:4]
+expect:
+  Narrator: [it is day, the note text:4]
+  everyone: { sees: [it is day], not-sees: [any note, how many notes there are] }
+  public: { not-sees: [any note] }

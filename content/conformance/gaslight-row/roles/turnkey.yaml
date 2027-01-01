@@ -1,0 +1,11 @@
+team: row
+abilities:
+  # One other player is locked in, so whatever they'd do tonight doesn't happen.
+  - ability:
+      id: lock-in
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        - mark: { on: { get: player }, kind: locked-in, until: dawn }

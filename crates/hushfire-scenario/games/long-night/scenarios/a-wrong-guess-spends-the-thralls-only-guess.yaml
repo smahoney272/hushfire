@@ -1,0 +1,37 @@
+name: the thralls get one guess at the stray between them, and a wrong one spends it
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the stray
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the bog-lurer
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [Dee guesses Ben is the stray]
+    expect:
+      {
+        everyone: { sees: [Dee guessed Ben is the stray, it is day], not-sees: [the game is over] },
+      }
+  # The guess is spent, and no longer offered.
+  - refused: Dee guesses Cai is the stray
+    because: not-yours
+expect:
+  everyone: { sees: [it is day], not-sees: [the game is over] }

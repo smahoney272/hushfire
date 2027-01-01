@@ -1,0 +1,54 @@
+name: the mist-weaver smothers a player unseen, who plays on as if alive until the mist is lifted
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { everyone: [it is day] }
+  - do: [the Narrator ends the day's voting]
+  # The second night: Dee smothers Ben, and the wisp's lure on Cai fails, since Ben warded her
+  # first. At dawn nobody is told of a death, Ben included.
+  - do:
+      - Ben wards Cai
+      - the Narrator closes slot 0
+      - Dee smothers Ben
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+    expect:
+      everyone: { sees: [it is day], not-sees: [Ben is dead, Ben died unseen] }
+      public: { not-sees: [Ben is dead, Ben died unseen] }
+      Narrator: [Ben is dead, Ben died unseen]
+  # Shown alive, Ben nominates and votes like anyone.
+  - do: [Ben nominates Eli, Ben votes yes]
+  # Dee lifts the mist, unseen, and everyone learns that Ben died.
+  - do: [Dee lifts the mist]
+    expect:
+      everyone: [Ben is dead, it is day]
+      Dee: [someone acted unseen]
+      Ana: { not-sees: [someone acted unseen, someone acted in front of everyone] }
+      Ben: { not-sees: [someone acted unseen, someone acted in front of everyone] }
+      public: { not-sees: [someone acted unseen, someone acted in front of everyone] }
+  # Once is all it gets.
+  - refused: Dee lifts the mist
+    because: not-yours

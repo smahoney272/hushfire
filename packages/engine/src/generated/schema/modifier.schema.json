@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "modifiers/<id>.yaml",
+  "description": "`modifiers/<id>.yaml`: a rule change for a whole game.\n\n```yaml\nsetups: [village-green] # optional: every setup by default\nexcludes: [quick-nights] # optional\nsettings:\n  night:\n    night-order: { least-seconds: 120 }\n```",
+  "type": "object",
+  "properties": {
+    "excludes": {
+      "description": "The modifiers it can't be played with. None by default.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Name"
+      }
+    },
+    "settings": {
+      "description": "The settings it changes, by phase and then module.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Open"
+            }
+          }
+        }
+      }
+    },
+    "setups": {
+      "description": "The setups it's for. Every one by default.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SetupId"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "settings"
+  ],
+  "$defs": {
+    "Name": {
+      "description": "A pack-defined identifier, such as a phase, module, fact or event name.\n\nLower-case ASCII letters and digits, joined by single hyphens, at most `MAX_NAME_LEN` bytes:\n`night`, `nominate-and-vote`, `holds-token`. The restriction keeps free text out of events.\n\nNames that come from packs or the network are checked with `Name::new`. Names fixed in code,\nsuch as a module's own identifier, use `name!`, which checks them when the\ncrate compiles and needs no error handling.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "Open": {
+      "description": "An open value, such as a module's settings: true, false, a whole number, a name, nothing, a list or a map.",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "boolean",
+            "integer"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Open"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Open"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Name"
+          }
+        }
+      ]
+    },
+    "SetupId": {
+      "description": "A setup, named by its file in `setups/`, such as `first-game`.",
+      "$ref": "#/$defs/Name"
+    }
+  }
+}

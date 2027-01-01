@@ -1,0 +1,26 @@
+name: an accusation stops the questions, and they go on if too few agree
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do: [Cai accuses Ben]
+    expect:
+      everyone: [Cai accused Ben, everything stops]
+  - refused: Ana asks Dee
+  - do: [Ana thinks so, Ben thinks not]
+    expect:
+      Ana: [Ana thought so]
+      Ben: { not-sees: [Ana thought so] }
+      public: { not-sees: [Ana thought so] }
+  - do: [Cai thinks so, Dee thinks not]
+    expect:
+      everyone:
+        {
+          sees: [the doubt passes],
+          not-sees: [the friends win the round, the strangers win the round],
+        }
+  - refused: Cai accuses Dee
+  - do: [Ana asks Dee]
+    expect:
+      everyone: [Dee asks next]

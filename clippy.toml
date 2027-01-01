@@ -1,0 +1,6 @@
+# Keep crates/hushfire-{engine,stdlib,schema}/clippy.toml in step: they replace this file.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
+# A product, not something in the code.
+doc-valid-idents = ["LiveKit", ".."]

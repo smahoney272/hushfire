@@ -1,0 +1,13 @@
+name: accusing a friend wins the round for the stranger
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do: [Dee accuses Ana, Ana thinks not, Ben thinks so, Cai thinks so, Dee thinks so]
+    expect:
+      everyone:
+        {
+          sees: [the strangers win the round, Ben scored 2 and has 2, round 2 begins],
+          not-sees: [Ana scored 1 and has 1],
+        }

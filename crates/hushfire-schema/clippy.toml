@@ -1,0 +1,10 @@
+# Clippy reads this file instead of the workspace's clippy.toml for this crate, so it repeats
+# those settings. The compiler's output is canonical, so iteration order must never vary.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
+
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "iteration order isn't deterministic; use BTreeMap" },
+  { path = "std::collections::HashSet", reason = "iteration order isn't deterministic; use BTreeSet" },
+]

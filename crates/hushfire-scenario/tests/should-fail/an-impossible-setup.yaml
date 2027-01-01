@@ -1,0 +1,6 @@
+# fails: setup: none of the first 1024 seeds deals this setup
+name: two holders
+game: toy
+seats:
+  Ana: holds the token
+  Theo: holds the token

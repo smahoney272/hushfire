@@ -1,0 +1,19 @@
+name: whoever remixes sees two more masks, and puts two back unseen
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to remix, Ben believes it, Cai believes it]
+    expect:
+      Ana: [Ana holds apothecary+hound+magpie+viper]
+      everyone: { not-sees: [it's Ben to act] }
+  - do: [Ana gives up cards card-1+card-2]
+    expect:
+      everyone: { sees: [Ana put 2 back unseen, it's Ben to act], not-sees: [someone shows a mask] }
+      Ana: [Ana holds magpie+viper]
+      Ben: { not-sees: [what Ana holds] }
+      public: { not-sees: [what Ana holds] }

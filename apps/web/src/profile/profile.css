@@ -1,0 +1,54 @@
+.profile__choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.profile__choice > p {
+  margin: 0;
+}
+.profile__pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-2);
+}
+/* The whole card is the choice. The radio stays visible, so the choice isn't told by the border alone. */
+.profile__picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  text-align: center;
+  cursor: pointer;
+}
+.profile__picture:has(input:checked) {
+  border-color: var(--ember);
+}
+.profile__picture input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.profile__choice > legend {
+  padding: 0;
+}
+.profile__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+.profile__photo > .board__field {
+  inline-size: 100%;
+}
+/* Still there when it's empty, so a screen reader hears it fill. It only gives up its gap. */
+.profile__doing:empty {
+  margin-block-end: calc(-1 * var(--space-4));
+}

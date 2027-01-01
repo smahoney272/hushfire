@@ -1,0 +1,100 @@
+.spaces__part,
+.spaces__choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.spaces__part {
+  margin-block-start: var(--space-4);
+}
+.spaces__choice {
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.spaces__choice legend {
+  padding: 0;
+}
+.spaces__choice input {
+  flex: none;
+}
+.spaces__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spaces__list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+.spaces__standings {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.spaces__standings caption {
+  padding-block: var(--space-2);
+  font-weight: 700;
+  text-align: start;
+}
+.spaces__standings th,
+.spaces__standings td {
+  padding: var(--space-2) var(--space-1);
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.spaces__standings td {
+  font-variant-numeric: tabular-nums;
+}
+.spaces__standings thead th {
+  overflow-wrap: normal;
+}
+.spaces__who,
+.spaces__link {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.spaces__link {
+  display: inline-block;
+  padding-block: var(--space-3);
+  font-weight: 700;
+}
+.spaces__manage {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.spaces__note {
+  margin: 0;
+  white-space: pre-line;
+}
+.friends__who {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+}
+.spaces__list blockquote {
+  flex-basis: 100%;
+}
+.spaces__who:has(> .hf-picture) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.spaces__manage summary {
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+.spaces__manage[open] {
+  flex-basis: 100%;
+}
+/* Still there when it's empty, so a screen reader hears it fill. It only gives up its gap. */
+.spaces__done:empty {
+  margin-block-end: calc(-1 * var(--space-4));
+}

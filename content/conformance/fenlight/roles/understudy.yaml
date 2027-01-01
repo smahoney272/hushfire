@@ -1,0 +1,93 @@
+team: lantern
+category: warden
+abilities:
+  # First night: the Narrator shows it a warden in play, whose part it must keep up by day. The
+  # Narrator keeps the part in the madness ledger.
+  - ability:
+      id: learn-a-part
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - pick:
+            var: lead
+            by: fac
+            from:
+              players:
+                and:
+                  - { cmp: [it, ne, me] }
+                  - is: { of: it, facet: category, value: { name: warden }, lens: "true" }
+            default: rand
+        - if:
+            cond: { not: { cmp: [{ get: lead }, eq, { lit: unit }] } }
+            then:
+              - set: { name: lead, scope: role, value: { get: lead } }
+              - tell:
+                  to: { of: [me] }
+                  fact: part
+                  value: { attr: { of: { get: lead }, facet: role, lens: "true" } }
+                  truth: "true"
+  # If the player whose part it plays dies, and it hasn't broken madness, it takes their abilities
+  # for the rest of the game.
+  - ability:
+      id: take-the-part
+      trigger:
+        event:
+          event: death
+          filter:
+            cmp:
+              - { field: { of: event, field: victim } }
+              - eq
+              - { var: { name: lead, scope: role } }
+      guard:
+        not:
+          cmp:
+            - field:
+                of: { attr: { of: me, facet: madness-verdict, lens: "true" } }
+                field: broke
+            - eq
+            - { lit: { bool: true } }
+      body:
+        - grant:
+            target: me
+            ability:
+              attr:
+                of:
+                  {
+                    attr:
+                      { of: { field: { of: event, field: victim } }, facet: role, lens: "true" },
+                  }
+                facet: abilities
+            on-enter: skip
+  # After each execution, it holds the executed player's abilities in place of the last ones. If
+  # they were of the mire, it's poisoned until the next execution.
+  - ability:
+      id: hold-the-last-word
+      trigger: { event: { event: executed } }
+      body:
+        - let: { var: gone, value: { field: { of: event, field: seat } } }
+        - if:
+            cond: { not: { cmp: [{ var: { name: held, scope: role } }, eq, { lit: unit }] } }
+            then:
+              - grant: { target: me, ability: { var: { name: held, scope: role } }, op: remove }
+        - let:
+            var: abilities
+            value:
+              attr:
+                of: { attr: { of: { get: gone }, facet: role, lens: "true" } }
+                facet: abilities
+        - set: { name: held, scope: role, value: { get: abilities } }
+        - grant: { target: me, ability: { get: abilities }, on-enter: skip }
+        - set: { name: last-executed, scope: game, value: { get: gone } }
+        - if:
+            cond: { is: { of: { get: gone }, facet: team, value: { name: mire }, lens: "true" } }
+            then:
+              - set: { name: poisoned-by, scope: role, value: { get: gone } }
+              - mark:
+                  on: me
+                  kind: malfunction
+                  until:
+                    cond:
+                      not:
+                        cmp:
+                          - { var: { name: last-executed, scope: game } }
+                          - eq
+                          - { var: { name: poisoned-by, scope: role } }

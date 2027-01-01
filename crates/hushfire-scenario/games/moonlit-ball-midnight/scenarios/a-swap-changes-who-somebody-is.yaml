@@ -1,0 +1,36 @@
+name: a swap and a pretence look the same to everyone but the one who chose
+game: moonlit-ball-midnight
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana puts on their mask,
+        Ben puts on their mask,
+        Cai puts on their mask,
+        Dee puts on their mask,
+      ]
+    expect:
+      Ana: { sees: [Ana is the wallflower], not-sees: [which mask Dee has] }
+      public: { not-sees: [which mask Ana has] }
+  - do: [Ana chooses to slip-away, Ana aims at Dee, Ana decides to swap]
+    expect:
+      everyone: { sees: [the curtain opens, Ben has the next turn] }
+      Ana: { sees: [Ana chose to swap], not-sees: [Ana is the duchess, which mask Dee has] }
+      Dee: { not-sees: [someone chose, Dee is the wallflower, which mask Ana has] }
+      public: { not-sees: [someone chose] }
+      Narrator: [Ana is the duchess, Dee is the wallflower]
+  - do: [Ben chooses to look]
+    expect:
+      Ben: [Ben is the nightingale]
+  - do: [Cai chooses to look]
+  - do: [Dee chooses to look]
+    expect:
+      Dee: { sees: [Dee is the wallflower], not-sees: [which mask Ana has] }
+      Ana: { not-sees: [Dee is the wallflower] }
+      public: { not-sees: [which mask Dee has] }
+  - do: [Ana chooses to hold-court]
+  - do: [Ben doubts it]
+    expect:
+      everyone:
+        [Ana proved to Ben they are the duchess, Ana scored 3 and has 3, Ben lost 1 and has -1]

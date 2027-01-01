@@ -1,0 +1,41 @@
+name: one raider harms a stage, and the table learns how many did but not who
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Ben, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+    expect:
+      everyone: [a team is on the road]
+  - refused: Dee helps
+  - refused: Ana harms
+  - do: [Ben harms]
+    expect:
+      Ben: [Ben harmed stage 1]
+      Ana: { not-sees: [Ben harmed stage 1, who harmed] }
+      Cai: { not-sees: [Ben harmed stage 1, who harmed] }
+  - do: [Ana helps]
+expect:
+  public:
+    {
+      sees: [on stage 1 1 helped and 1 harmed so it was lost, Ben leads, it is camp],
+      not-sees: [who harmed, Ben harmed stage 1, Ana helped on stage 1],
+    }
+  Dee:
+    {
+      sees: [on stage 1 1 helped and 1 harmed so it was lost],
+      not-sees: [who harmed, Ben harmed stage 1, which side Ben is on],
+    }
+  Cai: { not-sees: [who harmed, Ben harmed stage 1] }
+  Narrator: [who harmed]

@@ -1,0 +1,29 @@
+---
+source: crates/hushfire-schema/tests/compile.rs
+expression: errors.render(&files)
+---
+error: phase dusk isn't defined
+  --> pack.yaml:21:23
+   |
+21 |           then: { to: dusk }
+   |                       ^
+
+error: module votes in phase day isn't available
+  --> pack.yaml:24:19
+   |
+24 |         - module: votes
+   |                   ^
+
+error: phase day waits for vote's team-won, which isn't published there
+  --> pack.yaml:27:48
+   |
+27 |         - when: { event: { module: vote, name: team-won } }
+   |                                                ^
+
+error: phase day waits for vote's executed, which isn't published there
+  --> pack.yaml:29:48
+   |
+29 |         - when: { event: { module: vote, name: executed } }
+   |                                                ^
+
+4 errors, 0 warnings

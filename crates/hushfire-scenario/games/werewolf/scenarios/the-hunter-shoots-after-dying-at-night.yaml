@@ -1,0 +1,29 @@
+name: a hunter killed in the night shoots the werewolf, and the village wins
+game: werewolf
+seats: [Ana, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the villager
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee protects Fay, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Eli, the Narrator sends the werewolves back to sleep]
+  - do: [Cai looks at Fay, the Narrator sends the seer back to sleep]
+    expect:
+      everyone: [Eli is dead, Eli is the hunter, Eli may take a last shot]
+  - refused: Fay shoots Ana
+    because: not-allowed
+  - refused: Eli shoots Eli
+    because: bad-target
+  - Eli shoots Ana
+expect:
+  everyone: [Eli shot Ana, Ana is dead, Ana is the werewolf, the village wins, the game is over]

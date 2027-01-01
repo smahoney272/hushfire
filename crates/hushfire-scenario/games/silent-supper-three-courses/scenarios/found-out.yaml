@@ -1,0 +1,17 @@
+name: naming all three finds the spoiler, who fails to find the scullion
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust, Eli leaves behind ticket]
+  - do: [Cai marks place cellar, Cai marks hour midnight]
+  - do: [Ben accuses Eli, Ben names the way sawdust, Ben names the trace ticket]
+    expect:
+      everyone: [Ben openly accused Eli, the accusation is right, the spoiler has a last word]
+      Ben: { not-sees: [which role Dee has] }
+      Eli: { not-sees: [which role Dee has] }
+  - refused: Ana points out Dee
+  - do: [Eli points out Fay]
+expect:
+  everyone: [the diners win, the game is over]

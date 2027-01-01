@@ -1,0 +1,12 @@
+# For 6 to 10 players, half on each side.
+players: { min: 6, max: 10 }
+roles: [captain, storm-caller, deckhand, stowaway]
+settings:
+  max-copies: { deckhand: 4, stowaway: 4 }
+  constraints: [{ required: captain }, { required: storm-caller }]
+  counts:
+    - { players: 6, harbour: 3, gale: 3 }
+    - { players: 7, harbour: 4, gale: 3 }
+    - { players: 8, harbour: 4, gale: 4 }
+    - { players: 9, harbour: 5, gale: 4 }
+    - { players: 10, harbour: 5, gale: 5 }

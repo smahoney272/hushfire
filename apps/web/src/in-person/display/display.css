@@ -1,0 +1,6 @@
+/* Read from across a room, so on a big screen everything is larger, the circle's names too. */
+@media (min-width: 1000px) {
+  .display {
+    zoom: 1.4;
+  }
+}

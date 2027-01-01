@@ -1,0 +1,76 @@
+team: mire
+category: wisp
+abilities:
+  # Each night after the first: kills a player. Attacking the wardwife, the Narrator may move the
+  # death to another living player. Killing itself, it passes the flame to a living thrall, unless
+  # a thrall has already caught it. Checks may see it as a warden: each check that can says so.
+  - ability:
+      id: lure
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: target, from: { players: null }, visit: true }
+        - let: { var: victim, value: { get: target } }
+        - if:
+            cond:
+              and:
+                - is: { of: { get: target }, facet: role, value: { name: wardwife }, lens: "true" }
+                - not: { has: { on: { get: target }, kind: malfunction } }
+            then:
+              - pick:
+                  var: moved
+                  by: fac
+                  optional: true
+                  from:
+                    players:
+                      and:
+                        - { cmp: [it, ne, { get: target }] }
+                        - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+              - if:
+                  cond: { not: { cmp: [{ get: moved }, eq, { lit: unit }] } }
+                  then:
+                    - let: { var: victim, value: { get: moved } }
+        - kill: { target: { get: victim }, cause: wisp }
+        - if:
+            cond:
+              and:
+                - { cmp: [{ get: victim }, eq, me] }
+                - is: { of: me, facet: alive, value: { lit: { bool: false } }, lens: "true" }
+                - not:
+                    qnt:
+                      q: any
+                      var: s
+                      set:
+                        {
+                          players:
+                            {
+                              is:
+                                {
+                                  of: it,
+                                  facet: alive,
+                                  value: { lit: { bool: true } },
+                                  lens: "true",
+                                },
+                            },
+                        }
+                      test:
+                        {
+                          is:
+                            {
+                              of: { get: s },
+                              facet: category,
+                              value: { name: wisp },
+                              lens: "true",
+                            },
+                        }
+            then:
+              - pick:
+                  var: heir
+                  by: fac
+                  from:
+                    players:
+                      and:
+                        - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+                        - is: { of: it, facet: category, value: { name: thrall }, lens: "true" }
+                  default: first
+              - become:
+                  { target: { get: heir }, set: { role: { name: corpse-candle } }, inform: true }

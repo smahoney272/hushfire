@@ -1,0 +1,27 @@
+name: two players on a deck show each other their sides, and nobody else learns even that they did
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [Ana offers Ben a look at colours]
+    expect:
+      Ben: { not-sees: [which side Ana is on] }
+  - refused: Ben answers yes
+  - do: [Ana offers Cai a look at colours]
+    expect:
+      Ana: { not-sees: [which side Cai is on] }
+      Cai: { not-sees: [which side Ana is on] }
+  - refused: Eli answers yes
+  - do: [Cai answers yes]
+    expect:
+      Ana: { sees: [Cai is with the harbour], not-sees: [which card Cai has] }
+      Cai: { sees: [Ana is with the gale], not-sees: [which card Ana has] }
+      Eli: { not-sees: [which side Ana is on, which side Cai is on, a quiet action] }
+      Ben: { not-sees: [which side Ana is on, which side Cai is on, a quiet action] }
+      public: { not-sees: [which side Ana is on, which side Cai is on, a quiet action] }
+  - do: [Ana offers Eli a look at cards, Eli answers yes]
+    expect:
+      Ana: [Eli is the storm-caller]
+      Eli: [Ana is the stowaway, Ana is with the gale]
+      Cai: { not-sees: [which card Eli has, which card Ana has] }

@@ -1,0 +1,14 @@
+name: an accusation with any part wrong is used up, and doesn't say which part
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust, Eli leaves behind ticket]
+  - do: [Cai marks place cellar, Cai marks hour midnight]
+  - do: [Ben accuses Eli, Ben names the way sawdust, Ben names the trace button]
+    expect:
+      everyone: [the accusation is wrong, the inquiry is open]
+      Fay: { not-sees: [which role Eli has, how Eli spoiled it, what Eli left] }
+      public: { not-sees: [which role Eli has, how Eli spoiled it, what Eli left] }
+  - refused: Ben accuses Ana

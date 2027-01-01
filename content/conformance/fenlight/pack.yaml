@@ -1,0 +1,178 @@
+# Fenlight: a marsh village where lights lure people into the mire. Conformance content for the
+# engine, led by a Narrator: every mechanic its characters use has a scenario. Its scripts, Low
+# Tide, Long Night and Mistfall, are its setups, and share one plan.
+id: fenlight
+version: 0.10.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+content-tags: [death]
+base-language: en
+teams: [lantern, mire]
+# Travellers are drop-in roles, given to players who join mid-game, and never dealt.
+categories: [warden, wanderer, thrall, wisp, traveller]
+plan:
+  start: setup
+  phases:
+    # The Narrator deals by hand, checks the deal, then reveals.
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: night }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # One role wakes at a time. Steps that only run on the first night, or only later, say so.
+    # This is the order for every script: a step whose role isn't on the script's list is left out,
+    # so each script's night has only its own slots.
+    - id: night
+      modules:
+        # Two Narrators, one who lies: only Mistfall plays the rule, and turns it on.
+        - module: narrators
+          settings: { in-play: false }
+        - module: night-order
+          settings:
+            style: ordered
+            narrator-choices: ask
+            # Rules the game holds, run as the night's last slot closes (ADR 0032). The Feverling's
+            # gift does nothing unless the Feverling has died, which only Long Night can deal.
+            rules: [the-fever-gift]
+            steps:
+              - role: mire-brewer
+              # The cutthroat chooses early, so its choice holds for the night and the day after.
+              - role: cutthroat
+              # The weir-keeper changes roles before anyone they'd change acts tonight.
+              - role: weir-keeper
+              # The knot is tied before anyone learns anything.
+              - role: knotwife
+                nights: first
+              - role: wardwife
+                nights: later
+              # The ember-taker acts before the wisp, so its protection and its swap count tonight.
+              - role: ember-taker
+                nights: later
+              - role: netmender
+                nights: first
+              # The mist-weaver's victims die unseen, so nothing waits for dawn.
+              - role: mist-weaver
+                nights: later
+              # Deaths are announced at dawn, so the night goes on as if nobody had died.
+              - role: corpse-candle
+                nights: later
+                release: dawn
+              - role: twin-flame
+                nights: later
+                release: dawn
+              - role: bog-lurer
+                nights: later
+                release: dawn
+              # After the wisp: a stray that falls tonight still gives the wisp its swap.
+              - role: stray
+              - role: eelcatcher
+              - role: reed-reader
+              # The vigil goes on after death: the vigil-keeper wakes for it even once it's dead.
+              - role: vigil-keeper
+              - role: lanternkeeper
+              - role: hanger-on
+              - role: glimmer-eye
+              - role: understudy
+                nights: first
+              - role: compass-woman
+              - role: tollbearer
+                nights: first
+              # Whether tomorrow's votes are secret. Its place in the night changes nothing.
+              - role: bargainer
+              # A traveller: it wakes only once the table is told a player is the Peddler. Its
+              # trade may kill, so what it learns comes out at dawn with the deaths.
+              - role: peddler
+                release: dawn
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: morning }
+    - id: morning
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: lantern, when: none-left, category: wisp }
+              - { wins: mire, when: alive-at-most, count: 2 }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: day }
+    # Players nominate, and the day's highest vote, with at least half the living, is executed
+    # when the Narrator ends the day's voting. Day actions, such as the Harpooner's, may be used at
+    # any time, and only by players who hold them.
+    - id: day
+      modules:
+        - module: narrators
+          settings: { in-play: false }
+        - module: vote
+          settings:
+            kind: nominate
+            needed: at-least-half
+            resolve: end-of-day
+            ties: no-one
+            dead-votes: once
+            # What abilities grant the dead counts: a tolled Tollbearer nominates and votes.
+            dead-abilities: count
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: harpoon }
+              - { ability: call-a-name }
+              - { ability: call-the-mire }
+              - { ability: cut-a-throat }
+              - { ability: guess-the-stray }
+              - { ability: guess-the-knot, public: false }
+              - { ability: visit-the-well, public: false }
+              - { ability: ask-the-well, public: false }
+              - { ability: make-a-wish, public: false }
+              - { ability: settle-a-score }
+              - { ability: cry-from-the-mud }
+              - { ability: lift-the-mist, public: false }
+            narrator-choices: ask
+      exits:
+        - when: { event: { module: vote, name: executed } }
+          then: { to: dusk }
+        - when: { event: { module: vote, name: no-execution } }
+          then: { to: dusk }
+        - when: { event: { module: day-actions, name: day-death } }
+          then: { interrupt: check }
+        # An action that decides the game, such as calling out the mire, is checked at once.
+        - when: { event: { module: day-actions, name: day-result } }
+          then: { interrupt: check }
+    # A death or a result by day: has anyone won?
+    - id: check
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: lantern, when: none-left, category: wisp }
+              - { wins: mire, when: alive-at-most, count: 2 }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: resume
+    - id: dusk
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: lantern, when: none-left, category: wisp }
+              - { wins: mire, when: alive-at-most, count: 2 }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: night }

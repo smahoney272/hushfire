@@ -1,0 +1,19 @@
+---
+source: crates/hushfire-stdlib/tests/setup_game.rs
+expression: "table.join(\"\\n\")"
+---
+phase-entered          seat0=true seat1=true public=true truth=true
+announced role-list    seat0=true seat1=true public=true truth=true
+truth-set role         seat0=false seat1=false public=false truth=true
+truth-set team         seat0=false seat1=false public=false truth=true
+truth-set category     seat0=false seat1=false public=false truth=true
+truth-set setup-picks  seat0=false seat1=false public=false truth=true
+deal-drawn             seat0=false seat1=false public=false truth=true
+truth-set setup-stage  seat0=false seat1=false public=false truth=true
+deal-problems          seat0=false seat1=false public=false truth=true
+told role              seat0=true seat1=false public=false truth=true
+told team              seat0=true seat1=false public=false truth=true
+roles-revealed         seat0=true seat1=true public=true truth=true
+truth-set setup-seen   seat0=false seat1=false public=false truth=true
+role-seen              seat0=true seat1=false public=false truth=true
+all-seen               seat0=true seat1=true public=true truth=true

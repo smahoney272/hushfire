@@ -1,0 +1,73 @@
+/* A knock at a paper door, as docs/design/mockups/motion has it. What moves is in Door.tsx. */
+.door {
+  flex: none;
+  width: 72px;
+  margin-inline-end: var(--space-8);
+}
+.door__frame {
+  position: relative;
+  aspect-ratio: 0.66;
+  perspective: 500px;
+  border-radius: 36px 36px 0 0;
+  background: radial-gradient(circle at 50% 85%, var(--ember-fill), var(--surface-raised) 90%);
+}
+.door__visitor {
+  position: absolute;
+  inset-inline-start: 21%;
+  bottom: 0;
+  width: 58%;
+  fill: var(--silhouette);
+}
+.door__leaf {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: 36px 36px 0 0;
+  background: var(--surface-raised);
+  transform-origin: 0 50%;
+}
+.door__leaf::before {
+  content: "";
+  position: absolute;
+  right: 7px; /* A drawing, the same either way. */
+  top: 55%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ember-fill);
+}
+.door[data-answered="in"] .door__leaf {
+  transform: rotateY(-78deg);
+}
+.door__rap {
+  position: absolute;
+  left: 44%; /* The same either way. */
+  top: 34%;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border: 2px solid var(--ember);
+  border-radius: 50%;
+  opacity: 0;
+}
+.door__tag {
+  position: absolute;
+  right: -14px; /* The same either way. */
+  top: 60%;
+  width: 60px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  rotate: -5deg;
+  transform-origin: 50% 0;
+}
+.door__sill {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--ember-fill);
+}

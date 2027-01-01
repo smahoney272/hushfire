@@ -1,0 +1,38 @@
+/* Nothing behind it, so a streaming program shows the picture underneath. */
+:root[data-overlay],
+:root[data-overlay] body {
+  background: transparent;
+}
+
+.overlay {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* Each part has paper of its own, so its words are easy to read over any picture. */
+.overlay__part {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--space-4);
+}
+.overlay__part p {
+  margin: 0;
+}
+.overlay__part:has(.circle) {
+  width: min(100%, 640px);
+}
+
+/* News comes in from above. With less motion it's just there. */
+.overlay__news {
+  display: grid;
+  gap: var(--space-2);
+  animation: overlay-news 500ms ease-out;
+}
+@keyframes overlay-news {
+  from {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+}

@@ -1,0 +1,19 @@
+name: everyone sees what's in front of each player and who the mime is, and no other role
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+    expect:
+      everyone:
+        {
+          sees:
+            [
+              Cai is the mime,
+              the ways before Eli are sand+sawdust+seawater,
+              the traces before Eli are button+matchbox+ticket,
+            ],
+        }
+      public: { not-sees: [which role Eli has, which role Ana has, which role Dee has] }
+      Ben: { not-sees: [which role Eli has, which role Dee has] }
+      Ana: { not-sees: [which role Eli has] }

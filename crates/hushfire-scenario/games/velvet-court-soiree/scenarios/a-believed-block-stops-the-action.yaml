@@ -1,0 +1,22 @@
+name: a block that's believed stops the action, and nobody pays
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to beg]
+    expect:
+      everyone: [Ana gained 1, it's Ben to act]
+  - do: [Ben chooses to pilfer, Ben aims at Ana, Ana believes it, Cai believes it]
+  - refused: Cai blocks as the hound
+  - do: [Ana blocks as the hound, Ben believes it, Cai believes it]
+expect:
+  everyone:
+    {
+      sees: [Ana blocked Ben from a pilfer as the hound, it's Cai to act],
+      not-sees: [Ben took 2 from Ana, someone shows a mask],
+    }
+  Ben: { not-sees: [what Ana holds] }

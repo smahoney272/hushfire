@@ -1,0 +1,5 @@
+---
+source: crates/hushfire-schema/tests/compile.rs
+expression: output.compiled.fingerprint.as_str()
+---
+sha256:af1aed4ecd9ec5f5a039b20b315f12025186eeada470a0930fe15492ca22b3d5

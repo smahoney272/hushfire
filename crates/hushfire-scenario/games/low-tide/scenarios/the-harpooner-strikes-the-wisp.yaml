@@ -1,0 +1,44 @@
+name: anyone may claim to throw the harpoon, but only the harpooner's strikes, and striking the wisp wins
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  # Ben claims to be the harpooner. Everyone sees the same throw, and nothing comes of it.
+  - do: [Ben throws the harpoon at Eli]
+    expect:
+      everyone:
+        {
+          sees: [Ben claimed to be the harpooner and threw at Eli, it is day],
+          not-sees: [Eli is dead],
+        }
+  # The corpse-candle may register as a warden, so the Narrator decides whether the harpoon strikes.
+  - do: [Ana throws the harpoon at Eli]
+    expect:
+      everyone:
+        { sees: [Ana claimed to be the harpooner and threw at Eli], not-sees: [Eli is dead] }
+  - do: [the Narrator decides the harpoon true]
+    expect:
+      everyone: [someone died by day, Eli is dead]
+expect:
+  everyone: [the lantern wins, the game is over]

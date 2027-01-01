@@ -1,0 +1,48 @@
+name: three clerks turned down in a row bring the crowd in, and its decree gives nobody a power
+game: guild-hall-council
+seed: 21
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the guildmaster
+      - the Narrator deals Ben the guildmaster
+      - the Narrator deals Cai the guildmaster
+      - the Narrator deals Dee the fixer
+      - the Narrator deals Eli the kingpin
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana names Cai as clerk,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do:
+      [
+        Ben names Cai as clerk,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+    expect:
+      everyone: { sees: [Cai has the chair], not-sees: [the crowd storms in] }
+  - do:
+      [
+        Cai names Ana as clerk,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+expect:
+  everyone: [the crowd storms in, a crooked decree passes from Cai, Dee has the chair]

@@ -1,0 +1,15 @@
+name: only the holder learns they hold the token
+game: toy
+seats:
+  Ana:
+  Theo: holds the token
+  Kofi:
+  Rowan:
+expect:
+  everyone: [the token was dealt, the search is on]
+  Theo: [Theo holds the token]
+  Ana: { not-sees: [whether Theo holds the token, whether Ana holds the token] }
+  Kofi: { not-sees: [whether Theo holds the token, whether Kofi holds the token] }
+  Rowan: { not-sees: [whether Theo holds the token] }
+  public: { not-sees: [whether Theo holds the token] }
+  Narrator: [Theo holds the token, Ana doesn't hold the token, Kofi doesn't hold the token]

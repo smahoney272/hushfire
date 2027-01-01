@@ -1,0 +1,56 @@
+name: the Narrator keeps the madness ledger and its verdicts to themself, and may execute for it
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  # Before anything is dealt, the Narrator notes what Ben must keep up, in their own words.
+  - do:
+      - the Narrator picks Ben for madness
+      - the Narrator writes that they must keep up text:1
+    expect:
+      Narrator: [Ben must keep up text:1, Ben is in the ledger for text:1]
+      everyone: { not-sees: [any madness, what Ben must keep up] }
+      public: { not-sees: [any madness] }
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator closes slot 6
+  # By day the Narrator judges, can change their mind, and only they know.
+  - do:
+      - the Narrator rules Ben kept up madness
+      - the Narrator rules Ben broke madness
+    expect:
+      Narrator: [Ben was ruled to have kept up madness, Ben was ruled to have broken madness]
+      everyone: { not-sees: [any madness verdict, whether Ben broke madness] }
+      public: { not-sees: [any madness verdict] }
+  # Only someone in the ledger is judged, and only by the Narrator.
+  - refused: the Narrator rules Cai broke madness
+    because: bad-target
+  # The punishment is the Narrator's: here, the day's execution.
+  - do: [the Narrator executes Ben]
+    expect:
+      Narrator: [Ben was executed, Ben is dead]
+      everyone: { sees: [Ben was executed] }
+  # Taking Ben out of the ledger is the Narrator's alone too.
+  - do:
+      - the Narrator picks Ben for madness
+      - the Narrator takes them out of the ledger
+    expect:
+      Narrator: [Ben is out of the ledger]
+      everyone: { not-sees: [Ben is out of the ledger] }
+expect:
+  Narrator: { not-sees: [Ben is in the ledger for text:1] }

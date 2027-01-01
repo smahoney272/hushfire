@@ -1,0 +1,60 @@
+# What the turns at court do to people's masks.
+decls:
+  markers:
+    owes-mask: { stacks: true }
+    swaps-mask: { stacks: true }
+    draws-two: { stacks: true }
+    returns-two: { stacks: true }
+game-abilities:
+  - ability:
+      id: lose-the-challenge
+      trigger: { event: { event: challenge-lost } }
+      body:
+        - mark: { on: { field: { of: event, field: seat } }, kind: owes-mask }
+  # A mask everyone has now seen goes back in the deck, and its owner is dealt another.
+  - ability:
+      id: swap-the-mask
+      trigger: { event: { event: claim-proved } }
+      body:
+        - move:
+            items: { of: [{ field: { of: event, field: claim } }] }
+            from: { zone: hand, owner: { field: { of: event, field: by } } }
+            to: { zone: deck }
+            shuffle: true
+        - mark: { on: { field: { of: event, field: by } }, kind: swaps-mask }
+  - ability:
+      id: sting-or-banish
+      trigger:
+        event:
+          event: action-stood
+          filter:
+            in:
+              [{ field: { of: event, field: action } }, { of: [{ name: sting }, { name: banish }] }]
+      body:
+        - mark: { on: { field: { of: event, field: target } }, kind: owes-mask }
+  # The hound learns one of its target's masks, whichever chance picks.
+  - ability:
+      id: sniff-out
+      trigger:
+        event:
+          event: action-stood
+          filter: { cmp: [{ field: { of: event, field: action } }, eq, { name: sniff }] }
+      body:
+        - pick:
+            var: mask
+            by: rand
+            from: { zone: { zone: hand, owner: { field: { of: event, field: target } } } }
+        - tell:
+            to: { of: [{ field: { of: event, field: by } }] }
+            about: { field: { of: event, field: target } }
+            fact: mask
+            value: { get: mask }
+  - ability:
+      id: remix-masks
+      trigger:
+        event:
+          event: action-stood
+          filter: { cmp: [{ field: { of: event, field: action } }, eq, { name: remix }] }
+      body:
+        - mark: { on: { field: { of: event, field: by } }, kind: draws-two }
+        - mark: { on: { field: { of: event, field: by } }, kind: returns-two }

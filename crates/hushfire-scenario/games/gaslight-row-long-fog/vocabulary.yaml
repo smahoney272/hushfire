@@ -1,0 +1,34 @@
+# Readable phrases for Gaslight Row (content/conformance/gaslight-row), used by its scenarios. Each phrase
+# stands for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "the Narrator deals {seat} the {role}": "Narrator: setup assign seat {seat} role {role}"
+  "the Narrator reveals the roles": "Narrator: setup reveal"
+  "{seat} has seen their role": "{seat}: setup seen"
+  # Night: everyone chooses at once, in the night's only slot.
+  "{by} goes to {target}": "{by}: night-order choose {target}"
+  "{by} drives {two}": "{by}: night-order choose {two}"
+  "the night ends": "Narrator: night-order close-slot 0"
+  # Day.
+  "{by} plans to hold {target}": "{by}: day-actions use ability hold choice {target}"
+  "{by} accuses {target}": "{by}: vote vote {target}"
+  "the Narrator closes the vote": "Narrator: vote close"
+  "{seat} says no more": "{seat}: trial rest"
+  "{by} says {verdict}": "{by}: trial judge {verdict}"
+statements:
+  "{seat} seems to be with the {team}": "{seat} team is {team}"
+  "which side {seat} is on": "{seat} team"
+  "{seat} is a {role}": "{seat} role is {role}"
+  "which role {seat} has": "{seat} role"
+  "{seat} is dead": "{seat} alive is false"
+  "whether {seat} died": "{seat} alive"
+  "the callers on {seat} were {visitors}": "{seat} visitors is {visitors}"
+  "any callers on {seat}": "{seat} visitors"
+  "{seat} is on trial": "trial: trial-opened seat {seat}"
+  "{seat} is convicted": "trial: convicted seat {seat}"
+  "{seat} is acquitted": "trial: acquitted seat {seat}"
+  "{by} said {verdict}": "trial: judged seat {by} verdict {verdict}"
+  "{by} held {target}": "day-actions: day-action-secret by {by} ability hold choice {target}"
+  "it is night": "phase is night"
+  "it is day": "phase is day"
+  "the {team} wins": "end-check: team-won team {team}"
+  "the game is over": "game has ended"

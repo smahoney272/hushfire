@@ -1,0 +1,18 @@
+name: a true claim that's challenged costs the challenger, and the proved mask is swapped
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to sniff, Ana aims at Ben, Cai challenges]
+    expect:
+      everyone: [Ana proved to Cai they have the hound]
+  - do: [Cai gives up card card-1]
+    expect:
+      everyone: [Cai shows the hound, it's Ben to act]
+      Ana: [Ana holds apothecary+viper]
+      Cai: { sees: [Cai holds banker+], not-sees: [what Ana holds] }
+      public: { not-sees: [what Ana holds] }

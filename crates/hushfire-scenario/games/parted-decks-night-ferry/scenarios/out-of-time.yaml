@@ -1,0 +1,10 @@
+name: a helm that runs out of time sends somebody at random
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [timer first-hour-timer fires]
+  - do: [timer crossing-timer fires]
+    expect:
+      everyone: { sees: [it is the second hour], not-sees: [both helms have picked] }

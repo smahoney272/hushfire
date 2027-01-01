@@ -1,0 +1,22 @@
+# Readable phrases for Moonlit Ball (content/conformance/moonlit-ball), used by its scenarios. Each phrase
+# stands for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "{seat} puts on their mask": "{seat}: setup seen"
+  "{by} chooses to {action}": "{by}: bluffs choose {action}"
+  "{by} aims at {target}": "{by}: bluffs aim {target}"
+  "{by} doubts it": "{by}: bluffs challenge yes"
+  "{by} believes it": "{by}: bluffs challenge no"
+  "{by} decides to {choice}": "{by}: day-actions use ability under-the-masks choice {choice}"
+statements:
+  "{seat} is the {role}": "{seat} role is {role}"
+  "which mask {seat} has": "{seat} role"
+  "{by} chose to {choice}": "day-actions: day-action-secret by {by} ability under-the-masks choice {choice}"
+  "someone chose": "day-actions: day-action-secret"
+  "the curtain opens": "abilities: curtain-opens"
+  "{by} proved to {challenger} they are the {mask}": "bluffs: claim-proved by {by} challenger {challenger} claim {mask}"
+  "{by} was caught by {challenger} pretending to be the {mask}": "bluffs: claim-disproved by {by} challenger {challenger} claim {mask}"
+  "{seat} scored {n} and has {total}": "scores: points-scored seat {seat} points {n} total {total}"
+  "{seat} lost {n} and has {total}": "scores: points-lost seat {seat} points {n} total {total}"
+  "{seat} has the next turn": "leader: leader-chosen leader {seat}"
+  "{seat} wins with {total}": "scores: match-won seats {seat}+ total {total}"
+  "the game is over": "game has ended"

@@ -1,0 +1,13 @@
+# fails: setup: seed 0 doesn't deal "Ana holds the token"
+name: a fixed seed and a setup it doesn't deal
+game: toy
+seed: 0
+seats:
+  Ana: holds the token
+  Theo:
+  Kofi:
+  Rowan:
+  Mina:
+  Jo:
+  Sam:
+  Lee:

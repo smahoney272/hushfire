@@ -1,0 +1,21 @@
+# Where players talk in an online game.
+decls:
+  channels:
+    # Everyone, by day. The dead can read it, but no longer have a say.
+    square: { who: [everyone], write: [the-living], when: day }
+    # The werewolves agree on a victim here. A dead werewolf can only listen.
+    werewolves: { who: [{ team: werewolves }], write: [the-living], when: night }
+    # The dead, at any time.
+    dead: { who: [the-dead] }
+    # A line of each player's own with the Narrator, at any time.
+    narrator: { who: [everyone], private: true }
+    # Rooms the living start by day to talk to a few others. Off, unless the Narrator wants them.
+    side-rooms: { who: [everyone], write: [the-living], when: day, kind: side-rooms, off: true }
+    # What the living whisper by day to whoever sits next to them. Off, unless the Narrator wants it.
+    whispers:
+      who: [everyone]
+      write: [the-living]
+      when: day
+      kind: whispers
+      whispering: { past-others: true }
+      off: true

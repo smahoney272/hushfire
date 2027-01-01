@@ -1,0 +1,53 @@
+name: a game of hands and pointing are secret while they're played, then everyone sees them
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator closes slot 6
+  - do:
+      - the Narrator readies a duel round
+      - the Narrator asks Ana+Eli
+      - Ana plays stone
+    expect:
+      Eli: { not-sees: [Ana chose stone in round 1] }
+      public: { not-sees: [any choice, the hands were shown] }
+  - refused: the Narrator asks Ben+Cai
+    because: choice-open
+  - do:
+      - Eli plays blade
+      - the Narrator closes the choice
+    expect:
+      everyone: [the hands were shown]
+      public: [the hands were shown]
+  # Everyone points at once; each can change their mind until the Narrator closes it.
+  - do:
+      - the Narrator readies a point round
+      - the Narrator asks Ana+Ben+Cai+Dee+Eli
+      - Ana points at Dee
+      - Ben points at Cai
+      - Ben points at Dee
+      - Cai points at Dee
+    expect:
+      Ben: { not-sees: [Ana chose Dee in round 2, Cai chose Dee in round 2] }
+      public: { not-sees: [who pointed where] }
+  - do: [the Narrator closes the choice]
+    expect:
+      everyone: [who pointed where]
+      public: [who pointed where]

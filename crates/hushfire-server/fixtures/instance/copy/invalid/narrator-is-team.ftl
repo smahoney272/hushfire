@@ -1,0 +1,2 @@
+narrator = Moderator
+    .plural = Moderators

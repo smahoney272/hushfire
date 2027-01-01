@@ -1,0 +1,12 @@
+version = 1
+
+[server]
+public_url = "https://play.example.org"
+
+[identity]
+name = "Lantern Club"
+short_name = "Lantern"
+description = "Games night at the Lantern."
+
+[links]
+source_code = "http://example.org/source"

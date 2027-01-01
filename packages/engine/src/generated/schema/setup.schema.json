@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "setups/<setup>.yaml",
+  "description": "`setups/<setup>.yaml`. The setup is named by its file.",
+  "type": "object",
+  "properties": {
+    "cameras": {
+      "description": "Where its players may have their cameras on in online games\n(ADR 0183). Wherever whoever leads the room lets them, by default.",
+      "$ref": "#/$defs/CameraUse",
+      "default": {}
+    },
+    "channels": {
+      "description": "The pack's channels it turns on (`true`) or off (`false`)\n(ADR 0090). None by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "boolean"
+        }
+      }
+    },
+    "drop-ins": {
+      "description": "Roles for players who join mid-game, never dealt at the start\n(ADR 0034). None by default.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RoleId"
+      }
+    },
+    "information": {
+      "description": "How its games decide what players are told where a Narrator would: any allowed answer at\nrandom by default (ADR 0072).",
+      "$ref": "#/$defs/Policies",
+      "default": {
+        "policy": "random"
+      }
+    },
+    "narrator": {
+      "description": "Whether its games have a Narrator, if that isn't as the pack says.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NarratorUse"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "offers-seats-after": {
+      "description": "After how many minutes the seat of a player who's gone is offered to whoever waits, in games without a Narrator\n(ADR 0179). Two by default.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint8",
+      "default": null,
+      "maximum": 255,
+      "minimum": 1
+    },
+    "plan": {
+      "description": "What it adds to the pack's plan. Nothing by default.",
+      "$ref": "#/$defs/SetupPlanSource"
+    },
+    "players": {
+      "description": "How many players it's for.",
+      "$ref": "#/$defs/PlayerRange"
+    },
+    "private-talk": {
+      "description": "How its players talk in private (ADR 0095). No limits by default, and\nthe Narrator can't read it.",
+      "$ref": "#/$defs/PrivateTalk",
+      "default": {}
+    },
+    "role-order": {
+      "description": "How screens order its roles: `listed` (the default) or `by-timing`.",
+      "$ref": "#/$defs/RoleOrder",
+      "default": "listed"
+    },
+    "roles": {
+      "description": "The roles it draws from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RoleId"
+      }
+    },
+    "rules": {
+      "description": "The game abilities whose rules it shows. None by default.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Name"
+      }
+    },
+    "settings": {
+      "description": "Settings for the setup module. Nothing by default.",
+      "$ref": "#/$defs/Open"
+    },
+    "table": {
+      "description": "How screens lay out its table, if that isn't as the pack says.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TableShape"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "without-narrator": {
+      "description": "Settings for its games without a Narrator, by phase and then module, merged over the\npack's own such settings. None by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Open"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "players",
+    "roles"
+  ],
+  "$defs": {
+    "CameraUse": {
+      "description": "Where players may have their cameras on in a setup's online games\n(ADR 0183). It allows less than whoever leads a room can choose, never\nmore, and doesn't stop someone who has been let sign. Players are told of it before the game starts.",
+      "type": "object",
+      "properties": {
+        "not-in-side-rooms": {
+          "description": "Whether they're off in side rooms.",
+          "type": "boolean"
+        },
+        "not-in-square": {
+          "description": "Whether they're off in the square.",
+          "type": "boolean"
+        },
+        "paused-for-private-talk": {
+          "description": "Whether everyone's pause while the Narrator talks to any player in private, so those players can talk aloud.\nOtherwise a player whose camera is on writes instead.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeadlineId": {
+      "description": "A deadline the authority fires, such as `day-timer`.",
+      "$ref": "#/$defs/Name"
+    },
+    "ExitSource": {
+      "description": "An exit as written: `when` something happens, `then` go somewhere.\n\n```yaml\nexits:\n  - when: { event: { module: vote, name: executed } }\n    then: { to: night }\n  - when: { deadline: day-timer }\n    then: { to: night }\n  - when: advance\n    then: { interrupt: pause }\n  - when: { event: { module: vote, name: team-won } }\n    then: end\n```",
+      "type": "object",
+      "properties": {
+        "then": {
+          "description": "Where it leads.",
+          "$ref": "#/$defs/Transition"
+        },
+        "when": {
+          "description": "What takes it.",
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "then"
+      ]
+    },
+    "ModuleId": {
+      "description": "A `Module`, such as `night-order`.",
+      "$ref": "#/$defs/Name"
+    },
+    "ModuleUseSource": {
+      "description": "A module in a phase, as written.",
+      "type": "object",
+      "properties": {
+        "module": {
+          "description": "The module.",
+          "$ref": "#/$defs/ModuleId"
+        },
+        "settings": {
+          "description": "Its settings here. Nothing by default.",
+          "$ref": "#/$defs/Open"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "module"
+      ]
+    },
+    "Name": {
+      "description": "A pack-defined identifier, such as a phase, module, fact or event name.\n\nLower-case ASCII letters and digits, joined by single hyphens, at most `MAX_NAME_LEN` bytes:\n`night`, `nominate-and-vote`, `holds-token`. The restriction keeps free text out of events.\n\nNames that come from packs or the network are checked with `Name::new`. Names fixed in code,\nsuch as a module's own identifier, use `name!`, which checks them when the\ncrate compiles and needs no error handling.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "NarratorUse": {
+      "description": "Whether games have a Narrator.",
+      "oneOf": [
+        {
+          "description": "Every game has one.",
+          "type": "string",
+          "const": "needed"
+        },
+        {
+          "description": "A game can have one, or be run by the rules.",
+          "type": "string",
+          "const": "optional"
+        },
+        {
+          "description": "The rules run every game.",
+          "type": "string",
+          "const": "never"
+        }
+      ]
+    },
+    "Open": {
+      "description": "An open value, such as a module's settings: true, false, a whole number, a name, nothing, a list or a map.",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "boolean",
+            "integer"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Open"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Open"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Name"
+          }
+        }
+      ]
+    },
+    "PhaseId": {
+      "description": "A phase in a `PhasePlan`, such as `night` or `day`.",
+      "$ref": "#/$defs/Name"
+    },
+    "PhaseSource": {
+      "description": "A phase as written.",
+      "type": "object",
+      "properties": {
+        "exits": {
+          "description": "Its exits, checked in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExitSource"
+          }
+        },
+        "id": {
+          "description": "The phase's identifier.",
+          "$ref": "#/$defs/PhaseId"
+        },
+        "modules": {
+          "description": "The modules that run in it, in order. None by default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleUseSource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "exits"
+      ]
+    },
+    "PlayerRange": {
+      "description": "How many players a setup is for.",
+      "type": "object",
+      "properties": {
+        "max": {
+          "description": "The most.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "min": {
+          "description": "The fewest.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "Policies": {
+      "description": "Which policies a setup's games use.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "description": "The ones for particular abilities.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Policy"
+            }
+          }
+        },
+        "policy": {
+          "description": "The one for every ability that isn't listed.",
+          "$ref": "#/$defs/Policy",
+          "default": "random"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Policy": {
+      "description": "How an open answer is chosen with no Narrator.",
+      "oneOf": [
+        {
+          "description": "Any allowed answer, at random.",
+          "type": "string",
+          "const": "random"
+        },
+        {
+          "description": "The true answer where the ability allows it, and otherwise a false one at random.",
+          "type": "string",
+          "const": "true-when-allowed"
+        },
+        {
+          "description": "The false answer furthest from the truth: a heuristic, from what the answers are rather than\nfrom how the game stands. Answers equally far away are drawn from at random.",
+          "type": "string",
+          "const": "most-misleading"
+        }
+      ]
+    },
+    "PrivateTalk": {
+      "description": "How a setup's players talk to each other in private, in side rooms and whispers\n(ADR 0095). By default there are no limits, and the Narrator\ncan't read any of it. Players are told of all of it before the game starts.",
+      "type": "object",
+      "properties": {
+        "narrator-reads": {
+          "description": "Whether the Narrator reads it.",
+          "type": "boolean"
+        },
+        "not-while-voting": {
+          "description": "Whether there's none while a vote is open.",
+          "type": "boolean"
+        },
+        "side-room-seconds": {
+          "description": "The most seconds a talk in a side room lasts.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 1
+        },
+        "side-rooms-a-day": {
+          "description": "The most talks in side rooms each player can have in a day.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "RoleId": {
+      "description": "A role, named by its file in `roles/`, such as `seer`.",
+      "$ref": "#/$defs/Name"
+    },
+    "RoleOrder": {
+      "description": "How screens such as the role sheet order a setup's roles within a team or category. The\nnight order is shown on its own either way.",
+      "oneOf": [
+        {
+          "description": "In the order the setup lists them.",
+          "type": "string",
+          "const": "listed"
+        },
+        {
+          "description": "By when they act: those that wake on the first night, in the night order, then those that\nwake only on later nights, then the rest in the setup's order.",
+          "type": "string",
+          "const": "by-timing"
+        }
+      ]
+    },
+    "SetupPlanSource": {
+      "description": "What a setup adds to its pack's plan, as written.\n\n```yaml\nplan:\n  phases:\n    - id: vigil\n      exits:\n        - when: advance\n          then: { to: night }\n  exits:\n    day:\n      - when: { event: { module: vote, name: executed } }\n        then: { to: vigil }\n  settings:\n    day:\n      vote: { exile: true }\n```",
+      "type": "object",
+      "properties": {
+        "exits": {
+          "description": "Exits added to the pack's phases, by phase.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ExitSource"
+              }
+            }
+          }
+        },
+        "phases": {
+          "description": "Phases of the setup's own.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhaseSource"
+          }
+        },
+        "replace-exits": {
+          "description": "Exits that replace a pack phase's own, by phase\n(ADR 0038).",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ExitSource"
+              }
+            }
+          }
+        },
+        "settings": {
+          "description": "Module settings on the pack's phases, by phase and then module, merged over the pack's\n(ADR 0036).",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "type": "object",
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                  "$ref": "#/$defs/Open"
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TableShape": {
+      "description": "How a game's table is laid out on screen. It's only how the seats are drawn: who sits next to whom is\nthe same in each.",
+      "oneOf": [
+        {
+          "description": "Round a circle, where seating matters.",
+          "type": "string",
+          "const": "circle"
+        },
+        {
+          "description": "In a row.",
+          "type": "string",
+          "const": "row"
+        },
+        {
+          "description": "A grid of cards, where seating doesn't matter.",
+          "type": "string",
+          "const": "cards"
+        },
+        {
+          "description": "Two sides facing each other, down one and back up the other.",
+          "type": "string",
+          "const": "sides"
+        }
+      ]
+    },
+    "Transition": {
+      "description": "Where an exit leads.",
+      "oneOf": [
+        {
+          "description": "Move on to this phase.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/PhaseId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ]
+        },
+        {
+          "description": "Interrupt the current phase with this one. The current phase resumes when the\ninterrupting phase takes a `Transition::Resume` exit.",
+          "type": "object",
+          "properties": {
+            "interrupt": {
+              "$ref": "#/$defs/PhaseId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "interrupt"
+          ]
+        },
+        {
+          "description": "Resume the phase this one interrupted.",
+          "type": "string",
+          "const": "resume"
+        },
+        {
+          "description": "End the game.",
+          "type": "string",
+          "const": "end"
+        }
+      ]
+    },
+    "Trigger": {
+      "description": "What ends a phase.",
+      "oneOf": [
+        {
+          "description": "A module running in the phase publishes this event.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "object",
+              "properties": {
+                "module": {
+                  "description": "The module.",
+                  "$ref": "#/$defs/ModuleId"
+                },
+                "name": {
+                  "description": "The event's name.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "required": [
+                "module",
+                "name"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "event"
+          ]
+        },
+        {
+          "description": "The authority fires this deadline.",
+          "type": "object",
+          "properties": {
+            "deadline": {
+              "$ref": "#/$defs/DeadlineId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "deadline"
+          ]
+        },
+        {
+          "description": "The Narrator or host advances by hand.",
+          "type": "string",
+          "const": "advance"
+        }
+      ]
+    }
+  }
+}

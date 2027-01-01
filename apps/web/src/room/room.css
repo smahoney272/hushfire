@@ -1,0 +1,126 @@
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+/* About the person, not the game, so it sits quietly under it. */
+.room__keep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 560px;
+}
+.room__keep > h2,
+.room__keep p {
+  margin: 0;
+}
+.room__people,
+.room__rooms,
+.room__known {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+.room__rooms {
+  align-items: flex-start;
+  list-style: none;
+}
+.room__known {
+  padding-inline-start: var(--space-6);
+}
+.room__people {
+  counter-reset: seat;
+  list-style: none;
+}
+.room__people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+/* Dead seats have a dashed edge as well as the word. */
+.room__people li[data-alive="false"] {
+  border-style: dashed;
+}
+/* The age screen and who a room is for. */
+.room__born {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.room__born legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.room__born-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+.room__born-fields > :first-child {
+  flex: 2 1 12rem;
+}
+.room__born-fields > :last-child {
+  flex: 1 1 7rem;
+}
+.room__arrange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.room__waiting {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A picture beside a name. It gives way to the buttons, and the name wraps. */
+.room__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.room__run-by {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.room__run-by legend {
+  padding: 0;
+}
+
+/* A player's own notes */
+.notes__game {
+  width: 100%;
+  padding: var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.notes__sure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}

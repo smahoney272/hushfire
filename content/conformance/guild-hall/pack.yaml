@@ -1,0 +1,284 @@
+# Guild Hall: a secret-government game, with a council that passes decrees from a hidden deck. It tests
+# the parts such games need, and isn't a game instances offer by default.
+id: guild-hall
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [guilds, ring]
+categories: [masters, fixers, kingpins]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  nominate:
+    proposals: { seconds: 90 }
+  drafting:
+    cards: { seconds: 60 }
+  objection:
+    polls: { seconds: 30 }
+  assent:
+    polls: { seconds: 30 }
+  decree:
+    cards: { seconds: 60 }
+  throw-out:
+    cards: { seconds: 30 }
+  uproar:
+    cards: { seconds: 30 }
+  audit:
+    day-clock: { deadline: audit-timer, seconds: 60 }
+  special-sitting:
+    leader: { seconds: 60 }
+  banishing:
+    day-clock: { deadline: banishing-timer, seconds: 90 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: shuffle }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: shuffle
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - fill: deck
+                with: { fair: 6, crooked: 11 }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: speaker }
+    # The speaker's chair goes round the table.
+    - id: speaker
+      modules: [{ module: leader }]
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: nominate }
+    # The speaker names a clerk, and everyone votes. Neither of the last two in office can be clerk.
+    - id: nominate
+      modules:
+        - module: proposals
+          settings: { size: 1, leader-joins: false, sits-out: last-team-and-leader }
+      exits:
+        - when: { event: { module: proposals, name: team-approved } }
+          then: { to: swearing-in }
+        - when: { event: { module: proposals, name: team-rejected } }
+          then: { to: unrest }
+    # A kingpin made clerk once three crooked decrees have passed wins for the ring.
+    - id: swearing-in
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: guilds, when: none-left, category: kingpins }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: drafting }
+    # The speaker draws three decrees, puts one aside unseen, and hands the clerk the others.
+    - id: drafting
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - { deal: 3, who: leader, refill: discard }
+              - { put: 1, who: leader }
+              - { hand-to: team, who: leader }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: floor }
+    # Once five crooked decrees have passed, the clerk may object to both.
+    - id: floor
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              # On while a clerk is in place. Reaching 1 lets the rules hear that a sitting has begun.
+              - track: sitting
+                counts: [{ module: proposals, event: team-approved }]
+                resets:
+                  - { module: cards, event: card-played, where: { to: decrees } }
+                  - { module: polls, event: poll-passed, where: { question: agree-to-throw-out } }
+                steps: [1]
+      exits:
+        - when: { event: { module: abilities, name: clerk-may-object } }
+          then: { to: objection }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: decree }
+    - id: objection
+      modules:
+        - module: polls
+          settings: { question: throw-both-out, who: team, answers: [yes, no], passes: yes }
+      exits:
+        - when: { event: { module: polls, name: poll-passed } }
+          then: { to: assent }
+        - when: { event: { module: polls, name: poll-failed } }
+          then: { to: decree }
+    - id: assent
+      modules:
+        - module: polls
+          settings: { question: agree-to-throw-out, who: leader, answers: [yes, no], passes: yes }
+      exits:
+        - when: { event: { module: polls, name: poll-passed } }
+          then: { to: throw-out }
+        - when: { event: { module: polls, name: poll-failed } }
+          then: { to: decree }
+    - id: throw-out
+      modules:
+        - module: cards
+          settings: { steps: [{ put: 2, who: team }] }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: unrest }
+    # The clerk passes one decree for all to see, and puts the other aside unseen.
+    - id: decree
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - { put: 1, who: team, to: decrees, shown: true }
+              - { put: 1, who: team }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: tally }
+    # Three clerks turned down or decrees thrown out in a row, and the crowd passes a decree itself.
+    - id: unrest
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              # Clerks turned down and decrees thrown out, since the last decree.
+              - track: unrest
+                counts:
+                  - { module: proposals, event: team-rejected }
+                  - { module: polls, event: poll-passed, where: { question: agree-to-throw-out } }
+                resets: [{ module: cards, event: card-played, where: { to: decrees } }]
+                steps: [3]
+              # On while a clerk is in place. Reaching 1 lets the rules hear that a sitting has begun.
+              - track: sitting
+                counts: [{ module: proposals, event: team-approved }]
+                resets:
+                  - { module: cards, event: card-played, where: { to: decrees } }
+                  - { module: polls, event: poll-passed, where: { question: agree-to-throw-out } }
+                steps: [1]
+      exits:
+        - when: { event: { module: abilities, name: crowd-storms-in } }
+          then: { to: uproar }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: speaker }
+    # Whatever is on top of the deck passes. The speaker only turns it over.
+    - id: uproar
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - { deal: 1, who: leader, refill: discard }
+              - { put: 1, who: leader, to: decrees, shown: true }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: tally }
+    # Five fair decrees win for the guilds and six crooked ones for the ring. Some crooked ones give the
+    # clerk who passed them a power.
+    - id: tally
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: fair
+                counts: [{ module: cards, event: card-played, where: { to: decrees, card: fair } }]
+                steps: [5]
+              - track: crooked
+                counts:
+                  [{ module: cards, event: card-played, where: { to: decrees, card: crooked } }]
+                steps: [1, 2, 3, 4, 5, 6]
+              # Clerks turned down and decrees thrown out, since the last decree.
+              - track: unrest
+                counts:
+                  - { module: proposals, event: team-rejected }
+                  - { module: polls, event: poll-passed, where: { question: agree-to-throw-out } }
+                resets: [{ module: cards, event: card-played, where: { to: decrees } }]
+                steps: [3]
+              # On while a clerk is in place. Reaching 1 lets the rules hear that a sitting has begun.
+              - track: sitting
+                counts: [{ module: proposals, event: team-approved }]
+                resets:
+                  - { module: cards, event: card-played, where: { to: decrees } }
+                  - { module: polls, event: poll-passed, where: { question: agree-to-throw-out } }
+                steps: [1]
+        - module: end-check
+          settings:
+            rules:
+              - { wins: guilds, when: track-reaches, track: fair, count: 5 }
+              - { wins: ring, when: track-reaches, track: crooked, count: 6 }
+      exits:
+        - when: { event: { module: abilities, name: audit-due } }
+          then: { to: audit }
+        - when: { event: { module: abilities, name: special-sitting-due } }
+          then: { to: special-sitting }
+        - when: { event: { module: abilities, name: banishing-due } }
+          then: { to: banishing }
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: speaker }
+    # The clerk looks into somebody's side.
+    - id: audit
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: audit-someone }] }
+      exits:
+        - when: { event: { module: abilities, name: audit-over } }
+          then: { to: speaker }
+        - when: { deadline: audit-timer }
+          then: { to: speaker }
+        - when: advance
+          then: { to: speaker }
+    # The speaker says who has the chair next. After that it goes on from where it was.
+    - id: special-sitting
+      modules:
+        - module: leader
+          settings: { next: leader-chooses }
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: nominate }
+    # The clerk banishes somebody. If that's the kingpin, the guilds win.
+    - id: banishing
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: banish-someone }] }
+      exits:
+        - when: { event: { module: day-actions, name: day-death } }
+          then: { to: gates }
+        - when: { deadline: banishing-timer }
+          then: { to: gates }
+        - when: advance
+          then: { to: gates }
+    - id: gates
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: guilds, when: none-left, category: kingpins }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: speaker }

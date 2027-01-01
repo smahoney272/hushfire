@@ -1,0 +1,6 @@
+# Everyone, including CI, builds with exactly this toolchain. rustup installs it automatically.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

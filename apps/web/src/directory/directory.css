@@ -1,0 +1,342 @@
+.directory,
+.directory__found,
+.directory__day {
+  display: grid;
+  gap: var(--space-6);
+}
+.directory__found {
+  gap: var(--space-12);
+}
+.directory__page > *,
+.directory > * {
+  min-inline-size: 0;
+}
+
+/* The heading, under rooftops cut from paper. */
+.directory__skyline {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 72px;
+}
+.directory__far {
+  fill: var(--surface-raised);
+}
+.directory__near {
+  fill: var(--line);
+}
+.directory__lit {
+  fill: var(--ember-fill);
+}
+.directory__unlit {
+  fill: var(--surface);
+}
+.directory__layouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.directory__layouts legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+/* Choosing which games to see. */
+.directory__find,
+.directory__saved,
+.directory__how {
+  display: grid;
+  gap: var(--space-4);
+}
+.directory__find h2,
+.directory__saved h2,
+.directory__saved .board__buttons p,
+.directory__how p {
+  margin: 0;
+}
+.directory__asks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4) var(--space-6);
+  align-items: end;
+}
+.directory__find details > fieldset {
+  margin-block-start: var(--space-6);
+}
+.directory__find .directory__means {
+  margin-block: 0 var(--space-2);
+  margin-inline-start: calc(var(--space-12) - var(--space-1));
+}
+
+/* Searches they saved. */
+.directory__saved > ul {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.directory__saved .board__buttons {
+  align-items: center;
+}
+
+/* A game, as a ring of chairs and an invitation. */
+.directory__games,
+.directory__comforts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.directory__games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: var(--space-6);
+}
+.directory__game {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+}
+.directory__game--first {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(180px, 300px) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: 0;
+}
+.directory__words {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.directory__words p,
+.directory__words h3,
+.directory__seats p {
+  margin: 0;
+}
+.directory__when {
+  font-weight: 700;
+}
+/* As they wrote it, with its line breaks. */
+.directory__about {
+  white-space: pre-line;
+}
+.directory__link {
+  overflow-wrap: anywhere;
+}
+.directory a:not(.hf-button) {
+  color: inherit;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.directory__seats {
+  font-weight: 700;
+  text-align: center;
+}
+.directory__ring {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.directory__light {
+  fill: var(--ember-fill);
+  opacity: 0.16;
+}
+.directory__flame {
+  fill: var(--ember-fill);
+}
+.directory__logs {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.directory__chair {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.directory__sitter {
+  fill: var(--ember);
+}
+.directory__comforts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.directory__comforts li::before {
+  content: "";
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: var(--space-2);
+  border: 1.5px solid var(--ember);
+  rotate: 45deg;
+}
+
+/* The games as a table. */
+.directory__scroll {
+  overflow-x: auto;
+}
+.directory__scroll table {
+  inline-size: 100%;
+  min-inline-size: 760px;
+  border-collapse: collapse;
+}
+.directory__scroll :is(th, td) {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.directory__scroll th > span {
+  display: block;
+  font-weight: 400;
+}
+
+/* The games on a month. */
+.directory__month :is(th, td) {
+  inline-size: calc(100% / 7);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+}
+.directory__month table {
+  table-layout: fixed;
+}
+.directory__month caption {
+  padding-block-end: var(--space-3);
+  text-align: start;
+}
+.directory__month td {
+  block-size: 96px;
+  overflow-wrap: anywhere;
+}
+.directory__month [aria-current] {
+  outline: 2px solid var(--ember);
+  outline-offset: -2px;
+}
+.directory__date {
+  color: var(--text-muted);
+}
+.directory__month ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Tall enough to touch (WCAG 2.5.8). */
+.directory__month a {
+  display: block;
+  min-block-size: 24px;
+}
+
+/* Who's coming, for whoever runs it. */
+.directory__people {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.directory__people li {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.directory__people p,
+.directory__saved li p {
+  margin: 0;
+}
+
+/* Listing a game. */
+.directory__form {
+  gap: var(--space-6);
+}
+/* Under its words, past the box to tick. */
+.directory__form .directory__means {
+  margin-block: 0 var(--space-2);
+  margin-inline-start: calc(var(--space-12) - var(--space-1));
+}
+
+/* A listing's own page. */
+.directory__page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 340px);
+  gap: var(--space-8) var(--space-12);
+  align-items: center;
+}
+.directory__facts {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-4);
+  max-inline-size: 720px;
+}
+.directory__facts > section {
+  margin-block-end: var(--space-8);
+}
+.directory__facts dl {
+  margin: 0;
+}
+.directory__facts dl > div {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+.directory__facts dt {
+  color: var(--text-muted);
+}
+.directory__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 699px) {
+  .directory__page,
+  .directory__game--first,
+  .directory__facts dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory__page > .directory__seats,
+  .directory__game--first > .directory__seats {
+    inline-size: min(100%, 260px);
+    margin-inline: auto;
+  }
+  .directory__game:not(.directory__game--first) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+  .directory__game:not(.directory__game--first) > .directory__seats {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    text-align: start;
+  }
+}
+@media (forced-colors: active) {
+  .directory__chair {
+    stroke: CanvasText;
+  }
+  .directory__sitter {
+    fill: CanvasText;
+  }
+}
+.directory__live {
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--ember);
+  border-radius: var(--radius-md);
+}

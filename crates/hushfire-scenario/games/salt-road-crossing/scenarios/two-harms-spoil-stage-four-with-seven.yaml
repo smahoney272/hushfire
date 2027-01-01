@@ -1,0 +1,73 @@
+name: with seven players two raiders spoil stage four between them
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the outrider
+      - the Narrator deals Dee the sand-ghost
+      - the Narrator deals Eli the drover
+      - the Narrator deals Fay the drover
+      - the Narrator deals Gus the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+  - do:
+      [
+        Ana proposes Ana+Eli,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+        Fay approves,
+        Gus approves,
+      ]
+  - do: [Ana helps, Eli helps]
+  - do:
+      [
+        Ben proposes Ben+Fay+Gus,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+        Fay approves,
+        Gus approves,
+      ]
+  - do: [Ben harms, Fay helps, Gus helps]
+  - do: [Narrator advances]
+  - do:
+      [
+        Cai proposes Ana+Eli+Fay,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+        Fay approves,
+        Gus approves,
+      ]
+  - do: [Ana helps, Eli helps, Fay helps]
+  - do: [Narrator advances]
+  - do:
+      [
+        Dee proposes Ben+Cai+Dee+Eli,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+        Fay approves,
+        Gus approves,
+      ]
+  - do: [Ben harms, Cai helps, Dee harms, Eli helps]
+expect:
+  everyone: [on stage 4 2 helped and 2 harmed so it was lost, the lookout begins]

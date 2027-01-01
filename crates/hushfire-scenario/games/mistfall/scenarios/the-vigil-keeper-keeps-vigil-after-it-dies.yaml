@@ -1,0 +1,53 @@
+name: the vigil-keeper still wakes each night after the village drowns it, and counts its living neighbours
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # The first night: Ana's neighbours are Ben and Eli. The corpse-candle may register otherwise, so
+  # the Narrator gives the number.
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { Ana: [1 living neighbours are of the mire], everyone: [it is day] }
+  # The village drowns Ana.
+  - do:
+      - Ben nominates Ana
+      - Ben votes yes
+      - Cai votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect: { everyone: [Ana was executed, Ana is dead, it is night] }
+  # The second night: Ben wards Cai, the mist-weaver lets the mist lie, and the wisp's lure on Cai
+  # fails. Dead, Ana still wakes in the last slot, and her living neighbours are still Ben and Eli.
+  # This time the Narrator has the corpse-candle register as a warden.
+  - do:
+      - Ben wards Cai
+      - the Narrator closes slot 0
+      - Dee lets the mist lie
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 0
+    expect:
+      everyone: { sees: [it is day], not-sees: [Cai is dead] }
+      Ana: [0 living neighbours are of the mire]
+      Ben: { not-sees: [how many living neighbours are of the mire] }
+      public: { not-sees: [how many living neighbours are of the mire] }

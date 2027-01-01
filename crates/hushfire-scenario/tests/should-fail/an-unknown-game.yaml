@@ -1,0 +1,4 @@
+# fails: there's no game called chess
+name: a game that isn't built in
+game: chess
+seats: [Ana, Theo]

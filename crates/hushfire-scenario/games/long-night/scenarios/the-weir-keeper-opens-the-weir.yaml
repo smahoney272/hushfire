@@ -1,0 +1,37 @@
+name: the weir-keeper opens the weir, and the narrator changes the mire's roles
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the weir-keeper
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the feverling
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        Ana opens the weir,
+        the Narrator closes slot 1,
+        the Narrator answers bog-lurer,
+        the Narrator answers bargainer,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+expect:
+  Eli: [Eli is the bog-lurer]
+  Cai: [Cai is the bargainer]
+  Narrator: [Eli is the bog-lurer, Cai is the bargainer]
+  Ben: { not-sees: [which role Eli holds, which role Cai holds] }

@@ -1,0 +1,63 @@
+# Spoils the supper, and has to go unfound.
+team: meddlers
+abilities:
+  - ability:
+      id: spoil-with
+      trigger: { act: { window: spoiling } }
+      guard: { not: { has: { on: me, kind: spoiled-with } } }
+      body:
+        - pick:
+            {
+              var: card,
+              from:
+                {
+                  value:
+                    {
+                      field:
+                        {
+                          of: { set: { project: [{ marks: { kind: ways, holder: me } }, value] } },
+                          field: "0",
+                        },
+                    },
+                },
+            }
+        - mark: { on: me, kind: spoiled-with, value: { get: card } }
+        - if:
+            cond: { has: { on: me, kind: left-behind } }
+            then: [{ emit: { event: supper-spoiled } }]
+  - ability:
+      id: leave-behind
+      trigger: { act: { window: spoiling } }
+      guard: { not: { has: { on: me, kind: left-behind } } }
+      body:
+        - pick:
+            {
+              var: card,
+              from:
+                {
+                  value:
+                    {
+                      field:
+                        {
+                          of:
+                            { set: { project: [{ marks: { kind: traces, holder: me } }, value] } },
+                          field: "0",
+                        },
+                    },
+                },
+            }
+        - mark: { on: me, kind: left-behind, value: { get: card } }
+        - if:
+            cond: { has: { on: me, kind: spoiled-with } }
+            then: [{ emit: { event: supper-spoiled } }]
+  - ability:
+      id: point-out
+      trigger: { act: { window: last-word } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - if:
+            cond:
+              { is: { of: { get: player }, facet: role, value: { name: scullion }, lens: "true" } }
+            then: [{ win: { who: { of: [{ name: meddlers }] } } }]
+            else: [{ win: { who: { of: [{ name: diners }] } } }]
+        - emit: { event: scullion-named }

@@ -1,0 +1,25 @@
+name: after twelve questions there's one last vote, and pointing at the stranger wins
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do:
+      [
+        Ana asks Ben,
+        Ben asks Cai,
+        Cai asks Dee,
+        Dee asks Ana,
+        Ana asks Ben,
+        Ben asks Cai,
+        Cai asks Dee,
+        Dee asks Ana,
+        Ana asks Ben,
+        Ben asks Cai,
+        Cai asks Dee,
+      ]
+    expect:
+      everyone: [questions run out]
+  - do: [Ana points at Ben, Cai points at Ben, Dee points at Ben, Ben points at Ana]
+    expect:
+      everyone: [the friends win the round, round 2 begins]

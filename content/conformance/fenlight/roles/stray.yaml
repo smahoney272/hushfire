@@ -1,0 +1,79 @@
+team: lantern
+category: wanderer
+abilities:
+  # First night: the thralls learn that a stray is in play, but not who, and each gets one shared
+  # guess at it.
+  - ability:
+      id: stray-scent
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - let:
+            var: thralls
+            value:
+              set:
+                players: { is: { of: it, facet: category, value: { name: thrall }, lens: "true" } }
+        - tell:
+            to: { value: { get: thralls } }
+            fact: stray-in-play
+            value: { lit: { bool: true } }
+            truth: "true"
+        - each:
+            var: s
+            set: { value: { get: thralls } }
+            body:
+              - grant: { target: { get: s }, ability: { name: guess-the-stray }, on-enter: skip }
+  # When it dies, the wisp may swap two players' roles before the night is out.
+  - ability:
+      id: stray-falls
+      trigger:
+        event:
+          event: death
+          filter: { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - mark: { kind: stray-fell, until: dawn }
+        - each:
+            var: s
+            set:
+              players:
+                and:
+                  - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+                  - is: { of: it, facet: category, value: { name: wisp }, lens: "true" }
+            body:
+              - grant:
+                  target: { get: s }
+                  ability: { name: swap-the-strays }
+                  until: dawn
+                  on-enter: skip
+  # The wisp's swap, which it holds only once the stray has fallen. The two players swap roles,
+  # and each role's category goes with it, but they keep their sides. Both learn their new roles.
+  - ability:
+      id: swap-the-strays
+      trigger: { act: { window: night } }
+      guard:
+        and:
+          - has: { kind: stray-fell }
+          - is: { of: me, facet: category, value: { name: wisp }, lens: "true" }
+      body:
+        - pick:
+            var: pair
+            from: { players: { cmp: [it, ne, me] } }
+            n: 2
+            optional: true
+        - if:
+            cond: { not: { cmp: [{ get: pair }, eq, { lit: unit }] } }
+            then:
+              - swap:
+                  a: { field: { of: { get: pair }, field: "0" } }
+                  b: { field: { of: { get: pair }, field: "1" } }
+                  facets: [role, category]
+              - each:
+                  var: s
+                  set: { value: { get: pair } }
+                  body:
+                    - tell:
+                        to: { of: [{ get: s }] }
+                        about: { get: s }
+                        fact: role
+                        value: { attr: { of: { get: s }, facet: role, lens: "true" } }
+                        truth: "true"

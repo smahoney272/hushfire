@@ -1,0 +1,173 @@
+.voice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.voice :is(h2, p, ul) {
+  margin: 0;
+}
+/* Nothing to say, so no gap for it. It stays on the page for a screen reader to hear what's put in it. */
+.voice [role="status"]:empty {
+  margin-top: calc(-1 * var(--space-3));
+}
+.voice__yours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border: 2px solid var(--ember);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.voice__yours p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.voice__go {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* Within reach wherever they've scrolled to, unless that would leave little room for the game. */
+@media (min-height: 40rem) {
+  .voice__yours {
+    position: sticky;
+    bottom: var(--space-2);
+    z-index: 1;
+  }
+  /* What has the focus is never behind it. */
+  html:has(.voice__yours) {
+    scroll-padding-bottom: 10rem;
+  }
+}
+.voice__person,
+.voice__volume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.voice__volume input {
+  width: 8rem;
+}
+/* Tall enough for a finger. */
+.voice :is(select, [type="range"]) {
+  min-height: 2.75rem;
+}
+.voice select {
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.voice__settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+/* Held with a finger, it mustn't scroll the page or pick its words out. */
+.voice__hold {
+  touch-action: none;
+  user-select: none;
+}
+.voice__servers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.voice__cameras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.voice__cameras h3 {
+  margin: 0;
+}
+.voice__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.voice__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.voice__tile--large {
+  grid-column: 1 / -1;
+}
+.voice__picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: center;
+}
+/* Large enough to see a face well, and no larger than most cameras send. */
+.voice__tile--large .voice__picture {
+  width: min(100%, 36rem);
+}
+.voice__picture--talking {
+  border-color: var(--ember);
+}
+.voice__picture video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* People know themselves as a mirror shows them. */
+.voice__mirror {
+  transform: scaleX(-1);
+}
+
+.voice__captions {
+  display: grid;
+  gap: var(--space-2);
+}
+.captions {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  line-height: 1.5;
+}
+.captions ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.captions ol:empty {
+  display: none;
+}
+.captions li {
+  overflow-wrap: anywhere;
+}
+.captions--large {
+  font-size: 1.75rem;
+}
+.voice__level {
+  inline-size: min(16rem, 100%);
+  block-size: 1rem;
+  vertical-align: middle;
+}

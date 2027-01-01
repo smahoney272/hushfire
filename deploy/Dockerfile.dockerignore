@@ -1,0 +1,15 @@
+# Keep the build context small, and anything secret or already built out of it.
+target/
+**/node_modules/
+**/dist/
+**/pkg/
+**/test-results/
+**/playwright-report/
+**/coverage/
+docs/
+.git/
+.claude/
+**/.env
+**/.env.*
+deploy/instance/
+deploy/backups/

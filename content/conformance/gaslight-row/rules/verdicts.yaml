@@ -1,0 +1,15 @@
+# The mountebank wanted to be convicted, so a trial that convicts them wins them the game.
+game-abilities:
+  - ability:
+      id: last-laugh
+      trigger:
+        event:
+          event: convicted
+          filter:
+            is:
+              of: { field: { of: event, field: seat } }
+              facet: role
+              value: { name: mountebank }
+              lens: "true"
+      body:
+        - win: { who: { of: [{ field: { of: event, field: seat } }] } }

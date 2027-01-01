@@ -1,0 +1,78 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T13:20:52Z"
+ },
+ "title": "Hushfire brand guidelines",
+ "namespace": "Hushfire",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "m",
+   "order": [
+    "hushfire-mark-night.svg",
+    "hushfire-mark-day.svg",
+    "hushfire-mark-soot.svg",
+    "hushfire-mark-cream.svg",
+    "hushfire-app-icon.svg",
+    "hushfire-app-icon-maskable.svg"
+   ],
+   "files": {
+    "hushfire-mark-night.svg": {
+     "name": "hushfire-mark-night.svg",
+     "blob": "76c77c203f479943b021740f2596ed9c",
+     "size": 352,
+     "type": "image/svg+xml"
+    },
+    "hushfire-mark-day.svg": {
+     "name": "hushfire-mark-day.svg",
+     "blob": "154847baaa305ac97db33d1739edaf7b",
+     "size": 352,
+     "type": "image/svg+xml"
+    },
+    "hushfire-mark-soot.svg": {
+     "name": "hushfire-mark-soot.svg",
+     "blob": "5777e9ceb53dddff330ce82206e9fe24",
+     "size": 352,
+     "type": "image/svg+xml"
+    },
+    "hushfire-mark-cream.svg": {
+     "name": "hushfire-mark-cream.svg",
+     "blob": "70de142c74345839a8cc5ca6c7ef47a7",
+     "size": 352,
+     "type": "image/svg+xml"
+    },
+    "hushfire-app-icon.svg": {
+     "name": "hushfire-app-icon.svg",
+     "blob": "235d5d4283d4b408000d0ef9d9e2782c",
+     "size": 543,
+     "type": "image/svg+xml"
+    },
+    "hushfire-app-icon-maskable.svg": {
+     "name": "hushfire-app-icon-maskable.svg",
+     "blob": "eb4b7d3c95325ae10c410caf25597d7c",
+     "size": 471,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-16T13:20:52Z",
+  "via": "Claude Code",
+  "note": "First Hushfire brand system: Hearthlight with Paper Theatre staging"
+ }
+}

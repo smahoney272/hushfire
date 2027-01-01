@@ -1,0 +1,329 @@
+---
+source: crates/hushfire-games/tests/exact.rs
+expression: sheet.exact.roles
+---
+{
+  "hunter": [
+    {
+      "ability": "parting-shot",
+      "lines": [
+        {
+          "said": {
+            "say": [
+              "act",
+              {
+                "when": {
+                  "say": [
+                    "any-time",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-must",
+              {
+                "count": {
+                  "number": 1
+                },
+                "from": {
+                  "say": [
+                    "players",
+                    {}
+                  ]
+                },
+                "letter": {
+                  "letter": 0
+                },
+                "who": {
+                  "say": [
+                    "you",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "kill",
+              {
+                "cause": {
+                  "name": [
+                    "cause",
+                    "hunter"
+                  ]
+                },
+                "target": {
+                  "letter": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "protector": [
+    {
+      "ability": "stand-guard",
+      "lines": [
+        {
+          "said": {
+            "say": [
+              "act",
+              {
+                "when": {
+                  "name": [
+                    "window",
+                    "night"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-must",
+              {
+                "count": {
+                  "number": 1
+                },
+                "from": {
+                  "say": [
+                    "players",
+                    {}
+                  ]
+                },
+                "letter": {
+                  "letter": 0
+                },
+                "who": {
+                  "say": [
+                    "you",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-visit",
+              {
+                "letter": {
+                  "letter": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "mark",
+              {
+                "kind": {
+                  "name": [
+                    "marker",
+                    "protected"
+                  ]
+                },
+                "on": {
+                  "letter": 0
+                },
+                "until": {
+                  "say": [
+                    "until-dawn",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "seer": [
+    {
+      "ability": "second-sight",
+      "lines": [
+        {
+          "said": {
+            "say": [
+              "act",
+              {
+                "when": {
+                  "name": [
+                    "window",
+                    "night"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-must",
+              {
+                "count": {
+                  "number": 1
+                },
+                "from": {
+                  "say": [
+                    "players",
+                    {}
+                  ]
+                },
+                "letter": {
+                  "letter": 0
+                },
+                "who": {
+                  "say": [
+                    "you",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "tell",
+              {
+                "to": {
+                  "and": [
+                    {
+                      "say": [
+                        "you",
+                        {}
+                      ]
+                    }
+                  ]
+                },
+                "value": {
+                  "say": [
+                    "attr",
+                    {
+                      "facet": {
+                        "name": [
+                          "facet",
+                          "team"
+                        ]
+                      },
+                      "of": {
+                        "letter": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "truth-auto",
+              {}
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "werewolf": [
+    {
+      "ability": "hunt",
+      "lines": [
+        {
+          "said": {
+            "say": [
+              "act",
+              {
+                "when": {
+                  "name": [
+                    "window",
+                    "night"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-must",
+              {
+                "count": {
+                  "number": 1
+                },
+                "from": {
+                  "say": [
+                    "players",
+                    {}
+                  ]
+                },
+                "letter": {
+                  "letter": 0
+                },
+                "who": {
+                  "say": [
+                    "you",
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "pick-visit",
+              {
+                "letter": {
+                  "letter": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "said": {
+            "say": [
+              "kill",
+              {
+                "cause": {
+                  "name": [
+                    "cause",
+                    "werewolves"
+                  ]
+                },
+                "target": {
+                  "letter": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

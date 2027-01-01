@@ -1,0 +1,10 @@
+team: town
+complex: true
+abilities:
+  # Treats one other player for the night. rules/treatment.yaml says what that does.
+  - ability:
+      id: night-call
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+        - mark: { on: { get: player }, kind: treated, until: dawn }

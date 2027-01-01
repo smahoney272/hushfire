@@ -1,0 +1,715 @@
+decls:
+  events:
+    supper-spoiled: public
+    tiles-marked: public
+    solved: public
+    wrongly-accused: public
+    nobody-left-to-accuse: public
+    another-course: public
+    supper-over: public
+    scullion-named: public
+  channels:
+    # Everyone reads the table talk, and the mime can't write in it.
+    table:
+      {
+        who: [everyone],
+        write: [{ role: spoiler }, { role: taster }, { role: scullion }, { role: diner }],
+      }
+    narrator: { who: [everyone], private: true }
+# Everyone but the mime has these.
+abilities:
+  # Three ways to spoil a supper and three traces, face up in front of each player.
+  - ability:
+      id: lay-out
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: lay-the-table }] },
+            },
+        }
+      body:
+        - pick:
+            var: ways
+            by: rand
+            n: 3
+            from:
+              {
+                minus:
+                  [
+                    {
+                      of:
+                        [
+                          { name: salt },
+                          { name: vinegar },
+                          { name: mustard },
+                          { name: soap },
+                          { name: pepper },
+                          { name: chalk },
+                          { name: treacle },
+                          { name: starch },
+                          { name: sawdust },
+                          { name: ink },
+                          { name: lard },
+                          { name: garlic },
+                          { name: sand },
+                          { name: glue },
+                          { name: candlewax },
+                          { name: feathers },
+                          { name: seawater },
+                          { name: mud },
+                          { name: ginger },
+                          { name: soot },
+                          { name: moss },
+                        ],
+                    },
+                    { value: { var: { name: ways-out, scope: game } } },
+                  ],
+              }
+        - set:
+            {
+              name: ways-out,
+              scope: game,
+              value:
+                {
+                  set:
+                    {
+                      union:
+                        [
+                          { value: { var: { name: ways-out, scope: game } } },
+                          { value: { get: ways } },
+                        ],
+                    },
+                },
+            }
+        - mark: { on: me, kind: ways, value: { get: ways } }
+        - tell: { to: { players: null }, about: me, fact: ways, value: { get: ways }, kind: public }
+        - pick:
+            var: traces
+            by: rand
+            n: 3
+            from:
+              {
+                minus:
+                  [
+                    {
+                      of:
+                        [
+                          { name: button },
+                          { name: ribbon },
+                          { name: glove },
+                          { name: ticket },
+                          { name: thimble },
+                          { name: spoon },
+                          { name: key },
+                          { name: pencil },
+                          { name: coin },
+                          { name: comb },
+                          { name: cork },
+                          { name: acorn },
+                          { name: whistle },
+                          { name: matchbox },
+                          { name: stamp },
+                          { name: bootlace },
+                          { name: monocle },
+                          { name: dice },
+                          { name: handkerchief },
+                          { name: pocket-watch },
+                          { name: bookmark },
+                        ],
+                    },
+                    { value: { var: { name: traces-out, scope: game } } },
+                  ],
+              }
+        - set:
+            {
+              name: traces-out,
+              scope: game,
+              value:
+                {
+                  set:
+                    {
+                      union:
+                        [
+                          { value: { var: { name: traces-out, scope: game } } },
+                          { value: { get: traces } },
+                        ],
+                    },
+                },
+            }
+        - mark: { on: me, kind: traces, value: { get: traces } }
+        - tell:
+            { to: { players: null }, about: me, fact: traces, value: { get: traces }, kind: public }
+  # One accusation each for the whole game: a player, then one of their ways, then one of their traces.
+  - ability:
+      id: accuse
+      trigger: { act: { window: inquiry } }
+      guard: { not: { has: { on: me, kind: has-accused } } }
+      body:
+        - pick:
+            {
+              var: player,
+              from:
+                {
+                  players:
+                    {
+                      and:
+                        [
+                          { cmp: [it, ne, me] },
+                          {
+                            not:
+                              { is: { of: it, facet: role, value: { name: mime }, lens: "true" } },
+                          },
+                        ],
+                    },
+                },
+            }
+        - mark: { on: me, kind: has-accused, value: { get: player } }
+  - ability:
+      id: name-the-way
+      trigger: { act: { window: inquiry } }
+      guard:
+        {
+          and:
+            [{ has: { on: me, kind: has-accused } }, { not: { has: { on: me, kind: named-way } } }],
+        }
+      body:
+        - pick:
+            {
+              var: card,
+              from:
+                {
+                  value:
+                    {
+                      field:
+                        {
+                          of:
+                            {
+                              set:
+                                {
+                                  project:
+                                    [
+                                      {
+                                        marks:
+                                          {
+                                            kind: ways,
+                                            holder:
+                                              {
+                                                field:
+                                                  {
+                                                    of:
+                                                      {
+                                                        set:
+                                                          {
+                                                            project:
+                                                              [
+                                                                {
+                                                                  marks:
+                                                                    {
+                                                                      kind: has-accused,
+                                                                      holder: me,
+                                                                    },
+                                                                },
+                                                                value,
+                                                              ],
+                                                          },
+                                                      },
+                                                    field: "0",
+                                                  },
+                                              },
+                                          },
+                                      },
+                                      value,
+                                    ],
+                                },
+                            },
+                          field: "0",
+                        },
+                    },
+                },
+            }
+        - mark: { on: me, kind: named-way, value: { get: card } }
+  - ability:
+      id: name-the-trace
+      trigger: { act: { window: inquiry } }
+      guard:
+        { and: [{ has: { on: me, kind: named-way } }, { not: { has: { on: me, kind: spent } } }] }
+      body:
+        - pick:
+            {
+              var: card,
+              from:
+                {
+                  value:
+                    {
+                      field:
+                        {
+                          of:
+                            {
+                              set:
+                                {
+                                  project:
+                                    [
+                                      {
+                                        marks:
+                                          {
+                                            kind: traces,
+                                            holder:
+                                              {
+                                                field:
+                                                  {
+                                                    of:
+                                                      {
+                                                        set:
+                                                          {
+                                                            project:
+                                                              [
+                                                                {
+                                                                  marks:
+                                                                    {
+                                                                      kind: has-accused,
+                                                                      holder: me,
+                                                                    },
+                                                                },
+                                                                value,
+                                                              ],
+                                                          },
+                                                      },
+                                                    field: "0",
+                                                  },
+                                              },
+                                          },
+                                      },
+                                      value,
+                                    ],
+                                },
+                            },
+                          field: "0",
+                        },
+                    },
+                },
+            }
+        - mark: { on: me, kind: spent }
+        - if:
+            cond:
+              and:
+                - {
+                    is:
+                      {
+                        of:
+                          {
+                            field:
+                              {
+                                of:
+                                  {
+                                    set:
+                                      {
+                                        project:
+                                          [{ marks: { kind: has-accused, holder: me } }, value],
+                                      },
+                                  },
+                                field: "0",
+                              },
+                          },
+                        facet: role,
+                        value: { name: spoiler },
+                        lens: "true",
+                      },
+                  }
+                - {
+                    cmp:
+                      [
+                        {
+                          field:
+                            {
+                              of:
+                                {
+                                  set:
+                                    {
+                                      project:
+                                        [
+                                          {
+                                            marks:
+                                              {
+                                                kind: spoiled-with,
+                                                holder:
+                                                  {
+                                                    field:
+                                                      {
+                                                        of:
+                                                          {
+                                                            set:
+                                                              {
+                                                                project:
+                                                                  [
+                                                                    {
+                                                                      marks:
+                                                                        {
+                                                                          kind: has-accused,
+                                                                          holder: me,
+                                                                        },
+                                                                    },
+                                                                    value,
+                                                                  ],
+                                                              },
+                                                          },
+                                                        field: "0",
+                                                      },
+                                                  },
+                                              },
+                                          },
+                                          value,
+                                        ],
+                                    },
+                                },
+                              field: "0",
+                            },
+                        },
+                        eq,
+                        {
+                          field:
+                            {
+                              of:
+                                {
+                                  set:
+                                    {
+                                      project: [{ marks: { kind: named-way, holder: me } }, value],
+                                    },
+                                },
+                              field: "0",
+                            },
+                        },
+                      ],
+                  }
+                - {
+                    cmp:
+                      [
+                        {
+                          field:
+                            {
+                              of:
+                                {
+                                  set:
+                                    {
+                                      project:
+                                        [
+                                          {
+                                            marks:
+                                              {
+                                                kind: left-behind,
+                                                holder:
+                                                  {
+                                                    field:
+                                                      {
+                                                        of:
+                                                          {
+                                                            set:
+                                                              {
+                                                                project:
+                                                                  [
+                                                                    {
+                                                                      marks:
+                                                                        {
+                                                                          kind: has-accused,
+                                                                          holder: me,
+                                                                        },
+                                                                    },
+                                                                    value,
+                                                                  ],
+                                                              },
+                                                          },
+                                                        field: "0",
+                                                      },
+                                                  },
+                                              },
+                                          },
+                                          value,
+                                        ],
+                                    },
+                                },
+                              field: "0",
+                            },
+                        },
+                        eq,
+                        { get: card },
+                      ],
+                  }
+            then: [{ emit: { event: solved } }]
+            else:
+              - emit: { event: wrongly-accused }
+              - if:
+                  cond:
+                    {
+                      qnt:
+                        {
+                          q: all,
+                          var: other,
+                          set: { players: null },
+                          test:
+                            {
+                              or:
+                                [
+                                  {
+                                    is:
+                                      {
+                                        of: { get: other },
+                                        facet: role,
+                                        value: { name: mime },
+                                        lens: "true",
+                                      },
+                                  },
+                                  { has: { on: { get: other }, kind: spent } },
+                                ],
+                            },
+                        },
+                    }
+                  then: [{ emit: { event: nobody-left-to-accuse } }]
+game-abilities:
+  # Everyone learns who the mime is. The cards are laid out next, by each player's own copy of the ability.
+  - ability:
+      id: seat-everyone
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: sit-down }] },
+            },
+        }
+      body:
+        - set: { name: course, scope: game, value: { int: 1 } }
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - if:
+                  cond:
+                    {
+                      is: { of: { get: player }, facet: role, value: { name: mime }, lens: "true" },
+                    }
+                  then:
+                    - tell:
+                        {
+                          to: { players: null },
+                          about: { get: player },
+                          fact: role,
+                          value: { name: mime },
+                          kind: public,
+                        }
+                  else:
+                    - grant: { target: { get: player }, ability: { name: lay-out } }
+                    - grant: { target: { get: player }, ability: { name: accuse } }
+                    - grant: { target: { get: player }, ability: { name: name-the-way } }
+                    - grant: { target: { get: player }, ability: { name: name-the-trace } }
+  # A spoiler who didn't pick in time has the choice made at random. The mime saw all of it. The taster and
+  # the scullion saw only who.
+  - ability:
+      id: what-was-seen
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: the-mime-saw }] },
+            },
+        }
+      body:
+        - each:
+            var: spoiler
+            set:
+              { players: { is: { of: it, facet: role, value: { name: spoiler }, lens: "true" } } }
+            body:
+              - if:
+                  cond: { not: { has: { on: { get: spoiler }, kind: spoiled-with } } }
+                  then:
+                    - pick:
+                        {
+                          var: card,
+                          by: rand,
+                          from:
+                            {
+                              value:
+                                {
+                                  field:
+                                    {
+                                      of:
+                                        {
+                                          set:
+                                            {
+                                              project:
+                                                [
+                                                  {
+                                                    marks: { kind: ways, holder: { get: spoiler } },
+                                                  },
+                                                  value,
+                                                ],
+                                            },
+                                        },
+                                      field: "0",
+                                    },
+                                },
+                            },
+                        }
+                    - mark: { on: { get: spoiler }, kind: spoiled-with, value: { get: card } }
+              - if:
+                  cond: { not: { has: { on: { get: spoiler }, kind: left-behind } } }
+                  then:
+                    - pick:
+                        {
+                          var: card,
+                          by: rand,
+                          from:
+                            {
+                              value:
+                                {
+                                  field:
+                                    {
+                                      of:
+                                        {
+                                          set:
+                                            {
+                                              project:
+                                                [
+                                                  {
+                                                    marks:
+                                                      { kind: traces, holder: { get: spoiler } },
+                                                  },
+                                                  value,
+                                                ],
+                                            },
+                                        },
+                                      field: "0",
+                                    },
+                                },
+                            },
+                        }
+                    - mark: { on: { get: spoiler }, kind: left-behind, value: { get: card } }
+              - tell:
+                  {
+                    to:
+                      {
+                        players:
+                          {
+                            in:
+                              [
+                                { attr: { of: it, facet: role, lens: "true" } },
+                                { of: [{ name: mime }, { name: taster }, { name: scullion }] },
+                              ],
+                          },
+                      },
+                    about: { get: spoiler },
+                    fact: role,
+                    value: { name: spoiler },
+                  }
+              - tell:
+                  {
+                    to:
+                      {
+                        players:
+                          {
+                            in:
+                              [
+                                { attr: { of: it, facet: role, lens: "true" } },
+                                { of: [{ name: mime }, { name: spoiler }] },
+                              ],
+                          },
+                      },
+                    about: { get: spoiler },
+                    fact: spoiled-with,
+                    value:
+                      {
+                        field:
+                          {
+                            of:
+                              {
+                                set:
+                                  {
+                                    project:
+                                      [
+                                        { marks: { kind: spoiled-with, holder: { get: spoiler } } },
+                                        value,
+                                      ],
+                                  },
+                              },
+                            field: "0",
+                          },
+                      },
+                  }
+              - tell:
+                  {
+                    to:
+                      {
+                        players:
+                          {
+                            in:
+                              [
+                                { attr: { of: it, facet: role, lens: "true" } },
+                                { of: [{ name: mime }, { name: spoiler }] },
+                              ],
+                          },
+                      },
+                    about: { get: spoiler },
+                    fact: left-behind,
+                    value:
+                      {
+                        field:
+                          {
+                            of:
+                              {
+                                set:
+                                  {
+                                    project:
+                                      [
+                                        { marks: { kind: left-behind, holder: { get: spoiler } } },
+                                        value,
+                                      ],
+                                  },
+                              },
+                            field: "0",
+                          },
+                      },
+                  }
+  - ability:
+      id: next-course
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: clear-the-plates }] },
+            },
+        }
+      body:
+        - set: { name: course, scope: game, value: { int: 1 }, add: true }
+        - if:
+            cond: { cmp: [{ var: { name: course, scope: game } }, gt, { int: 3 }] }
+            then: [{ emit: { event: supper-over } }]
+            else: [{ emit: { event: another-course } }]
+  - ability:
+      id: scullion-kept-quiet
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                {
+                  cmp: [{ field: { of: event, field: cue } }, eq, { name: nobody-was-pointed-out }],
+                },
+            },
+        }
+      body: [{ win: { who: { of: [{ name: diners }] } } }]
+  - ability:
+      id: got-away-with-it
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: nobody-worked-it-out }] },
+            },
+        }
+      body: [{ win: { who: { of: [{ name: meddlers }] } } }]

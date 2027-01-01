@@ -1,0 +1,7 @@
+# fails: step 2: "Ana accuses Theo" was refused: the game has ended
+name: an accusation after the end
+game: toy
+seats: [Ana, Theo]
+steps:
+  - the search timer runs out
+  - Ana accuses Theo

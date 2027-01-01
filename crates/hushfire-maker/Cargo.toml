@@ -1,0 +1,33 @@
+[package]
+name = "hushfire-maker"
+description = "Makes a game pack from roles described by patterns and settings, for people who don't write packs by hand."
+# Part of the game-definition SDK, like the engine.
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# For the server's `protocol-typescript` example. Never on in anything that ships.
+ts = ["dep:ts-rs", "hushfire-engine/ts"]
+
+[dependencies]
+hushfire-engine.workspace = true
+hushfire-games.workspace = true
+hushfire-schema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ts-rs = { version = "12.0.1", default-features = false, features = ["no-serde-warnings", "serde-compat"], optional = true }
+
+[dev-dependencies]
+hushfire-board.workspace = true
+# The engine's checks on screens.
+hushfire-engine = { workspace = true, features = ["toy"] }
+proptest.workspace = true

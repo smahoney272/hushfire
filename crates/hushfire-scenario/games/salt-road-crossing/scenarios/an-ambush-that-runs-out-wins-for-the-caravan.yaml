@@ -1,0 +1,38 @@
+name: no raider says a name before the ambush ends, and the caravan gets home
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Dee, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Ana helps, Dee helps]
+  - do:
+      [
+        Ben proposes Ana+Dee+Eli,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+      ]
+  - do: [Ana helps, Dee helps, Eli helps]
+  - do: [Narrator advances]
+  - do: [Cai proposes Ana+Eli, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Ana helps, Eli helps]
+    expect:
+      everyone:
+        { sees: [the track safe reached 3, the ambush begins], not-sees: [the caravan wins] }
+  - do: [Narrator advances]
+expect:
+  everyone: [the caravan wins, the game is over]

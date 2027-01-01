@@ -1,0 +1,10 @@
+# For 5 to 8 players. Everyone arrives the same, and who they are comes with the coats.
+players: { min: 5, max: 8 }
+roles: [arrival, guest, stowaway, smuggler, clerk, pickpocket, valet, sleepwalker, porter]
+settings:
+  max-copies: { arrival: 8 }
+  counts:
+    - { players: 5, house: 5, ring: 0, stowaways: 0 }
+    - { players: 6, house: 6, ring: 0, stowaways: 0 }
+    - { players: 7, house: 7, ring: 0, stowaways: 0 }
+    - { players: 8, house: 8, ring: 0, stowaways: 0 }

@@ -1,0 +1,25 @@
+team: lantern
+category: warden
+abilities:
+  # Each night after the first: shields another player from the wisp until dawn.
+  - ability:
+      id: ward
+      trigger: { act: { window: night } }
+      body:
+        - pick:
+            var: player
+            from: { players: { cmp: [it, ne, me] } }
+            visit: true
+        - mark: { on: { get: player }, kind: warded, until: dawn }
+  # The wisp's attack on a warded player fails.
+  - ability:
+      id: warding
+      trigger:
+        intercept:
+          event: kill-attempt
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: wisp }] }
+              - has: { on: { field: { of: event, field: target } }, kind: warded, owner: me }
+      body:
+        - cancel

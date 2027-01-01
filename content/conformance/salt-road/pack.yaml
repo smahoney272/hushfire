@@ -1,0 +1,161 @@
+# Salt Road: a game of team missions, which tests the parts such games need. It isn't a game instances
+# offer by default.
+id: salt-road
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [caravan, raiders]
+# Finer than teams, so that each setup says exactly how many of each kind it deals.
+categories: [hands, guides, outriders, shadows]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  camp:
+    proposals: { seconds: 120 }
+  stage:
+    contributions: { seconds: 45 }
+  lookout:
+    day-clock: { deadline: lookout-timer, seconds: 60 }
+  ambush:
+    day-clock: { deadline: ambush-timer, seconds: 120 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: dawn }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # The lead goes round the table.
+    - id: dawn
+      modules: [{ module: leader }]
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: camp }
+    # The leader names a team, and everyone votes on it. The fifth team turned down in a row strands
+    # the caravan.
+    - id: camp
+      modules:
+        - module: proposals
+          settings:
+            size:
+              - { players: 5, rounds: [2, 3, 2, 3, 3] }
+              - { players: 7, rounds: [2, 3, 3, 4, 4] }
+              - { players: 8, rounds: [3, 4, 4, 5, 5] }
+            limit: 5
+      exits:
+        - when: { event: { module: proposals, name: team-approved } }
+          then: { to: stage }
+        - when: { event: { module: proposals, name: team-rejected } }
+          then: { to: dawn }
+        - when: { event: { module: proposals, name: proposals-failed } }
+          then: { to: tally }
+    # The team helps or harms in secret. With seven players or more, it takes two to spoil stage four.
+    - id: stage
+      modules:
+        - module: contributions
+          settings:
+            may-harm: [raiders]
+            needed:
+              - { players: 5, rounds: [1] }
+              - { players: 7, rounds: [1, 1, 1, 2, 1] }
+      exits:
+        - when: { event: { module: contributions, name: contributions-passed } }
+          then: { to: tally }
+        - when: { event: { module: contributions, name: contributions-failed } }
+          then: { to: tally }
+    # Three stages lost, or a stranded caravan, and the raiders win. Three stages safe, and they have
+    # one last chance.
+    - id: tally
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: safe
+                counts: [{ module: contributions, event: contributions-passed }]
+                steps: [3]
+              - track: lost
+                counts: [{ module: contributions, event: contributions-failed }]
+                steps: [3]
+              - track: stranded
+                counts: [{ module: proposals, event: proposals-failed }]
+                steps: [1]
+        - module: end-check
+          settings:
+            rules:
+              - { wins: raiders, when: track-reaches, track: stranded, count: 1 }
+              - { wins: raiders, when: track-reaches, track: lost, count: 3 }
+      exits:
+        - when: { event: { module: abilities, name: city-in-sight } }
+          then: { to: ambush }
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: dusk }
+    # After stages two, three and four, somebody uses the spyglass.
+    - id: dusk
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: stages
+                counts:
+                  - { module: contributions, event: contributions-passed }
+                  - { module: contributions, event: contributions-failed }
+                steps: [2, 3, 4]
+      exits:
+        - when: { event: { module: abilities, name: spyglass-ready } }
+          then: { to: lookout }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: dawn }
+    - id: lookout
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: look-through }] }
+      exits:
+        - when: { event: { module: abilities, name: spyglass-passed } }
+          then: { to: dawn }
+        - when: { deadline: lookout-timer }
+          then: { to: dawn }
+        - when: advance
+          then: { to: dawn }
+    # A raider names the star-reader, and if that's right the raiders win after all.
+    - id: ambush
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: name-the-star-reader }] }
+      exits:
+        - when: { event: { module: day-actions, name: day-result } }
+          then: { to: gates }
+        - when: { deadline: ambush-timer }
+          then: { to: gates }
+        - when: advance
+          then: { to: gates }
+    # What the raider said decides it. If nobody said anything, the caravan is home.
+    - id: gates
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: caravan, when: track-reaches, track: safe, count: 3 }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end

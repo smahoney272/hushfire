@@ -1,0 +1,43 @@
+name: the corpse-candle lures itself, and the Narrator picks the thrall who carries the light on
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the wardwife
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the lanternkeeper
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [the day ended without an execution, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        Eli lures Eli,
+        the Narrator closes slot 2,
+      ]
+  - the Narrator answers Dee
+  - do: [the Narrator closes slot 3, the Narrator closes slot 4, the Narrator closes slot 5]
+  - do: [the Narrator closes slot 6, the Narrator closes slot 7]
+expect:
+  everyone: { sees: [Eli is dead, it is day], not-sees: [the lantern wins] }
+  Dee: [Dee is the corpse-candle]
+  Ana: { not-sees: [which role Dee holds] }
+  Narrator: [Dee is the corpse-candle]

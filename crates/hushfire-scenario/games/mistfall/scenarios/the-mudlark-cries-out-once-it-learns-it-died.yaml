@@ -1,0 +1,49 @@
+name: the mudlark cries out from the mud once it learns it died, and the player it names dies if they're of the mire
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { everyone: [it is day] }
+  # Alive, Cai has nothing to cry out.
+  - refused: Cai cries out from the mud at Dee
+    because: not-yours
+  - do: [the Narrator ends the day's voting]
+  # The second night: the wisp lures Cai, and at dawn everyone, Cai included, learns she died.
+  - do:
+      - Ben wards Ana
+      - the Narrator closes slot 0
+      - Dee lets the mist lie
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+    expect: { everyone: [it is day, Cai is dead] }
+  # Dead, Cai cries out at Dee, the mist-weaver, who dies.
+  - do: [Cai cries out from the mud at Dee]
+    expect:
+      everyone: [Cai cried out from the mud at Dee, Dee is dead, it is day]
+  # Once is all she gets.
+  - refused: Cai cries out from the mud at Eli
+    because: not-yours
+expect:
+  everyone: { not-sees: [Eli is dead, the game is over] }

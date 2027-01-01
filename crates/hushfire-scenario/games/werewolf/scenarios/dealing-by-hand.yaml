@@ -1,0 +1,42 @@
+name: a hand deal tells each player only their own role, and the werewolves each other
+game: werewolf
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Ben the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the villager
+      - the Narrator deals Gus the villager
+    expect:
+      Narrator: [Ana is the werewolf, Cai is the seer]
+      Ana: { not-sees: [which role Ana holds, the roles were revealed] }
+      public: { not-sees: [which role Cai holds] }
+  - refused: "Ana: setup reveal"
+    because: not-allowed
+  - do: the Narrator reveals the roles
+    expect:
+      everyone: [the roles were revealed]
+      Ana:
+        sees: [Ana is the werewolf, Ben is a werewolf]
+        not-sees: [which role Cai holds, which side Cai is on]
+      Ben: [Ben is the werewolf, Ana is a werewolf]
+      Cai:
+        sees: [Cai is the seer]
+        not-sees: [which side Ana is on, which role Ana holds, which role Dee holds]
+      Fay: { not-sees: [which side Ana is on, which role Gus holds] }
+      public: { not-sees: [which side Ana is on, which role Cai holds] }
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+        Eli has seen their role,
+        Fay has seen their role,
+        Gus has seen their role,
+      ]
+expect:
+  everyone: [everyone has seen their role, it is night]

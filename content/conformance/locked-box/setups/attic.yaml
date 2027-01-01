@@ -1,0 +1,12 @@
+# For 4 to 8 players: a keeper, a confidant, and everyone else guessing.
+players: { min: 4, max: 8 }
+roles: [keeper, confidant, guesser]
+settings:
+  max-copies: { guesser: 6 }
+  constraints: [{ required: keeper }]
+  counts:
+    - { players: 4, guessers: 3, confidants: 1 }
+    - { players: 5, guessers: 4, confidants: 1 }
+    - { players: 6, guessers: 5, confidants: 1 }
+    - { players: 7, guessers: 6, confidants: 1 }
+    - { players: 8, guessers: 7, confidants: 1 }

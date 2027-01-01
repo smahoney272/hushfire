@@ -1,0 +1,21 @@
+team: mire
+category: thrall
+abilities:
+  # Each night after the first, may smother another player, who dies unseen: the table isn't told,
+  # and the victim isn't either, so they play on with their abilities failing.
+  - ability:
+      id: smother
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: target, from: { players: { cmp: [it, ne, me] } }, optional: true }
+        - if:
+            cond: { not: { cmp: [{ get: target }, eq, { lit: unit }] } }
+            then:
+              - kill: { target: { get: target }, cause: mist, hidden: true }
+  # Once a game, by day and unseen, lifts the mist: the table is told of every death it hid.
+  - ability:
+      id: lift-the-mist
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1 } }
+      body:
+        - reveal-deaths: {}

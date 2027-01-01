@@ -1,0 +1,28 @@
+# For 7 to 12 players: the row, against a syndicate, a chapel, a firebug and a mountebank who each want
+# something else.
+players: { min: 7, max: 12 }
+roles:
+  - lodger
+  - inspector
+  - physician
+  - turnkey
+  - watchman
+  - cabman
+  - constable
+  - bell-ringer
+  - ringleader
+  - forger
+  - firebug
+  - preacher
+  - mountebank
+settings:
+  max-copies: { lodger: 3 }
+  constraints: [{ required: ringleader }]
+  teams-that-know-each-other: [syndicate]
+  counts:
+    - { players: 7, row: 4, syndicate: 1, chapel: 0, fire: 1, farce: 1 }
+    - { players: 8, row: 5, syndicate: 1, chapel: 0, fire: 1, farce: 1 }
+    - { players: 9, row: 5, syndicate: 1, chapel: 1, fire: 1, farce: 1 }
+    - { players: 10, row: 6, syndicate: 1, chapel: 1, fire: 1, farce: 1 }
+    - { players: 11, row: 6, syndicate: 2, chapel: 1, fire: 1, farce: 1 }
+    - { players: 12, row: 7, syndicate: 2, chapel: 1, fire: 1, farce: 1 }

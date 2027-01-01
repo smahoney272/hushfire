@@ -1,0 +1,33 @@
+name: the narrator may refuse the bargainer's wish, and say it's done without a note
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      [Cai makes a wish, the Narrator refuses the wish, the Narrator says it's done without a note]
+    expect:
+      Cai: [the wish isn't granted]
+      Narrator: { not-sees: [any note on a wish] }
+  - refused: Cai makes a wish

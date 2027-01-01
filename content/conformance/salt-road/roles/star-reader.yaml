@@ -1,0 +1,4 @@
+# The setup tells the star-reader who the outriders are, and nothing of the sand-ghost. If the
+# caravan gets through, the raiders can still win by naming it.
+team: caravan
+category: guides

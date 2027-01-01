@@ -1,0 +1,50 @@
+name: the cutthroat kills in front of everyone before the first nomination, and not after it
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [Dee kills Ana]
+    expect:
+      everyone: [Dee killed Ana by day, someone died by day, Ana is dead, it is day]
+  # Once a day.
+  - refused: Dee kills Ben
+  - do: [the Narrator ends the day's voting]
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # Once someone has been nominated, it's too late: the knife is no longer offered.
+  - Cai nominates Eli
+  - refused: Dee kills Ben
+    because: not-yours
+expect:
+  everyone: { sees: [it is day], not-sees: [Dee killed Ben by day, Ben is dead] }

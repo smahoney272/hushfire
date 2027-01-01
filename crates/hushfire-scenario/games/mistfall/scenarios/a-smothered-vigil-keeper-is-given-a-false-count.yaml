@@ -1,0 +1,44 @@
+name: a vigil-keeper smothered unseen keeps waking, but its vigil fails, and the Narrator gives it a false count
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { Ana: [1 living neighbours are of the mire], everyone: [it is day] }
+  - do: [the Narrator ends the day's voting]
+  # The second night: Dee smothers Ana, who doesn't know. She still wakes for her vigil, but it
+  # fails: after the corpse-candle's registration, the Narrator gives her a false count.
+  - do:
+      - Ben wards Cai
+      - the Narrator closes slot 0
+      - Dee smothers Ana
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+  - refused: the Narrator answers 1
+    because: bad-answer
+  - do: [the Narrator answers 2]
+expect:
+  everyone: { sees: [it is day], not-sees: [Ana is dead] }
+  Ana: [2 living neighbours are of the mire]
+  Narrator: [Ana is dead, Ana died unseen]

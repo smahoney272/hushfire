@@ -1,0 +1,35 @@
+.news {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.news__one {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+}
+.news__one h2,
+.news__one p {
+  margin: 0;
+}
+.news__new {
+  margin-inline-end: var(--space-2);
+  color: var(--text);
+}
+.news__part {
+  display: grid;
+  gap: var(--space-4);
+}
+.news__part h2,
+.news__part p {
+  margin: 0;
+}
+.news__form {
+  display: grid;
+  gap: var(--space-6);
+}
+.news__form > p {
+  margin: 0;
+}

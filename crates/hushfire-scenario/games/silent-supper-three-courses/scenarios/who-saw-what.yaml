@@ -1,0 +1,29 @@
+name: only the mime learns what the spoiler picked, and the taster and scullion learn only who
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust]
+    expect:
+      Eli: [a quiet action]
+      Cai: { not-sees: [how Eli spoiled it, a quiet action] }
+      Ben: { not-sees: [a quiet action] }
+      public: { not-sees: [a quiet action] }
+  - do: [Eli leaves behind ticket]
+    expect:
+      Cai: [Eli is the spoiler, Eli spoiled it with sawdust, Eli left ticket]
+      Eli: [Eli spoiled it with sawdust, Eli left ticket]
+      Ana:
+        {
+          sees: [Eli is the spoiler],
+          not-sees: [how Eli spoiled it, what Eli left, which role Dee has],
+        }
+      Dee:
+        {
+          sees: [Eli is the spoiler],
+          not-sees: [how Eli spoiled it, what Eli left, which role Ana has],
+        }
+      Ben: { not-sees: [which role Eli has, how Eli spoiled it, what Eli left] }
+      Fay: { not-sees: [which role Eli has, how Eli spoiled it, what Eli left] }
+      public: { not-sees: [which role Eli has, how Eli spoiled it, what Eli left] }

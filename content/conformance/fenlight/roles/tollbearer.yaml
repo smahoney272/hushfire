@@ -1,0 +1,98 @@
+team: lantern
+category: warden
+abilities:
+  # First night: which way round the table the nearest player of the mire sits. When both ways
+  # are as near, the Narrator says which.
+  - ability:
+      id: toll-bearing
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - let:
+            var: mire
+            value:
+              set:
+                players:
+                  and:
+                    - { cmp: [it, ne, me] }
+                    - is: { of: it, facet: team, value: { name: mire } }
+        - let:
+            var: clockwise
+            value:
+              agg:
+                agg: min
+                set: { value: { get: mire } }
+                per: { dist: { from: me, to: it, dir: cw } }
+        - let:
+            var: counter
+            value:
+              agg:
+                agg: min
+                set: { value: { get: mire } }
+                per: { dist: { from: me, to: it, dir: ccw } }
+        - let:
+            var: bearing
+            value:
+              op:
+                if:
+                  - { cmp: [{ get: clockwise }, lt, { get: counter }] }
+                  - { name: clockwise }
+                  - op:
+                      if:
+                        - { cmp: [{ get: counter }, lt, { get: clockwise }] }
+                        - { name: counter-clockwise }
+                        - { name: level }
+        - if:
+            cond: { cmp: [{ get: bearing }, eq, { name: level }] }
+            then:
+              - pick:
+                  var: bearing
+                  by: fac
+                  from: { of: [{ name: clockwise }, { name: counter-clockwise }] }
+                  default: first
+        - tell:
+            to: { of: [me] }
+            fact: bearing
+            value: { get: bearing }
+  # If the wisp kills it, everyone is told, and from then on it nominates twice a day and its
+  # vote counts twice, dead though it is. The vote counts both under `dead-abilities: count`.
+  - ability:
+      id: toll-the-bell
+      trigger:
+        event:
+          event: death
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: wisp }] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - set: { name: tolled, scope: role, value: { lit: { bool: true } } }
+        - tell:
+            to: { players: null }
+            kind: public
+            about: me
+            fact: tolled
+            value: { lit: { bool: true } }
+            truth: "true"
+  - ability:
+      id: toll-nominations
+      trigger:
+        static:
+          query: nominations
+          filter:
+            and:
+              - { cmp: [{ field: { of: arg, field: "0" } }, eq, me] }
+              - { holds: { var: { name: tolled, scope: role } } }
+          value: { int: 2 }
+      options: { flags: { dead-ok: true } }
+  - ability:
+      id: toll-votes
+      trigger:
+        static:
+          query: vote-weight
+          filter:
+            and:
+              - { cmp: [{ field: { of: arg, field: "0" } }, eq, me] }
+              - { holds: { var: { name: tolled, scope: role } } }
+          value: { int: 2 }
+      options: { flags: { dead-ok: true } }

@@ -1,0 +1,29 @@
+[package]
+name = "hushfire-scenario"
+description = "Runs readable scenario files against Hushfire games: live, rebuilt from the log and re-run."
+# Part of the game-definition SDK, like the engine: pack authors test their packs with it.
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+hushfire-engine = { workspace = true, features = ["toy"] }
+hushfire-games.workspace = true
+hushfire-packs.workspace = true
+hushfire-schema.workspace = true
+hushfire-stdlib.workspace = true
+serde.workspace = true
+serde-saphyr = { version = "3.1", default-features = false, features = ["deserialize"] }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+zip.workspace = true

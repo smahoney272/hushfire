@@ -1,0 +1,101 @@
+# Borrowed Coats: one night at an inn, where your coat says who you are and may not be yours by morning. It
+# tests games of one night, where players' cards move without their knowing, and isn't a game instances
+# offer by default.
+id: borrowed-coats
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [house, ring, stowaways]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  night:
+    night-order: { seconds: 45 }
+  morning:
+    vote: { seconds: 300 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: cloakroom }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # Everyone is handed a coat. The rest stay on the rack: three with eight players, six with five.
+    - id: cloakroom
+      modules:
+        - module: cards
+          settings:
+            kept-in: coat
+            steps:
+              - fill: rack
+                with:
+                  smuggler: 2
+                  clerk: 1
+                  pickpocket: 1
+                  valet: 1
+                  sleepwalker: 1
+                  porter: 1
+                  stowaway: 1
+                  guest: 3
+              - { deal: 1, from: rack }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: coats-on }
+    # The coat somebody starts with is who they are for the night, whatever happens to it.
+    - id: coats-on
+      modules: [{ module: cues, settings: { cue: put-your-coat-on } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: night }
+    # One night. Everyone chooses at once, and what they do happens in this order.
+    - id: night
+      modules:
+        - module: night-order
+          settings:
+            style: simultaneous
+            steps:
+              - { role: smuggler, priority: 1 }
+              - { role: clerk, priority: 2 }
+              - { role: pickpocket, priority: 3 }
+              - { role: valet, priority: 4 }
+              - { role: sleepwalker, priority: 5 }
+              - { role: porter, priority: 6 }
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: morning }
+    # One vote. Whoever is picked is searched.
+    - id: morning
+      modules:
+        - module: day-clock
+        - module: vote
+          settings:
+            { kind: choose, needed: plurality, ties: no-one, change-votes: true, skip: true }
+      exits:
+        - when: { event: { module: vote, name: executed } }
+          then: { to: coats-off }
+        - when: { event: { module: vote, name: no-execution } }
+          then: { to: coats-off }
+    # Only now does anyone learn whose coat they have on, and that says who won.
+    - id: coats-off
+      modules: [{ module: cues, settings: { cue: turn-out-the-pockets } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: reckoning }
+    - id: reckoning
+      modules: [{ module: end-check }]
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end

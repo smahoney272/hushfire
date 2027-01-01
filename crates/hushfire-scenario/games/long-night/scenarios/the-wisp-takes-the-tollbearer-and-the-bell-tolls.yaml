@@ -1,0 +1,74 @@
+name: when the wisp takes the tollbearer, everyone is told, and it nominates twice and its vote counts twice
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the tollbearer
+      - the Narrator deals Ben the name-caller
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the well-speaker
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the feverling
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  # Cai and Eli are both two seats from Ana, so the Narrator says which way.
+  - do: [the Narrator answers clockwise, the Narrator closes slot 7]
+  - do: [the Narrator ends the day's voting]
+  # The wisp takes Fay, the Feverling, too, so the Narrator is asked whether a thrall gains the
+  # Powder-keg's ability. They give it to nobody.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Ana+Fay,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+        the Narrator gives the Feverling's gift to nobody,
+      ]
+    expect: { everyone: [it is day, Ana is dead, the bell tolls for Ana] }
+  # Dead, Ana nominates, and her yes alone counts two, at least half of the four living. Fay,
+  # dead too, keeps her one vote.
+  - do:
+      [
+        Ana nominates Cai,
+        Ana votes yes,
+        Ben votes no,
+        Cai votes no,
+        Dee votes no,
+        Eli votes no,
+        Fay votes no,
+      ]
+  - do:
+      [
+        Ana nominates Dee,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes no,
+        Eli votes no,
+        Fay votes no,
+      ]
+  - refused: Ana nominates Ben
+    because: nominated-enough
+  - do: [the Narrator ends the day's voting]
+expect:
+  everyone: [Cai was executed]

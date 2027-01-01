@@ -1,0 +1,10 @@
+# For 5 to 8 players, one of them hollow from the start.
+players: { min: 5, max: 8 }
+roles: [hand, hollow-one]
+settings:
+  max-copies: { hand: 7 }
+  counts:
+    - { players: 5, crew: 4, hollow: 1 }
+    - { players: 6, crew: 5, hollow: 1 }
+    - { players: 7, crew: 6, hollow: 1 }
+    - { players: 8, crew: 7, hollow: 1 }

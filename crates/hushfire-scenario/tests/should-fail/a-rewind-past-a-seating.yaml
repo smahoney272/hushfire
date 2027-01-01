@@ -1,0 +1,7 @@
+# fails: step 2: the game has 2 seats, but the scenario has seated 3: a scenario can't follow a seating that's refused or rewound
+name: a rewind takes back a seating
+game: toy
+seats: [Ana, Theo]
+steps:
+  - Narrator seats Zed after Theo
+  - Narrator rewinds to action 1

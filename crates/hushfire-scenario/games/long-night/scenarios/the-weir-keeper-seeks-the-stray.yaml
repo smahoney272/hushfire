@@ -1,0 +1,36 @@
+name: the weir-keeper seeks the stray, who becomes a warden not in play
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the weir-keeper
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the stray
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        Ana seeks the stray,
+        the Narrator closes slot 1,
+        the Narrator answers Fay,
+        the Narrator answers well-speaker,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+expect:
+  Fay: [Fay is the well-speaker]
+  Narrator: [Fay is the well-speaker]
+  Ana: { not-sees: [which role Fay holds] }

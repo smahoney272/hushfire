@@ -1,0 +1,69 @@
+team: lantern
+category: warden
+abilities:
+  # Each night: picks two players and learns whether either is the wisp. The setup marks one
+  # lantern player as its decoy, who always reads yes. If either may register otherwise, the
+  # Narrator gives the answer. Killed by the wisp that night, it learns both players' roles instead.
+  - ability:
+      id: hold-the-lantern
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: pair, from: { players: null }, n: 2 }
+        - if:
+            cond: { is: { of: me, facet: alive, value: { lit: { bool: false } }, lens: "true" } }
+            then:
+              - each:
+                  var: s
+                  set: { value: { get: pair } }
+                  body:
+                    - tell:
+                        to: { of: [me] }
+                        about: { get: s }
+                        fact: role
+                        value: { attr: { of: { get: s }, facet: role, lens: "true" } }
+            else:
+              - let:
+                  var: seen
+                  value:
+                    test:
+                      qnt:
+                        q: any
+                        var: s
+                        set: { value: { get: pair } }
+                        test:
+                          or:
+                            - has: { on: { get: s }, kind: decoy, owner: me }
+                            - is:
+                                {
+                                  of: { get: s },
+                                  facet: category,
+                                  value: { name: wisp },
+                                  lens: "true",
+                                }
+              - if:
+                  cond:
+                    qnt:
+                      q: any
+                      var: s
+                      set: { value: { get: pair } }
+                      test:
+                        in:
+                          - { attr: { of: { get: s }, facet: role, lens: "true" } }
+                          - {
+                              of:
+                                [
+                                  { name: fen-hermit },
+                                  { name: sleepwalker },
+                                  { name: corpse-candle },
+                                ],
+                            }
+                  then:
+                    - pick:
+                        var: seen
+                        by: fac
+                        from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] }
+                        default: { value: { get: seen } }
+              - tell:
+                  to: { of: [me] }
+                  fact: wisp-among
+                  value: { get: seen }

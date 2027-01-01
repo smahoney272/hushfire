@@ -1,0 +1,478 @@
+/*
+ * Hearthlight base styles and components. Colours come from the theme's custom properties
+ * (see tokens.ts); everything else here is the same on every instance.
+ */
+
+:root {
+  --font-display: "Fraunces Variable", Fraunces, Georgia, serif;
+  --font-sans:
+    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-paper: 4px;
+  --radius-md: 12px;
+  --radius-card: 28px;
+  --radius-round: 999px;
+
+  --duration-calm: 250ms;
+
+  /* Tick boxes, radio buttons and sliders. */
+  accent-color: var(--ember-fill);
+}
+
+/* The user's readable-font setting always wins over the display face. */
+:root[data-font="readable"] {
+  --font-display: var(--font-sans);
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+/* Wider spacing, by at least what WCAG 1.4.12 has a reader able to set. Controls don't inherit it by themselves. */
+:root[data-spacing="wide"] {
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
+}
+:root[data-spacing="wide"] :is(button, input, select, textarea) {
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+:root[data-spacing="wide"] :is(p, li, dd, label, legend, .hf-small, .hf-body-lg, .hf-label) {
+  line-height: 1.75;
+}
+:root[data-spacing="wide"] p + p {
+  margin-block-start: 1em;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+a {
+  color: var(--ember);
+  text-underline-offset: 0.2em;
+}
+
+/* Motion levels: Full, Calm (short crossfades) and Off (instant). */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-motion="calm"] *,
+:root[data-motion="calm"] *::before,
+:root[data-motion="calm"] *::after {
+  animation-duration: 0s !important;
+  transition-property: opacity, color, background-color, border-color !important;
+  transition-duration: var(--duration-calm) !important;
+}
+
+.hf-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Type styles from the brand pack. */
+.hf-moment,
+.hf-title,
+.hf-heading,
+.hf-subheading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  font-optical-sizing: auto;
+}
+.hf-moment {
+  font-size: clamp(44px, 12vw, 72px);
+  line-height: 1;
+  font-weight: 600;
+  font-style: italic;
+}
+.hf-title {
+  font-size: clamp(32px, 8vw, 46px);
+  line-height: 1.05;
+  font-weight: 560;
+  font-style: italic;
+}
+.hf-heading {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.hf-subheading {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.hf-body-lg {
+  font-size: 18px;
+  line-height: 28px;
+}
+.hf-small {
+  font-size: 14px;
+  line-height: 20px;
+}
+.hf-label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hf-timer {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hf-count {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Paper: flat cut sheets with a hard one-step shadow, never blur. */
+.hf-paper {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-paper);
+}
+.hf-paper--raised {
+  background: var(--surface-raised);
+}
+
+/* Button */
+.hf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-round);
+  font: inherit;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.hf-button:active {
+  transform: translateY(2px);
+}
+.hf-button--primary {
+  background: var(--ember-fill);
+  color: var(--on-ember);
+  border: 2px solid var(--text);
+}
+.hf-button--secondary {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--line-strong);
+}
+.hf-button--danger {
+  background: transparent;
+  color: var(--danger);
+  border: 2px solid var(--danger);
+}
+.hf-button__icon {
+  display: inline-flex;
+}
+.hf-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Prompt */
+.hf-prompt {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.hf-prompt__hints {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+.hf-prompt__choices,
+.hf-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.hf-write {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.hf-choice[aria-pressed="true"] {
+  background: var(--surface-raised);
+  border-color: var(--text);
+}
+
+/* Seat */
+.hf-seat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 60px;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.hf-seat--circle {
+  flex-direction: column;
+  width: 96px;
+  gap: var(--space-1);
+}
+.hf-seat--row {
+  width: 100%;
+  text-align: start;
+  gap: var(--space-4);
+}
+.hf-seat[aria-pressed="true"] {
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+.hf-seat__token {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-round);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+}
+/* Someone's picture. It has only the text's colour and quiet lines, so it never looks like a team or a state. */
+.hf-picture {
+  flex: none;
+  display: block;
+  border-radius: var(--radius-round);
+  background: var(--surface-raised);
+  fill: currentColor;
+}
+.hf-seat__token > .hf-picture {
+  width: 100%;
+  height: 100%;
+}
+.hf-seat__token > video {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-round);
+  object-fit: cover;
+}
+.hf-seat[data-state="dead"] .hf-picture {
+  background: transparent;
+}
+.hf-picture--photo {
+  object-fit: cover;
+}
+/* As quiet as the drawings are. It's told in words and by the frame too. */
+.hf-seat[data-state="dead"] :is(.hf-picture--photo, video) {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.hf-picture__second {
+  fill: var(--line-strong);
+}
+.hf-picture__cut {
+  fill: var(--surface-raised);
+}
+.hf-picture__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hf-picture__line--second {
+  stroke: var(--line-strong);
+}
+.hf-picture__line--cut {
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+.hf-picture__pattern {
+  fill: var(--line);
+}
+.hf-picture__letter {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 600;
+  font-size: 22px;
+}
+.hf-seat__words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hf-seat__name {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.hf-seat--row .hf-seat__name {
+  font-size: 16px;
+  line-height: 20px;
+}
+.hf-seat__pronouns {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.hf-seat__status {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.hf-seat--row .hf-seat__status {
+  justify-content: flex-start;
+  font-size: 14px;
+  line-height: 20px;
+}
+.hf-seat__faction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  padding: 2px var(--space-2);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-round);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hf-seat__faction[data-faction="town"] {
+  color: var(--faction-town);
+}
+.hf-seat__faction[data-faction="shadow"] {
+  color: var(--faction-shadow);
+}
+.hf-seat__faction[data-faction="wild"] {
+  color: var(--faction-wild);
+}
+.hf-seat__faction[data-suspected] {
+  border-style: dashed;
+}
+.hf-seat--circle .hf-seat__faction {
+  display: none;
+}
+
+/* You: an ember ring and the word "You". */
+.hf-seat[data-pointed] .hf-seat__token {
+  outline: 3px dashed var(--ember);
+  outline-offset: 2px;
+}
+.hf-seat[data-you] .hf-seat__token {
+  border: 3px solid var(--ember);
+}
+.hf-seat[data-you] .hf-seat__status {
+  color: var(--ember);
+}
+
+/* Spark given: an ember diamond on the token. */
+.hf-seat__spark {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: var(--ember-fill);
+  border: 2px solid var(--bg);
+}
+.hf-seat[data-state="voted"] .hf-seat__status {
+  color: var(--ember);
+}
+
+/* On the block: a 3px ember ring, firelight, and the triangle. */
+.hf-seat[data-state="on-the-block"] .hf-seat__token {
+  border: 3px solid var(--ember);
+  box-shadow: var(--shadow-glow);
+}
+.hf-seat[data-state="on-the-block"] .hf-seat__status {
+  color: var(--lantern);
+  font-weight: 700;
+}
+
+/* Dead: a dashed outline, the cross, and out of the light. */
+.hf-seat[data-state="dead"] .hf-seat__token {
+  background: transparent;
+  border: 2px dashed var(--line-strong);
+  color: var(--text-muted);
+}
+
+/* Asleep: a paper silhouette with a line-strong rim, or it vanishes into the soot. */
+.hf-seat[data-state="asleep"] .hf-seat__token {
+  background: transparent;
+  border-style: dotted;
+}
+.hf-seat__silhouette {
+  fill: var(--silhouette);
+  stroke: var(--line-strong);
+  stroke-width: 3;
+}

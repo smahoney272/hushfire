@@ -1,0 +1,27 @@
+name: the star-reader knows the outrider, and nothing of the sand-ghost
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect:
+      Ana:
+        {
+          sees: [Ben is a raider],
+          not-sees: [which side Cai is on, which side Dee is on, which role Ben holds],
+        }
+      Ben: { sees: [Cai is a raider], not-sees: [which side Ana is on, which role Ana holds] }
+      Cai: { sees: [Ben is a raider], not-sees: [which side Ana is on] }
+      Dee: { not-sees: [which side Ana is on, which side Ben is on, which side Cai is on] }
+      public: { sees: [Ana leads], not-sees: [which side Ben is on] }

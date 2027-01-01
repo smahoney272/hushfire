@@ -1,0 +1,23 @@
+team: house
+abilities:
+  # Looks at another player's coat, or picks itself to look at two of those on the rack.
+  - ability:
+      id: check-the-ticket
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null } }
+        - if:
+            cond: { cmp: [{ get: player }, eq, me] }
+            then:
+              - tell:
+                  {
+                    to: { of: [me] },
+                    fact: rack,
+                    value: { set: { zone: { zone: rack, top: { int: 2 } } } },
+                  }
+            else:
+              - tell:
+                  to: { of: [me] }
+                  about: { get: player }
+                  fact: coat
+                  value: { set: { zone: { zone: coat, owner: { get: player } } } }

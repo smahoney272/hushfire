@@ -1,0 +1,20 @@
+# Readable phrases for the toy token game, used by its scenarios. Each phrase stands for one line
+# of the runner's core syntax (docs/pack-authors/scenarios.md). A {placeholder} is one word, such
+# as a seat's name.
+actions:
+  "{by} accuses {target}": "{by}: token-search accuse {target}"
+  "the Narrator pauses the search": "Narrator advances"
+  "the Narrator resumes the search": "Narrator advances"
+  "the search timer runs out": "timer search-timer fires"
+statements:
+  "{seat} holds the token": "{seat} holds-token is true"
+  "{seat} doesn't hold the token": "{seat} holds-token is false"
+  "whether {seat} holds the token": "{seat} holds-token"
+  "the token was dealt": "token-deal: token-dealt"
+  "{by} accused {target}": "token-search: accused by {by} target {target}"
+  "there was an accusation": "token-search: accused"
+  "the token was found on {seat}": "token-search: token-found {seat}"
+  "the token was found": "token-search: token-found"
+  "the search is on": "phase is search"
+  "the search is paused": "phase is pause"
+  "the game is over": "game has ended"

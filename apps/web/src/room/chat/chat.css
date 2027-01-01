@@ -1,0 +1,199 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.chat :is(h2, p) {
+  margin: 0;
+}
+.chat__channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chat__channel {
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-round);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* The open one is filled and underlined, so it doesn't rest on colour. */
+.chat__channel[aria-pressed="true"] {
+  border-color: var(--ember);
+  background: var(--surface-raised);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.chat__messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-height: 24rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-y: auto;
+}
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--line);
+}
+.chat__message[data-yours="true"] {
+  border-inline-start-color: var(--ember);
+}
+.chat__words {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* A reaction of this person's own is underlined and has a thicker edge, so it doesn't rest on colour. */
+.chat__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-round);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+button.chat__reaction {
+  cursor: pointer;
+}
+.chat__reaction[aria-pressed="true"] {
+  border: 3px solid var(--ember);
+  text-decoration: underline;
+}
+.chat__who {
+  margin: 0;
+  padding-block: var(--space-2);
+  padding-inline-start: 0;
+  list-style: none;
+}
+/* Bold and underlined for anyone, and boxed for this person. The line above it says so too. */
+.chat__mention {
+  text-decoration: underline;
+}
+.chat__mention[data-you="true"] {
+  padding-inline: var(--space-1);
+  border: 2px solid var(--ember);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.chat__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chat__more > summary::before {
+  content: "+";
+  margin-inline-end: var(--space-2);
+}
+.chat__more[open] > summary::before {
+  content: "−";
+}
+.chat__more .board__buttons {
+  padding-block: var(--space-2);
+}
+.chat__write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.chat__write textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.chat__switch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.chat__claim {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.chat__claiming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.chat__claiming select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.chat__claiming p {
+  flex-basis: 100%;
+}
+.chat__link {
+  align-self: flex-start;
+}
+.chat__quiet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+.chat__quiet input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.chat__quote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--line-strong);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

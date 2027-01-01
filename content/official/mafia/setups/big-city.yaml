@@ -1,0 +1,16 @@
+# Every role, for 7 to 15 players: somebody in town has a gun, and somebody innocent looks guilty.
+players: { min: 7, max: 15 }
+roles: [citizen, doctor, detective, vigilante, drifter, mobster]
+settings:
+  max-copies: { citizen: 12, mobster: 4 }
+  teams-that-know-each-other: [mafia]
+  counts:
+    - { players: 7, town: 5, mafia: 2 }
+    - { players: 8, town: 6, mafia: 2 }
+    - { players: 9, town: 7, mafia: 2 }
+    - { players: 10, town: 7, mafia: 3 }
+    - { players: 11, town: 8, mafia: 3 }
+    - { players: 12, town: 9, mafia: 3 }
+    - { players: 13, town: 10, mafia: 3 }
+    - { players: 14, town: 10, mafia: 4 }
+    - { players: 15, town: 11, mafia: 4 }

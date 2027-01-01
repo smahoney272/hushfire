@@ -1,0 +1,22 @@
+name: fixers know the whole ring, and at a small table the kingpin knows them
+game: guild-hall-council
+seed: 56
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the guildmaster
+      - the Narrator deals Ben the guildmaster
+      - the Narrator deals Cai the guildmaster
+      - the Narrator deals Dee the fixer
+      - the Narrator deals Eli the kingpin
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect:
+      Dee: { sees: [Eli is a kingpin], not-sees: [which side Ana is on, which side Ben is on] }
+      Eli: { sees: [Dee is a fixer], not-sees: [which side Ana is on] }
+      Ana: { not-sees: [which side Ben is on, which side Dee is on, which side Eli is on] }
+      public: { not-sees: [which side Dee is on, which side Eli is on] }

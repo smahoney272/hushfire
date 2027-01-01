@@ -1,0 +1,141 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  /* Faint firelight from below: atmosphere on the room only, never behind text blocks. */
+  background: radial-gradient(ellipse 80% 50% at 50% 110%, var(--glow), transparent 70%), var(--bg);
+}
+
+.shell__skip {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: -100px;
+  z-index: 10;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  color: var(--text);
+  border-radius: var(--radius-md);
+}
+.shell__skip:focus {
+  top: var(--space-4);
+}
+
+.shell__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-12));
+  border-bottom: 1px solid var(--line);
+}
+
+.shell__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
+.shell__brand-name {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-round);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.shell__nav a:hover {
+  text-decoration: underline;
+}
+/* The current page: ember text, an underline and aria-current, not colour alone. */
+.shell__nav a[aria-current="page"] {
+  color: var(--ember);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.shell__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(var(--space-4), 4vw, var(--space-12)) var(--space-12);
+}
+.shell__main:focus {
+  outline: none;
+}
+.shell__main h1:focus {
+  outline: none;
+}
+
+.shell__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4) clamp(var(--space-4), 4vw, var(--space-12));
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+}
+.shell__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell__footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.shell__powered {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shell__update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin: var(--space-4) clamp(var(--space-4), 4vw, var(--space-12)) 0;
+  padding: var(--space-3) var(--space-4);
+}
+.shell__update p {
+  margin: 0;
+}
+.shell__update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.shell__covered {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+}

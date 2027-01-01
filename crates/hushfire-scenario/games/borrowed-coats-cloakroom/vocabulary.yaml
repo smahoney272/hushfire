@@ -1,0 +1,22 @@
+# Readable phrases for Borrowed Coats (content/conformance/borrowed-coats), used by its scenarios. Each
+# phrase stands for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "{seat} arrives": "{seat}: setup seen"
+  "{by} goes to {target}": "{by}: night-order choose {target}"
+  "{by} mixes up {two}": "{by}: night-order choose {two}"
+  "the night ends": "Narrator: night-order close-slot 0"
+  "{by} picks {target}": "{by}: vote vote {target}"
+  "the Narrator closes the vote": "Narrator: vote close"
+statements:
+  "{seat} has the {coat} coat": "{seat} coat is {coat}+"
+  "{seat} had the {coat} coat": "{seat} coat is {coat}"
+  "whose coat {seat} has": "{seat} coat"
+  "{seat} is the {role}": "{seat} role is {role}"
+  "which role {seat} has": "{seat} role"
+  "the rack starts with {coats}": "game rack is {coats}"
+  "whats on the rack": "game rack"
+  "{seat} was searched": "{seat} alive is false"
+  "it is morning": "phase is morning"
+  "the {team} wins": "end-check: team-won team {team}"
+  "nobody wins": "end-check: game-drawn"
+  "the game is over": "game has ended"

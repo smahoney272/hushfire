@@ -1,0 +1,13 @@
+team: syndicate
+abilities:
+  # One player seems to be the syndicate's tonight, and the will the forger wrote is found with them from now on.
+  - ability:
+      id: plant-papers
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        - present:
+            { of: { get: player }, facet: team, as: { name: syndicate }, until: dawn, layer: 1 }
+        - mark: { on: { get: player }, kind: will-forged }

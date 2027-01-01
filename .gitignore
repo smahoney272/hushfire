@@ -1,0 +1,41 @@
+# Rust
+/target/
+/mutants.out*/
+*.profraw
+lcov.info
+
+# JavaScript
+node_modules/
+dist/
+pkg/
+coverage/
+dev-dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Environment and secrets: commit `.env.example` only
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Personal AI-tool settings (shared project settings are committed)
+.claude/settings.local.json
+.claude/worktrees/
+.gemini/.env
+
+*.log
+
+# Backups made by the Compose file
+/deploy/backups/
+
+# An operator's own instance, for the Compose file
+/deploy/instance/*
+!/deploy/instance/README.md

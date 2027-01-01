@@ -1,0 +1,13 @@
+team: village
+complex: true
+abilities:
+  # Once a game, at night, asks the Narrator one question that can be answered yes or no, and is
+  # answered truthfully. The Narrator writes down the question and their answer as they finish,
+  # so the record of what she learned is theirs alone.
+  - ability:
+      id: one-true-answer
+      trigger: { act: { window: night } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick: { var: asking, from: { of: [{ name: ask }] } }
+        - judge: { note: required }

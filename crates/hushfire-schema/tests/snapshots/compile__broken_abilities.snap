@@ -1,0 +1,29 @@
+---
+source: crates/hushfire-schema/tests/compile.rs
+expression: errors.render(&files)
+---
+error: hide uses preset viel, which doesn't exist
+  --> roles/shade.yaml:4:19
+  |
+4 |   - preset: { id: hide, preset: viel, args: { kind: { expr: { name: mist } } } }
+  |                   ^
+
+error: watch reads who, which is never bound
+  --> roles/watcher.yaml:4:11
+  |
+4 |       id: watch
+  |           ^
+
+error: marker `veiled` is defined more than once
+  --> rules/veils.yaml
+
+error: preset `veil` is defined more than once
+  --> rules/veils.yaml
+
+error: ability veils-hide is defined more than once
+  --> rules/veils.yaml:12:11
+   |
+12 |       id: veils-hide
+   |           ^
+
+5 errors, 0 warnings

@@ -1,0 +1,26 @@
+# Readable phrases for Parted Decks (content/conformance/parted-decks), used by its scenarios. Each phrase
+# stands for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "{seat} boards": "{seat}: setup seen"
+  "{by} backs {target}": "{by}: day-actions use ability back choice {target}"
+  "{by} offers {target} a look at colours": "{by}: day-actions use ability show-colours choice {target}"
+  "{by} answers {answer}": "{by}: day-actions answer {answer}"
+  "{by} offers {target} a look at cards": "{by}: day-actions use ability show-cards choice {target}"
+  "{by} sends {target}": "{by}: day-actions use ability send choice {target}"
+statements:
+  "{seat} is on the {deck} deck": "{seat} deck is {deck}"
+  "{seat} took the {deck} helm": "{seat} helm is {deck}"
+  "any helm for {seat}": "{seat} helm"
+  "{seat} is with the {team}": "{seat} team is {team}"
+  "which side {seat} is on": "{seat} team"
+  "{seat} is the {role}": "{seat} role is {role}"
+  "which card {seat} has": "{seat} role"
+  "{by} openly backed {target}": "day-actions: day-action by {by} ability back choice {target}"
+  "a quiet action": "day-actions: day-action-secret"
+  "{by} quietly picked {target} to send": "day-actions: day-action-secret by {by} ability send choice {target}"
+  "both helms have picked": "abilities: both-have-picked"
+  "it is the second hour": "phase is second-hour"
+  "it is the last hour": "phase is last-hour"
+  "the helms are choosing": "phase is crossing"
+  "the {team} wins": "end-check: team-won team {team}"
+  "the game is over": "game has ended"

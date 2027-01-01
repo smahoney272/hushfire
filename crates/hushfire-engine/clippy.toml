@@ -1,0 +1,24 @@
+# Clippy reads this file instead of the workspace's clippy.toml for this crate, so it repeats
+# those settings. This crate is pure (AGENTS.md invariant 2): no clock, threads, environment or
+# I/O, and no hash maps, whose iteration order differs between runs.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
+
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "iteration order isn't deterministic; use BTreeMap" },
+  { path = "std::collections::HashSet", reason = "iteration order isn't deterministic; use BTreeSet" },
+  { path = "std::time::Instant", reason = "time comes in as an input, never from the clock" },
+  { path = "std::time::SystemTime", reason = "time comes in as an input, never from the clock" },
+]
+
+disallowed-methods = [
+  { path = "std::thread::spawn", reason = "the engine is single-threaded and runs in WebAssembly" },
+  { path = "std::env::var", reason = "configuration comes in as an input" },
+  { path = "std::env::var_os", reason = "configuration comes in as an input" },
+  { path = "std::fs::read", reason = "the engine does no I/O" },
+  { path = "std::fs::read_to_string", reason = "the engine does no I/O" },
+  { path = "std::fs::write", reason = "the engine does no I/O" },
+  { path = "std::fs::File::open", reason = "the engine does no I/O" },
+  { path = "std::fs::File::create", reason = "the engine does no I/O" },
+]

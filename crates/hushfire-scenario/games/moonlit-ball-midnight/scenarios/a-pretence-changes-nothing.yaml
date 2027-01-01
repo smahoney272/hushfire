@@ -1,0 +1,31 @@
+name: somebody who only pretended to swap is caught saying they're the other
+game: moonlit-ball-midnight
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana puts on their mask,
+        Ben puts on their mask,
+        Cai puts on their mask,
+        Dee puts on their mask,
+      ]
+  - do: [Ana chooses to slip-away, Ana aims at Dee, Ana decides to pretend]
+    expect:
+      everyone: [the curtain opens]
+      Dee: { not-sees: [someone chose] }
+      public: { not-sees: [someone chose] }
+      Narrator: [Ana is the wallflower, Dee is the duchess]
+  - do: [Ben chooses to look]
+  - do: [Cai chooses to look]
+  - do: [Dee chooses to look]
+    expect:
+      Dee: [Dee is the duchess]
+  - do: [Ana chooses to hold-court]
+  - do: [Dee doubts it]
+    expect:
+      everyone:
+        {
+          sees: [Ana was caught by Dee pretending to be the duchess, Ana lost 1 and has -1],
+          not-sees: [Dee lost 1 and has -1],
+        }

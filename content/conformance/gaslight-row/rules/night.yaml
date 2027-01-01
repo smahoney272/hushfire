@@ -1,0 +1,84 @@
+# What the night's marks do. An attack has a strength, and lands only if it's higher than the defence of
+# whoever it's on: the syndicate's is 1, and a fire's is 3.
+game-abilities:
+  - ability:
+      id: treatment
+      trigger:
+        static:
+          query: defence
+          filter: { has: { on: { field: { of: arg, field: "0" } }, kind: treated } }
+          value: { int: 2 }
+  - ability:
+      id: bodyguards
+      trigger:
+        static:
+          query: defence
+          filter:
+            is:
+              of: { field: { of: arg, field: "0" } }
+              facet: role
+              value: { name: ringleader }
+              lens: "true"
+          value: { int: 1 }
+  - ability:
+      id: thick-walls
+      trigger:
+        static:
+          query: defence
+          filter: { has: { on: { field: { of: arg, field: "0" } }, kind: held } }
+          value: { int: 3 }
+  # Whoever is held does nothing. Nor does whoever is locked in, except the ringleader, who has a key.
+  - ability:
+      id: kept-in
+      trigger:
+        intercept:
+          event: action-declared
+          filter:
+            or:
+              - { has: { on: { field: { of: event, field: me } }, kind: held } }
+              - and:
+                  - { has: { on: { field: { of: event, field: me } }, kind: locked-in } }
+                  - not:
+                      is:
+                        of: { field: { of: event, field: me } }
+                        facet: role
+                        value: { name: ringleader }
+                        lens: "true"
+      options: { order: { layer: 1 } }
+      body: [cancel]
+  # Whoever sets out for one of the cab's two passengers ends up at the other's.
+  - ability:
+      id: wrong-door
+      trigger:
+        intercept:
+          event: action-declared
+          filter:
+            qnt:
+              q: any
+              var: rider
+              set: { project: [{ marks: { kind: driven } }, holder] }
+              test:
+                {
+                  cmp:
+                    [
+                      { field: { of: { field: { of: event, field: targets } }, field: player } },
+                      eq,
+                      { get: rider },
+                    ],
+                }
+      options: { order: { layer: 2 } }
+      body:
+        - mark:
+            on: { field: { of: event, field: me } }
+            kind: misled
+            value: { field: { of: { field: { of: event, field: targets } }, field: player } }
+            until: dawn
+        - let: { var: pair, value: { set: { project: [{ marks: { kind: driven } }, holder] } } }
+        - rewrite:
+            field: targets
+            value:
+              op:
+                swap-in:
+                  - { field: { of: event, field: targets } }
+                  - { field: { of: { get: pair }, field: "0" } }
+                  - { field: { of: { get: pair }, field: "1" } }

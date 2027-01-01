@@ -1,0 +1,866 @@
+---
+source: crates/hushfire-games/tests/screens.rs
+expression: story
+---
+[
+  {
+    "text": {
+      "key": "phase-began-setup",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "setup"
+        }
+      }
+    },
+    "to": []
+  },
+  {
+    "text": {
+      "key": "announced-role-list",
+      "fallback": "announced-fact",
+      "details": {
+        "fact": {
+          "name": "role-list"
+        },
+        "role-list": {
+          "list": [
+            {
+              "name": "villager"
+            },
+            {
+              "name": "werewolf"
+            },
+            {
+              "name": "seer"
+            },
+            {
+              "name": "protector"
+            },
+            {
+              "name": "hunter"
+            }
+          ]
+        }
+      }
+    },
+    "to": []
+  },
+  {
+    "text": {
+      "key": "told-own-role",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "werewolf"
+        },
+        "seat": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [
+      0
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-team",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 0
+        },
+        "team": {
+          "name": "werewolves"
+        }
+      }
+    },
+    "to": [
+      0
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-role",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "seer"
+        },
+        "seat": {
+          "seat": 1
+        }
+      }
+    },
+    "to": [
+      1
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-team",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 1
+        },
+        "team": {
+          "name": "village"
+        }
+      }
+    },
+    "to": [
+      1
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-role",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "protector"
+        },
+        "seat": {
+          "seat": 2
+        }
+      }
+    },
+    "to": [
+      2
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-team",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 2
+        },
+        "team": {
+          "name": "village"
+        }
+      }
+    },
+    "to": [
+      2
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-role",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "hunter"
+        },
+        "seat": {
+          "seat": 3
+        }
+      }
+    },
+    "to": [
+      3
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-team",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 3
+        },
+        "team": {
+          "name": "village"
+        }
+      }
+    },
+    "to": [
+      3
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-role",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "villager"
+        },
+        "seat": {
+          "seat": 4
+        }
+      }
+    },
+    "to": [
+      4
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "told-own-team",
+      "fallback": "told-own-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 4
+        },
+        "team": {
+          "name": "village"
+        }
+      }
+    },
+    "to": [
+      4
+    ],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "roles-revealed",
+      "details": {}
+    },
+    "to": [],
+    "step": 6
+  },
+  {
+    "text": {
+      "key": "role-seen",
+      "details": {}
+    },
+    "to": [
+      0
+    ],
+    "step": 7
+  },
+  {
+    "text": {
+      "key": "role-seen",
+      "details": {}
+    },
+    "to": [
+      1
+    ],
+    "step": 8
+  },
+  {
+    "text": {
+      "key": "role-seen",
+      "details": {}
+    },
+    "to": [
+      2
+    ],
+    "step": 9
+  },
+  {
+    "text": {
+      "key": "role-seen",
+      "details": {}
+    },
+    "to": [
+      3
+    ],
+    "step": 10
+  },
+  {
+    "text": {
+      "key": "role-seen",
+      "details": {}
+    },
+    "to": [
+      4
+    ],
+    "step": 11
+  },
+  {
+    "text": {
+      "key": "all-seen",
+      "details": {}
+    },
+    "to": [],
+    "step": 11
+  },
+  {
+    "text": {
+      "key": "phase-began-night",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "night"
+        }
+      }
+    },
+    "to": [],
+    "step": 11
+  },
+  {
+    "text": {
+      "key": "slot-opened",
+      "details": {
+        "role": {
+          "list": [
+            {
+              "name": "protector"
+            }
+          ]
+        }
+      }
+    },
+    "to": [],
+    "step": 11
+  },
+  {
+    "text": {
+      "key": "woken",
+      "details": {
+        "role": {
+          "name": "protector"
+        },
+        "with": {
+          "list": []
+        }
+      }
+    },
+    "to": [
+      2
+    ],
+    "step": 11
+  },
+  {
+    "text": {
+      "key": "choice-made",
+      "details": {
+        "by": {
+          "seat": 2
+        },
+        "target": {
+          "seat": 1
+        }
+      }
+    },
+    "to": [
+      2
+    ],
+    "step": 12
+  },
+  {
+    "text": {
+      "key": "choice-made",
+      "details": {
+        "by": {
+          "seat": 4
+        },
+        "target": {
+          "seat": 1
+        }
+      }
+    },
+    "to": [
+      4
+    ],
+    "step": 13
+  },
+  {
+    "text": {
+      "key": "slot-opened",
+      "details": {
+        "role": {
+          "list": [
+            {
+              "name": "werewolf"
+            }
+          ]
+        }
+      }
+    },
+    "to": [],
+    "step": 14
+  },
+  {
+    "text": {
+      "key": "woken",
+      "details": {
+        "role": {
+          "name": "werewolf"
+        },
+        "with": {
+          "list": [
+            {
+              "seat": 0
+            }
+          ]
+        }
+      }
+    },
+    "to": [
+      0
+    ],
+    "step": 14
+  },
+  {
+    "text": {
+      "key": "choice-made",
+      "details": {
+        "by": {
+          "seat": 0
+        },
+        "target": {
+          "seat": 3
+        }
+      }
+    },
+    "to": [
+      0
+    ],
+    "step": 15
+  },
+  {
+    "text": {
+      "key": "slot-opened",
+      "details": {
+        "role": {
+          "list": [
+            {
+              "name": "seer"
+            }
+          ]
+        }
+      }
+    },
+    "to": [],
+    "step": 16
+  },
+  {
+    "text": {
+      "key": "woken",
+      "details": {
+        "role": {
+          "name": "seer"
+        },
+        "with": {
+          "list": []
+        }
+      }
+    },
+    "to": [
+      1
+    ],
+    "step": 16
+  },
+  {
+    "text": {
+      "key": "choice-made",
+      "details": {
+        "by": {
+          "seat": 1
+        },
+        "target": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [
+      1
+    ],
+    "step": 17
+  },
+  {
+    "text": {
+      "key": "told-team",
+      "fallback": "told-fact",
+      "details": {
+        "fact": {
+          "name": "team"
+        },
+        "seat": {
+          "seat": 0
+        },
+        "team": {
+          "name": "werewolves"
+        }
+      }
+    },
+    "to": [
+      1
+    ],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "announced-alive",
+      "fallback": "announced-fact",
+      "details": {
+        "alive": {
+          "yes-no": false
+        },
+        "fact": {
+          "name": "alive"
+        },
+        "seat": {
+          "seat": 3
+        }
+      }
+    },
+    "to": [],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "announced-role",
+      "fallback": "announced-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "hunter"
+        },
+        "seat": {
+          "seat": 3
+        }
+      }
+    },
+    "to": [],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "dawn",
+      "details": {
+        "night": {
+          "number": 1
+        }
+      }
+    },
+    "to": [],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "phase-began-morning",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "morning"
+        }
+      }
+    },
+    "to": [],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "last-shot-ready",
+      "details": {
+        "seat": {
+          "seat": 3
+        }
+      }
+    },
+    "to": [],
+    "step": 18
+  },
+  {
+    "text": {
+      "key": "announced-alive",
+      "fallback": "announced-fact",
+      "details": {
+        "alive": {
+          "yes-no": false
+        },
+        "fact": {
+          "name": "alive"
+        },
+        "seat": {
+          "seat": 4
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "announced-role",
+      "fallback": "announced-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "villager"
+        },
+        "seat": {
+          "seat": 4
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "last-shot",
+      "details": {
+        "by": {
+          "seat": 3
+        },
+        "target": {
+          "seat": 4
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "phase-began-daybreak",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "daybreak"
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "phase-began-discussion",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "discussion"
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "day-started",
+      "details": {
+        "day": {
+          "number": 1
+        }
+      }
+    },
+    "to": [],
+    "step": 19
+  },
+  {
+    "text": {
+      "key": "phase-began-voting",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "voting"
+        }
+      }
+    },
+    "to": [],
+    "step": 20
+  },
+  {
+    "text": {
+      "key": "vote-opened",
+      "details": {}
+    },
+    "to": [],
+    "step": 20
+  },
+  {
+    "text": {
+      "key": "ballot-cast-for",
+      "details": {
+        "seat": {
+          "seat": 0
+        },
+        "vote": {
+          "seat": 1
+        }
+      }
+    },
+    "to": [],
+    "step": 21
+  },
+  {
+    "text": {
+      "key": "ballot-cast-for",
+      "details": {
+        "seat": {
+          "seat": 1
+        },
+        "vote": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [],
+    "step": 22
+  },
+  {
+    "text": {
+      "key": "ballot-cast-for",
+      "details": {
+        "seat": {
+          "seat": 2
+        },
+        "vote": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "vote-closed",
+      "details": {}
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "announced-alive",
+      "fallback": "announced-fact",
+      "details": {
+        "alive": {
+          "yes-no": false
+        },
+        "fact": {
+          "name": "alive"
+        },
+        "seat": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "announced-role",
+      "fallback": "announced-fact",
+      "details": {
+        "fact": {
+          "name": "role"
+        },
+        "role": {
+          "name": "werewolf"
+        },
+        "seat": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "executed",
+      "details": {
+        "seat": {
+          "seat": 0
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "phase-began-aftermath",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "aftermath"
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "phase-began-dusk",
+      "fallback": "phase-began",
+      "details": {
+        "phase": {
+          "name": "dusk"
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "team-won",
+      "details": {
+        "team": {
+          "name": "village"
+        }
+      }
+    },
+    "to": [],
+    "step": 23
+  },
+  {
+    "text": {
+      "key": "game-ended",
+      "details": {}
+    },
+    "to": [],
+    "step": 23
+  }
+]

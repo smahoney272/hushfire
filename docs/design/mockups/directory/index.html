@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Find a game</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,600,100;1,9..144,600,100&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="directory.css" />
+  </head>
+  <body class="night">
+    <a class="skip" href="#main">Skip to the games</a>
+    <aside class="bench" aria-label="Prototype controls">
+      <fieldset>
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="night" checked /> Night</label>
+        <label><input type="radio" name="theme" value="day" /> Day</label>
+      </fieldset>
+      <fieldset>
+        <legend>Layout</legend>
+        <label><input type="radio" name="layout" value="circles" checked /> Circles</label>
+        <label><input type="radio" name="layout" value="evening" /> Evening</label>
+        <label><input type="radio" name="layout" value="list" /> List</label>
+      </fieldset>
+      <p>A prototype: the games and people are made up, and nothing is sent.</p>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+    <p id="said" class="unseen" role="status"></p>
+    <script src="games.js"></script>
+    <script src="directory.js"></script>
+  </body>
+</html>

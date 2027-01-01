@@ -1,0 +1,63 @@
+name: the mountebank wins alone by being convicted
+game: gaslight-row-long-fog
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus, Hal, Ivy, Jon, Kit]
+steps:
+  - do:
+      - the Narrator deals Ana the inspector
+      - the Narrator deals Ben the physician
+      - the Narrator deals Cai the turnkey
+      - the Narrator deals Dee the watchman
+      - the Narrator deals Eli the cabman
+      - the Narrator deals Fay the constable
+      - the Narrator deals Gus the ringleader
+      - the Narrator deals Hal the forger
+      - the Narrator deals Ivy the firebug
+      - the Narrator deals Jon the preacher
+      - the Narrator deals Kit the mountebank
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+      - Hal has seen their role
+      - Ivy has seen their role
+      - Jon has seen their role
+      - Kit has seen their role
+  - do: [Gus goes to Kit, Ben goes to Kit, the night ends]
+  - do:
+      [
+        Ana accuses Kit,
+        Ben accuses Kit,
+        Cai accuses Kit,
+        Dee accuses Kit,
+        Eli accuses Kit,
+        Fay accuses Kit,
+        Gus accuses Kit,
+        Hal accuses Kit,
+        Ivy accuses Kit,
+        Jon accuses Kit,
+        the Narrator closes the vote,
+      ]
+    expect:
+      everyone: [Kit is on trial]
+  - do: [Kit says no more]
+  - refused: Kit says innocent
+  - do:
+      [
+        Ana says guilty,
+        Ben says guilty,
+        Cai says guilty,
+        Dee says guilty,
+        Eli says guilty,
+        Fay says guilty,
+        Gus says guilty,
+        Hal says guilty,
+        Ivy says innocent,
+        Jon says innocent,
+      ]
+expect:
+  everyone: { sees: [Kit is convicted, the farce wins, the game is over], not-sees: [the row wins] }

@@ -1,0 +1,15 @@
+name: time runs out with the box shut and nobody wins
+game: locked-box-attic
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+      ]
+  - do: [timer box-timer fires]
+expect:
+  everyone: { sees: [nobody wins, the game is over], not-sees: [the confidants win] }

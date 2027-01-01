@@ -1,0 +1,101 @@
+# The nightly runs (docs/design/testing.md#soak-tests-fuzzing-and-chaos): fuzzing, the chaos run
+# and the soak. They check what a pull request's checks are too short for, and never block anyone:
+# a failure opens an issue. Until the project has a fixed machine for these, they also run by hand
+# before each release (CONTRIBUTING.md).
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      soak-minutes:
+        description: How long the soak keeps starting games, in minutes
+        default: "180"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fuzz:
+    name: Fuzzing (packs, Fluent text, scenarios, browser messages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      # A failure is shrunk and kept in proptest-regressions/: commit that file with the fix, so it
+      # becomes a normal test.
+      - name: Fuzzing
+        timeout-minutes: 60
+        env:
+          HUSHFIRE_FUZZ_CASES: "20000"
+        run: |
+          cargo test -p hushfire-sim --test fuzz --release --locked
+          cargo test -p hushfire-server --test fuzz --release --locked
+
+  chaos:
+    name: Chaos (the database and Valkey stop during play)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: The chaos run
+        timeout-minutes: 45
+        run: cargo test -p hushfire-server --test chaos --locked -- --ignored --nocapture
+
+  soak:
+    name: Soak (hours of play, watching memory and connections)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: The soak
+        timeout-minutes: 300
+        env:
+          HUSHFIRE_SOAK_MINUTES: ${{ inputs.soak-minutes || '180' }}
+        run: cargo test -p hushfire-server --test soak --locked -- --ignored --nocapture
+      # Every reading of the server's size and database connections, kept with the run so the
+      # trend can be compared from night to night.
+      - name: The soak's readings
+        if: always()
+        run: |
+          if [ -f target/tmp/soak.csv ]; then
+            {
+              echo '### Soak readings'
+              echo
+              echo '```csv'
+              cat target/tmp/soak.csv
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  report:
+    name: Open an issue if a nightly run failed
+    needs: [fuzz, chaos, soak]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create \
+            --title "Nightly runs failed on $(date -u +%Y-%m-%d)" \
+            --body "One or more of the nightly runs (fuzzing, chaos, soak) failed: $RUN"

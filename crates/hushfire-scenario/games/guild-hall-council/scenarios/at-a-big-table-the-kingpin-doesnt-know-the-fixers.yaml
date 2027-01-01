@@ -1,0 +1,26 @@
+name: with seven players the kingpin doesn't know who the fixers are
+game: guild-hall-council
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the guildmaster
+      - the Narrator deals Ben the guildmaster
+      - the Narrator deals Cai the guildmaster
+      - the Narrator deals Dee the guildmaster
+      - the Narrator deals Eli the fixer
+      - the Narrator deals Fay the fixer
+      - the Narrator deals Gus the kingpin
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+    expect:
+      Eli: { sees: [Fay is a fixer, Gus is a kingpin] }
+      Fay: { sees: [Eli is a fixer, Gus is a kingpin] }
+      Gus: { not-sees: [which side Eli is on, which role Eli holds, which role Fay holds] }
+      Ana: { not-sees: [which side Gus is on] }

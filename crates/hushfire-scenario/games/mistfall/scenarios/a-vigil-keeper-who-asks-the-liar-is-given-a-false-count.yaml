@@ -1,0 +1,62 @@
+name: a vigil-keeper who asks the lying Narrator is given a false count, and the truth once she turns back
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    # Everyone is told who tells the truth, and asks Narrator 1 to begin with.
+    expect:
+      everyone: [narrator-1 tells the truth, Ana asks narrator-1, Eli asks narrator-1]
+      Narrator: [Ana is told the truth]
+  # On the first night Ana turns to Narrator 2, the liar, in front of everyone. Only the
+  # Narrator knows what that means for her.
+  - do: [Ana asks narrator-2]
+    expect:
+      everyone:
+        {
+          sees: [Ana turned to narrator-2, Ana asks narrator-2],
+          not-sees: [whether Ana is lied to],
+        }
+      Narrator: [Ana is lied to]
+  # Her vigil works: the Narrator gives the count, since the corpse-candle sits beside her. But
+  # what it tells her comes from the liar, so the Narrator must give her a false one: 1 is refused.
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+  - refused: the Narrator answers 1
+    because: bad-answer
+  - do: [the Narrator answers 2]
+    expect:
+      Ana: [2 living neighbours are of the mire]
+      everyone: [it is day]
+  # By day she turns back to Narrator 1, and on the second night her count is true again.
+  - do: [Ana asks narrator-1, the Narrator ends the day's voting]
+    expect:
+      everyone: [Ana asks narrator-1]
+      Narrator: [Ana is told the truth]
+  - do:
+      - Ben wards Cai
+      - the Narrator closes slot 0
+      - Dee lets the mist lie
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+expect:
+  Ana: [1 living neighbours are of the mire]

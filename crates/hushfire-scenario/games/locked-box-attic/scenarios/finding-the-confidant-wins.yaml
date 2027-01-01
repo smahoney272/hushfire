@@ -1,0 +1,19 @@
+name: once the box is open, finding the confidant wins for everyone else
+game: locked-box-attic
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+      ]
+  - do: [Ana answers no, Ana opens the box]
+    expect:
+      everyone: { sees: [the box is open] }
+      Cai: { not-sees: [which role Ben has] }
+  - do: [Ana points at Ben, Cai points at Ben, Dee points at Ben, the Narrator closes the vote]
+expect:
+  everyone: [the guessers win, the game is over]

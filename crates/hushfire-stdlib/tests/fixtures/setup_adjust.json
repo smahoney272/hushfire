@@ -1,0 +1,23 @@
+{
+  "roles": [
+    { "id": "farmer", "team": "village", "category": "village", "max-copies": 6 },
+    { "id": "lookout", "team": "village", "category": "village" },
+    { "id": "wanderer", "team": "village", "category": "loner", "max-copies": 3 },
+    {
+      "id": "drifter",
+      "team": "village",
+      "category": "village",
+      "adjusts": [
+        { "loner": 1, "village": -1 },
+        { "loner": -1, "village": 1 }
+      ]
+    },
+    { "id": "howler", "team": "pack", "category": "pack", "max-copies": 2 }
+  ],
+  "counts": {
+    "5": { "village": 3, "loner": 1, "pack": 1 },
+    "6": { "village": 4, "loner": 1, "pack": 1 },
+    "7": { "village": 4, "loner": 1, "pack": 2 }
+  },
+  "constraints": [{ "required": "drifter" }]
+}

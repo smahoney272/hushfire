@@ -1,0 +1,26 @@
+<!-- @dsCard group="Game" height=250 subtitle="Seat states around the fire, plus a night silhouette" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&family=Atkinson+Hyperlegible+Next:wght@400;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+.pane{display:flex;gap:28px;padding:28px 32px;background:var(--bg,#14121F);color:var(--text,#F3E9DA);flex-wrap:wrap}
+.seat{width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tok{width:60px;height:60px;border-radius:999px;box-sizing:border-box;display:grid;place-items:center;font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:23px;background:var(--surface,#211C30);border:2px solid var(--line-strong,#6A6082);color:var(--text,#F3E9DA)}
+.name{font-weight:700;font-size:14px;line-height:1.2}
+.st{font-size:13px;line-height:1.2;color:var(--text-muted,#B8AC9C)}
+.st.hot{color:var(--ember,#FF9A57)}
+.block .tok{border:3px solid var(--ember,#FF9A57);box-shadow:var(--shadow-glow,0 0 0 8px rgba(255,154,87,.22),0 0 40px rgba(255,154,87,.22))}
+.dead .tok{background:transparent;border:2px dashed var(--line-strong,#6A6082);color:var(--text-muted,#B8AC9C)}
+.voted .tok{position:relative}
+.spark{position:absolute;right:-4px;top:-4px;width:14px;height:14px;transform:rotate(45deg);background:var(--ember-fill,#FF9A57);border:2px solid var(--bg,#14121F)}
+.sil svg .f{fill:var(--silhouette,#07060D);stroke:var(--line-strong,#6A6082);stroke-width:2}
+</style></head>
+<body>
+<div class="pane">
+<div class="seat"><span class="tok" aria-hidden="true">K</span><span class="name">Kofi</span><span class="st">Not voted</span></div>
+<div class="seat voted"><span class="tok" aria-hidden="true">R<span class="spark"></span></span><span class="name">Rowan</span><span class="st hot">Spark given</span></div>
+<div class="seat block"><span class="tok" aria-hidden="true">T</span><span class="name">Theo</span><span class="st hot">▲ On the block</span></div>
+<div class="seat dead"><span class="tok" aria-hidden="true">J</span><span class="name">Jules</span><span class="st">✕ Dead</span></div>
+<div class="seat sil"><svg width="48" height="64" viewBox="0 0 58 84" aria-hidden="true"><circle class="f" cx="29" cy="18" r="15"/><path class="f" d="M4 84C4 52 14 38 29 38S54 52 54 84Z"/></svg><span class="name">Mara</span><span class="st">Asleep (night)</span></div>
+</div>
+</body></html>

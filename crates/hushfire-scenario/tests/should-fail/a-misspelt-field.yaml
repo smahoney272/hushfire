@@ -1,0 +1,6 @@
+# fails: unknown field `stpes`
+name: a typo in a field name
+game: toy
+seats: [Ana, Theo]
+stpes:
+  - Ana accuses Theo

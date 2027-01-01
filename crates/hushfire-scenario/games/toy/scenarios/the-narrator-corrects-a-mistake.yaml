@@ -1,0 +1,17 @@
+name: a corrected accusation leaves no trace for players
+game: toy
+seats:
+  Ana:
+  Theo: holds the token
+  Kofi:
+steps:
+  # Entered for the wrong seat: Ana meant to accuse Kofi.
+  - do: Ana accuses Theo
+    expect:
+      everyone: [the token was found on Theo, the game is over]
+  - do: [Narrator rewinds to action 1, Ana accuses Kofi]
+expect:
+  everyone:
+    sees: [Ana accused Kofi, the search is on]
+    not-sees: [Ana accused Theo, the token was found]
+  Ana: { not-sees: [whether Theo holds the token] }

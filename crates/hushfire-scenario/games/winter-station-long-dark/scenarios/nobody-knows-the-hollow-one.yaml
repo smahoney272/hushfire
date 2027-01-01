@@ -1,0 +1,21 @@
+name: the hollow one starts out alone, and nobody knows who it is
+game: winter-station-long-dark
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect:
+      Ana: { not-sees: [which side Eli is on, which side Ben is on] }
+      Eli: { sees: [Eli is with the hollow] }
+      public: { sees: [Ana has the watch], not-sees: [which side Eli is on] }

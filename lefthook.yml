@@ -1,0 +1,29 @@
+# Git hooks, installed automatically by `pnpm install`. CI runs the same checks, so the hooks
+# only catch problems earlier. Tools run from node_modules/.bin, so pnpm doesn't need to be on
+# PATH when git runs the hooks.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: rustfmt
+      glob: "*.rs"
+      run: cargo fmt --all
+      stage_fixed: true
+    - name: prettier
+      glob: "*.{md,json,jsonc,yml,yaml,js,mjs,cjs,ts,tsx,css,html}"
+      run: node_modules/.bin/prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: node_modules/.bin/commitlint --edit {1}
+    - name: dco-sign-off
+      run: sh scripts/check-signoff.sh --msg-file {1}
+
+# Clippy and the Rust tests for the whole workspace, under cargo-nextest when it's installed and
+# with one Postgres and Valkey for every test (scripts/check.mjs). `pnpm check --all` runs the rest.
+pre-push:
+  jobs:
+    - name: clippy-and-tests
+      run: node scripts/check.mjs --hook

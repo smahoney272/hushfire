@@ -1,0 +1,48 @@
+name: a mudlark smothered unseen can't cry out until the mist lifts and it learns it died
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { everyone: [it is day] }
+  - do: [the Narrator ends the day's voting]
+  # The second night: Dee smothers Cai, and the wisp's lure on Ana fails, since Ben warded her.
+  - do:
+      - Ben wards Ana
+      - the Narrator closes slot 0
+      - Dee smothers Cai
+      - the Narrator closes slot 1
+      - Eli lures Ana
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+    expect:
+      everyone: { sees: [it is day], not-sees: [Cai is dead] }
+      Narrator: [Cai is dead, Cai died unseen]
+  # Cai doesn't know she died, so she has nothing to cry out.
+  - refused: Cai cries out from the mud at Eli
+    because: not-yours
+  # Once the mist lifts, she learns she died, and her cry takes the wisp.
+  - do: [Dee lifts the mist]
+    expect: { everyone: [Cai is dead] }
+  - do: [Cai cries out from the mud at Eli]
+expect:
+  everyone: [Cai cried out from the mud at Eli, Eli is dead, the lantern wins, the game is over]

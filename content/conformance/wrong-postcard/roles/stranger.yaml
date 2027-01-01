@@ -1,0 +1,34 @@
+team: strangers
+abilities:
+  # Decides the round, one way or the other.
+  - ability:
+      id: name-the-place
+      trigger: { act: { window: question } }
+      body:
+        - pick:
+            {
+              var: place,
+              from:
+                {
+                  of:
+                    [
+                      { name: lighthouse },
+                      { name: market },
+                      { name: harbour },
+                      { name: vineyard },
+                      { name: library },
+                      { name: glacier },
+                      { name: theatre },
+                      { name: bakery },
+                      { name: observatory },
+                      { name: island },
+                      { name: station },
+                      { name: orchard },
+                    ],
+                },
+            }
+        - if:
+            cond: { cmp: [{ get: place }, eq, { var: { name: place, scope: game } }] }
+            then: [{ win: { who: { of: [{ name: strangers }] } } }]
+            else: [{ win: { who: { of: [{ name: friends }] } } }]
+        - emit: { event: somebody-knows }

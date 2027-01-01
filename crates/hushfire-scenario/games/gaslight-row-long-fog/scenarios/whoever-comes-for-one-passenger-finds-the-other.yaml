@@ -1,0 +1,50 @@
+name: whoever sets out for one of the cab's passengers ends up at the other's door
+game: gaslight-row-long-fog
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus, Hal, Ivy, Jon, Kit]
+steps:
+  - do:
+      - the Narrator deals Ana the inspector
+      - the Narrator deals Ben the physician
+      - the Narrator deals Cai the turnkey
+      - the Narrator deals Dee the watchman
+      - the Narrator deals Eli the cabman
+      - the Narrator deals Fay the constable
+      - the Narrator deals Gus the ringleader
+      - the Narrator deals Hal the forger
+      - the Narrator deals Ivy the firebug
+      - the Narrator deals Jon the preacher
+      - the Narrator deals Kit the mountebank
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+      - Hal has seen their role
+      - Ivy has seen their role
+      - Jon has seen their role
+      - Kit has seen their role
+  - do: [Eli drives Ana+Kit, Gus goes to Ana, Dee goes to Ben, Ivy goes to Ben, the night ends]
+    expect:
+      everyone: { sees: [Kit is dead], not-sees: [whether Ana died] }
+      Dee: [the callers on Ben were Ivy+]
+  - do: [the Narrator closes the vote]
+  - do:
+      [
+        Eli drives Gus+Ben,
+        Ana goes to Ben,
+        Dee goes to Ben,
+        Gus goes to Kit,
+        Ben goes to Kit,
+        the night ends,
+      ]
+    expect:
+      Ana:
+        {
+          sees: [Ben seems to be with the syndicate],
+          not-sees: [Ben seems to be with the row, which side Gus is on],
+        }
+      Dee: { not-sees: [any callers on Gus] }

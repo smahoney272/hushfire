@@ -1,0 +1,51 @@
+name: on the first night with seven players, the mire knows itself and the wardens learn what they learn
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the eelcatcher
+      - the Narrator deals Ben the reed-reader
+      - the Narrator deals Cai the lanternkeeper
+      - the Narrator deals Dee the wardwife
+      - the Narrator deals Eli the fen-hermit
+      - the Narrator deals Fay the glimmer-eye
+      - the Narrator deals Gus the corpse-candle
+      - the Narrator puts the decoy on Dee
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+    # From seven players, the thrall and the wisp know each other, and the wisp has bluffs.
+    expect:
+      Fay: [Gus is known as the wisp]
+      Gus: [Fay is known as a thrall, the wisp's bluffs]
+      Ana: { not-sees: [what kind Gus is, what kind Fay is, the wisp's bluffs] }
+      Eli: { not-sees: [what kind Gus is, the wisp's bluffs] }
+  - do: [the Narrator closes slot 0, the Narrator closes slot 1, the Narrator closes slot 2]
+  # The eelcatcher: the Narrator shows the fen-hermit as a thrall.
+  - do:
+      - the Narrator answers Eli
+      - the Narrator answers mire-brewer
+      - the Narrator answers Ben
+    expect:
+      Ana: [Eli might be the mire-brewer, Ben might be the mire-brewer]
+      Eli: { not-sees: [who Eli might be] }
+  # The reed-reader: one pair, Fay and Gus. The fen-hermit is in play, so the Narrator says.
+  - do: [the Narrator closes slot 3, the Narrator answers 1]
+    expect:
+      Ben: [1 pairs of neighbours are of the mire]
+      Ana: { not-sees: [how many pairs of neighbours are of the mire] }
+  # The lanternkeeper: the decoy always reads yes.
+  - do: [Cai looks at Dee+Ana, the Narrator closes slot 4]
+    expect:
+      Cai: [the wisp is among the two]
+      Dee: { not-sees: [whether the wisp is among the two] }
+  - do: [the Narrator closes slot 5, the Narrator closes slot 6]
+    expect:
+      Fay: [every role]
+      Gus: { not-sees: [every role] }
+      everyone: [it is day]

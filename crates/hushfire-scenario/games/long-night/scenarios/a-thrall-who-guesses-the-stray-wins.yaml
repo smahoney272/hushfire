@@ -1,0 +1,36 @@
+name: the thralls learn a stray is in play but not who, and a thrall who guesses it in front of everyone wins for the mire
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the stray
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the bog-lurer
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+    expect:
+      Dee: { sees: [a stray is in play], not-sees: [which role Cai holds] }
+      Ana: { not-sees: [whether a stray is in play] }
+      Cai: { not-sees: [whether a stray is in play] }
+  # The wisp has no guess of its own.
+  - refused: Eli guesses Cai is the stray
+  - do: [Dee guesses Cai is the stray]
+expect:
+  everyone: [Dee guessed Cai is the stray, the mire wins, the game is over]

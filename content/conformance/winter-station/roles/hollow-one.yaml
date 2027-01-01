@@ -1,0 +1,25 @@
+team: hollow
+abilities:
+  # Once, after the first failure: whoever it picks changes sides, and the two learn of each other.
+  # The table is told that somebody has turned, and not who. Picking someone the cold has already
+  # turned only makes them known to each other.
+  - ability:
+      id: hollow-out
+      trigger: { act: { window: whisper } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - become: { target: { get: player }, set: { team: { name: hollow } }, inform: true }
+        - tell:
+            to: { of: [{ get: player }] }
+            about: me
+            fact: team
+            value: { name: hollow }
+            truth: "true"
+        - tell:
+            to: { of: [me] }
+            about: { get: player }
+            fact: team
+            value: { name: hollow }
+            truth: "true"
+        - emit: { event: someone-is-hollow }

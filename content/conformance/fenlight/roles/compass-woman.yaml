@@ -1,0 +1,69 @@
+team: lantern
+category: warden
+abilities:
+  # First night: which way round the table the nearest player of the mire sits. When both ways
+  # are as near, the Narrator says which.
+  - ability:
+      id: take-a-bearing
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - let:
+            var: mire
+            value:
+              set:
+                players:
+                  and:
+                    - { cmp: [it, ne, me] }
+                    - is: { of: it, facet: team, value: { name: mire } }
+        - let:
+            var: clockwise
+            value:
+              agg:
+                agg: min
+                set: { value: { get: mire } }
+                per: { dist: { from: me, to: it, dir: cw } }
+        - let:
+            var: counter
+            value:
+              agg:
+                agg: min
+                set: { value: { get: mire } }
+                per: { dist: { from: me, to: it, dir: ccw } }
+        - let:
+            var: bearing
+            value:
+              op:
+                if:
+                  - { cmp: [{ get: clockwise }, lt, { get: counter }] }
+                  - { name: clockwise }
+                  - op:
+                      if:
+                        - { cmp: [{ get: counter }, lt, { get: clockwise }] }
+                        - { name: counter-clockwise }
+                        - { name: level }
+        - if:
+            cond: { cmp: [{ get: bearing }, eq, { name: level }] }
+            then:
+              - pick:
+                  var: bearing
+                  by: fac
+                  from: { of: [{ name: clockwise }, { name: counter-clockwise }] }
+                  default: first
+        - tell:
+            to: { of: [me] }
+            fact: bearing
+            value: { get: bearing }
+  # Each later night: which side the Narrator thinks is ahead.
+  - ability:
+      id: read-the-wind
+      trigger: { phase: { phase: night, n: not-first } }
+      body:
+        - pick:
+            var: side
+            by: fac
+            from: { of: [{ name: lantern }, { name: mire }, { name: neither }] }
+            default: { value: { name: neither } }
+        - tell:
+            to: { of: [me] }
+            fact: ahead
+            value: { get: side }

@@ -1,0 +1,27 @@
+name: the Narrator may show the mire-brewer to the netmender as a warden
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the netmender
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Dee poisons Eli, the Narrator closes slot 0, the Narrator closes slot 1]
+  - do:
+      - the Narrator answers warden
+      - the Narrator answers Dee
+  # A registering thrall isn't shown as its own role, only as a warden's.
+  - refused: the Narrator answers mire-brewer
+  - do: [the Narrator answers bog-oak, the Narrator answers Ben]
+    expect:
+      Ana:
+        sees: [Ben might be the bog-oak, Dee might be the bog-oak]
+        not-sees: [Dee might be the mire-brewer]

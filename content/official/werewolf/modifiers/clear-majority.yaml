@@ -1,0 +1,4 @@
+# The most votes aren't enough: more than half of the living have to agree.
+settings:
+  voting:
+    vote: { needed: more-than-half }

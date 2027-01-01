@@ -1,0 +1,113 @@
+# Wrong Postcard: everyone but one of you has been sent a card from the same place, and nobody may say where.
+# It tests secret words, questions that go round, accusations that interrupt, and scores over several rounds.
+# It isn't a game instances offer by default.
+id: wrong-postcard
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [friends, strangers]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  question:
+    leader: { seconds: 60 }
+  doubt:
+    polls: { seconds: 45 }
+  last-call:
+    vote: { seconds: 60 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: post }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # A place, and somebody who isn't told it. New ones every round.
+    - id: post
+      modules: [{ module: cues, settings: { cue: the-post-comes } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: question }
+    # Whoever has the floor asks somebody a question, aloud, and that player answers and asks next. At any
+    # moment anyone can stop to accuse somebody, or the stranger to say where the cards are from.
+    - id: question
+      modules:
+        - module: leader
+          settings: { next: leader-chooses }
+        - module: day-actions
+          settings: { actions: [{ ability: accuse }, { ability: name-the-place }] }
+      exits:
+        - when: { event: { module: abilities, name: somebody-is-accused } }
+          then: { to: doubt }
+        - when: { event: { module: abilities, name: somebody-knows } }
+          then: { to: verdict }
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: count }
+    - id: count
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: asked
+                counts: [{ module: leader, event: leader-chosen }]
+                resets: [{ module: scores, event: next-round }]
+                steps: [12]
+      exits:
+        - when: { event: { module: tracks, name: track-reached } }
+          then: { to: last-call }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: question }
+    # Is it them? If more than half think so, everyone sees who they are.
+    - id: doubt
+      modules:
+        - module: polls
+          settings:
+            { question: is-it-them, answers: [yes, no], passes: yes, needed: more-than-half }
+      exits:
+        - when: { event: { module: polls, name: poll-passed } }
+          then: { to: verdict }
+        - when: { event: { module: polls, name: poll-failed } }
+          then: { to: question }
+    # Out of questions: one last vote on who the stranger is.
+    - id: last-call
+      modules:
+        - module: vote
+          settings: { kind: choose, outcome: announce, needed: plurality, ties: no-one, skip: true }
+      exits:
+        - when: { event: { module: vote, name: chosen } }
+          then: { to: verdict }
+        - when: { event: { module: vote, name: none-chosen } }
+          then: { to: verdict }
+    - id: verdict
+      modules: [{ module: end-check }]
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: { to: score }
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end
+    - id: score
+      modules:
+        - module: scores
+          settings:
+            rounds: 3
+            points:
+              - { to: winners, gives: 1 }
+              - to: { team: strangers }
+                gives: 1
+                on: [{ module: end-check, event: team-won, where: { team: strangers } }]
+      exits:
+        - when: { event: { module: scores, name: match-won } }
+          then: end
+        - when: { event: { module: scores, name: next-round } }
+          then: { to: post }

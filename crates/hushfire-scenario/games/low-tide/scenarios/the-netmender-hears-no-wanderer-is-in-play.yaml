@@ -1,0 +1,21 @@
+name: the netmender learns that no wanderer is in play when the Narrator picks wanderers
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the netmender
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Dee poisons Eli, the Narrator closes slot 0, the Narrator closes slot 1]
+  - the Narrator answers wanderer
+expect:
+  Ana: { sees: [no wanderer is in play], not-sees: [who Ben might be] }
+  Ben: { not-sees: [no wanderer is in play] }

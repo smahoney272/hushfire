@@ -1,0 +1,33 @@
+name: the name-caller who names exactly the mire, in front of everyone, wins for the lantern
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [Cai names Eli as the mire]
+    expect:
+      everyone: { sees: [Cai named Eli as the mire], not-sees: [the game is over] }
+  - do: [Cai names Dee as the mire, Cai calls out the mire]
+expect:
+  everyone: [the lantern wins, the game is over]

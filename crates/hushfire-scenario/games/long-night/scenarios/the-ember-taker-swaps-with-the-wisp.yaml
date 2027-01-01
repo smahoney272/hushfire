@@ -1,0 +1,64 @@
+name: the ember-taker who picks the wisp becomes the wisp, and the old wisp stays poisoned as the ember-taker
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [the day ended without an execution, it is night] }
+  # The swap happens before the wisp wakes, so Ben lures tonight as the new twin-flame.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        Ben gives the ember to Eli,
+        the Narrator closes slot 2,
+        Ben lures Ana+Cai,
+        the Narrator closes slot 3,
+      ]
+    expect:
+      Ben: [Ben is the twin-flame, Ben plays for mire]
+      Eli: [Eli is the ember-taker, Eli plays for lantern]
+      Ana: { not-sees: [which role Ben holds, which role Eli holds] }
+      Narrator: [Ben is the twin-flame, Eli is the ember-taker]
+  - do: [the Narrator closes slot 4, the Narrator closes slot 5, the Narrator closes slot 6]
+  - do: [the Narrator answers mire, the Narrator closes slot 7]
+  - expect: { everyone: [it is day, Ana is dead, Cai is dead] }
+  - do: [the Narrator ends the day's voting]
+  # Poisoned for good, the old wisp's ember protects nobody.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        Eli gives the ember to Dee,
+        the Narrator closes slot 2,
+        Ben lures Dee+Eli,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+expect:
+  everyone: [Dee is dead, Eli is dead, the mire wins, the game is over]

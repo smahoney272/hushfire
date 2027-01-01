@@ -1,0 +1,7 @@
+# fails: step 1: "Zed accuses Ana" expands to "Zed: token-search accuse Ana", which isn't valid: Zed isn't a seat in this scenario
+name: a newcomer acts before they're seated
+game: toy
+seats: [Ana, Theo]
+steps:
+  - Zed accuses Ana
+  - Narrator seats Zed after Theo

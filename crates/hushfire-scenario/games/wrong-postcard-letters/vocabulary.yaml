@@ -1,0 +1,28 @@
+# Readable phrases for Wrong Postcard (content/conformance/wrong-postcard), used by its scenarios. Each phrase
+# stands for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "{seat} arrives": "{seat}: setup seen"
+  "{by} asks {target}": "{by}: leader choose {target}"
+  "{by} accuses {target}": "{by}: day-actions use ability accuse choice {target}"
+  "{by} says its the {place}": "{by}: day-actions use ability name-the-place choice {place}"
+  "{by} thinks so": "{by}: polls answer yes"
+  "{by} thinks not": "{by}: polls answer no"
+  "{by} points at {target}": "{by}: vote vote {target}"
+  "the Narrator closes the vote": "Narrator: vote close"
+statements:
+  "{seat} got a card from the {place}": "{seat} postcard is {place}"
+  "{seat} got a blank card": "{seat} postcard is blank"
+  "what card {seat} got": "{seat} postcard"
+  "{seat} is the {role}": "{seat} role is {role}"
+  "which role {seat} has": "{seat} role"
+  "{seat} asks next": "leader: leader-chosen leader {seat}"
+  "{by} accused {target}": "day-actions: day-action by {by} ability accuse choice {target}"
+  "everything stops": "abilities: somebody-is-accused"
+  "{seat} thought so": "polls: poll-answered seat {seat} answer yes"
+  "the doubt passes": "polls: poll-failed question is-it-them"
+  "questions run out": "phase is last-call"
+  "the {team} win the round": "end-check: team-won team {team}"
+  "{seat} scored {n} and has {total}": "scores: points-scored seat {seat} points {n} total {total}"
+  "round {n} begins": "scores: next-round round {n}"
+  "the match is won by {seats} with {total}": "scores: match-won seats {seats} total {total}"
+  "the game is over": "game has ended"

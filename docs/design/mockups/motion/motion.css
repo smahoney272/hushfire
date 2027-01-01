@@ -1,0 +1,400 @@
+/* Hearthlight's colours, from ../brand/tokens.json. */
+:root,
+.night {
+  --bg: #14121f;
+  --surface: #211c30;
+  --raised: #2c2540;
+  --line: #3a3350;
+  --line-strong: #6a6082;
+  --text: #f3e9da;
+  --muted: #b8ac9c;
+  --ember: #ff9a57;
+  --ember-fill: #ff9a57;
+  --on-ember: #14121f;
+  --glow: rgba(255, 154, 87, 0.22);
+  --silhouette: #07060d;
+  --town: #8fd3f5;
+  --shadow: #f26262;
+  --paper: 0 6px 0 rgba(0, 0, 0, 0.45);
+}
+.day {
+  --bg: #f6efe3;
+  --surface: #fff9f0;
+  --raised: #efe4d2;
+  --line: #d9cbb6;
+  --line-strong: #8c7a66;
+  --text: #2a1f1a;
+  --muted: #6b5648;
+  --ember: #a63a0b;
+  --ember-fill: #e8692c;
+  --on-ember: #2a1f1a;
+  --glow: rgba(232, 105, 44, 0.28);
+  --town: #1f6aa5;
+  --shadow: #8e1b14;
+  --paper: 0 6px 0 rgba(42, 31, 26, 0.18);
+}
+@property --light {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 17px/1.5 "Atkinson Hyperlegible Next",
+    system-ui,
+    sans-serif;
+}
+.top,
+main {
+  max-width: 880px;
+  margin-inline: auto;
+}
+h1,
+.moment {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.05;
+}
+h1 {
+  font-size: clamp(34px, 7vw, 52px);
+}
+.top p,
+.why {
+  color: var(--muted);
+  max-width: 60ch;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: end;
+  margin-block: 24px;
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ember);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.primary {
+  border-color: var(--text);
+  background: var(--ember-fill);
+  color: var(--on-ember);
+}
+:focus-visible {
+  outline: 3px solid var(--ember);
+  outline-offset: 3px;
+}
+.caption {
+  min-height: 1.5em;
+  margin: 20px 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.stage {
+  position: relative;
+  height: clamp(420px, 118vw, 600px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* The table: eight seats round a fire. */
+.table {
+  position: relative;
+  width: min(500px, 92%);
+  aspect-ratio: 1;
+}
+.table::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow), transparent 64%);
+}
+.seat {
+  position: absolute;
+  left: calc(50% + 41% * var(--x));
+  top: calc(50% + 41% * var(--y));
+  width: 88px;
+  margin: -44px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+}
+.token {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  perspective: 300px;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--paper);
+  backface-visibility: hidden;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 24px;
+}
+.face svg {
+  width: 32px;
+  height: 32px;
+}
+.shown {
+  border: 3px solid var(--side);
+  color: var(--side);
+  background: var(--raised);
+}
+.role {
+  color: var(--side);
+  font-size: 14px;
+}
+.town {
+  --side: var(--town);
+}
+.shadow {
+  --side: var(--shadow);
+}
+.asleep .face {
+  background: var(--silhouette);
+  color: var(--line-strong);
+}
+.fire {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 23%;
+  translate: -50% -50%;
+  fill: var(--ember-fill);
+  transform-origin: 50% 90%;
+}
+.night .fire.low {
+  width: 9%;
+}
+
+/* Night falls: the night is a second table over the day's, with a hole of light that closes. */
+.falling {
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--light) - 12%),
+    #000 var(--light)
+  );
+}
+.words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  text-align: center;
+  font-size: clamp(26px, 5vw, 36px);
+}
+
+/* Being woken: two phones, always the same. */
+.phones {
+  display: flex;
+  gap: clamp(12px, 5vw, 48px);
+}
+.phone {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.screen {
+  position: relative;
+  width: min(230px, 40vw);
+  height: min(430px, 82vw);
+  margin-top: 8px;
+  overflow: hidden;
+  border: 3px solid var(--line-strong);
+  border-radius: 26px;
+  background: #0b0a12;
+}
+.ember {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  translate: -50% -50%;
+  fill: var(--ember);
+}
+.ask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+}
+.ask .moment {
+  font-size: 24px;
+}
+.pick {
+  padding: 8px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+/* A knock: a paper door with the light of the room behind it. */
+.door-side {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 12px;
+}
+.frame {
+  position: relative;
+  width: min(200px, 44vw);
+  aspect-ratio: 0.66;
+  perspective: 900px;
+  border-radius: 100px 100px 0 0;
+  background: radial-gradient(circle at 50% 85%, var(--ember-fill), #7a2a1c 78%);
+}
+.visitor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58%;
+  translate: -50% 0;
+  fill: var(--silhouette);
+}
+.door {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: 100px 100px 0 0;
+  background: var(--raised);
+  transform-origin: 0 50%;
+}
+.door::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 55%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ember-fill);
+}
+.rap {
+  position: absolute;
+  left: 44%;
+  top: 34%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border: 3px solid var(--ember);
+  border-radius: 50%;
+  opacity: 0;
+}
+.tag {
+  position: absolute;
+  right: -34px;
+  top: 58%;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  rotate: -5deg;
+  transform-origin: 50% 0;
+}
+.sill {
+  width: min(260px, 60vw);
+  height: 5px;
+  margin-top: -20px;
+  border-radius: 99px;
+  background: var(--ember-fill);
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  /* Under the table, where it covers nobody. */
+  .words {
+    top: auto;
+    bottom: 10px;
+    font-size: 24px;
+  }
+  .seat {
+    width: 70px;
+    margin: -38px -35px;
+    font-size: 13px;
+  }
+  .token {
+    width: 46px;
+    height: 46px;
+  }
+}

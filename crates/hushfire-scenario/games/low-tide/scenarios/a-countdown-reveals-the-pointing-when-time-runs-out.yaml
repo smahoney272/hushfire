@@ -1,0 +1,49 @@
+name: a countdown reveals the pointing by itself when time runs out, unless the Narrator closed it
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator closes slot 6
+  # Everyone points before the countdown runs out, and nobody sees where until it does.
+  - do:
+      - the Narrator readies a countdown round
+      - the Narrator asks Ana+Ben+Cai
+      - the Narrator gives the countdown more time
+      - Ana points at Dee
+      - Ben points at Dee
+    expect:
+      Cai: { not-sees: [Ana chose Dee in round 1, Ben chose Dee in round 1] }
+      public: { not-sees: [who pointed where] }
+  - do: [the countdown runs out]
+    expect:
+      everyone: [who pointed where]
+      public: [who pointed where]
+  - refused: the countdown runs out
+    because: no-such-deadline
+  # Closed by hand, a countdown's timer changes nothing when it fires.
+  - do:
+      - the Narrator readies a countdown round
+      - the Narrator asks Dee+Eli
+      - Dee points at Eli
+      - the Narrator closes the choice
+  - refused: the countdown runs out
+    because: no-such-deadline
+  - refused: the Narrator gives the countdown more time
+    because: no-countdown

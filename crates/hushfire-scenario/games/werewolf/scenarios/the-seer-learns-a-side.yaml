@@ -1,0 +1,34 @@
+name: the seer learns which side one player is on, and nobody else learns it
+game: werewolf
+seats: [Ana, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the villager
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee protects Eli, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Dee, the Narrator sends the werewolves back to sleep]
+  - do: Cai looks at Ana
+    expect:
+      Cai: { not-sees: [Ana is a werewolf] }
+  - do: the Narrator sends the seer back to sleep
+    expect:
+      Cai:
+        sees: [Ana is a werewolf]
+        not-sees: [which role Ana holds]
+      Fay: { not-sees: [which side Ana is on] }
+      Eli: { not-sees: [which side Ana is on] }
+      public: { not-sees: [which side Ana is on] }
+expect:
+  everyone: [Dee is dead, Dee is the protector, it is discussion time]
+  Cai: [Ana is a werewolf]
+  Fay: { not-sees: [which side Ana is on] }

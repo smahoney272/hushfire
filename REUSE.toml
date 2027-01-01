@@ -1,0 +1,46 @@
+version = 1
+SPDX-PackageName = "Hushfire"
+SPDX-PackageDownloadLocation = "https://github.com/smahoney272/hushfire"
+
+# When several annotations match a file, the LAST matching one wins, so the most general
+# rule comes first. A file's own SPDX header, or a `<file>.license` sidecar, takes precedence
+# over these defaults (precedence = "closest").
+
+# Default: the platform is AGPL-3.0-or-later.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Hushfire contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Rules engine and game-definition SDK (the scenario runner and simulated players included):
+# Apache-2.0, so other tools can embed them.
+[[annotations]]
+path = ["crates/hushfire-engine/**", "crates/hushfire-schema/**", "crates/hushfire-stdlib/**", "crates/hushfire-games/**", "crates/hushfire-packs/**", "crates/hushfire-maker/**", "crates/hushfire-board/**", "crates/hushfire-scenario/**", "crates/hushfire-sim/**", "packages/engine/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Hushfire contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Official content, the conformance packs and documentation: CC BY 4.0.
+[[annotations]]
+path = ["content/official/**", "content/conformance/**", "content/releases/**", "docs/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Hushfire contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Code of Conduct, adapted from the Contributor Covenant 3.0.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Organization for Ethical Source; 2026 Hushfire contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# MediaPipe's model that finds a person in a picture, unchanged (ADR 0161).
+[[annotations]]
+path = "apps/web/src/room/voice/selfie_segmenter.tflite"
+precedence = "override"
+SPDX-FileCopyrightText = "2021 Google LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Third-party content packs MUST declare their own license with an annotation added below
+# this line (or `.license` sidecar files). See CONTENT_POLICY.md.

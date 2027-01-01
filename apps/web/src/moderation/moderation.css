@@ -1,0 +1,74 @@
+.moderation__statement,
+.moderation__game,
+.moderation__case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.moderation__statement > p,
+.moderation__game > p,
+.moderation__case > p,
+.moderation__list p {
+  margin: 0;
+}
+/* What somebody wrote, set apart from what the app says. */
+.moderation__words {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-inline-start: 4px solid var(--line-strong);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.moderation__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moderation__list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.moderation__urgent {
+  font-weight: 700;
+}
+/* A link that's the whole of its line, so it's as tall as any other target. */
+.moderation__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.moderation__choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.moderation__chat {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moderation__chat p {
+  margin: 0;
+}
+
+/* Someone's own words, with their own lines. */
+.moderation__said {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.moderation__pack {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

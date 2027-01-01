@@ -1,0 +1,228 @@
+# Instance configuration, format version 1 (ADR 0004).
+#
+# Everything users see comes from here: the instance's name, links, theme and games. Secrets don't
+# belong in this file. Set the database URLs with the DATABASE_URL and DATABASE_MIGRATION_URL
+# environment variables, and Valkey's, which every instance needs, with VALKEY_URL.
+
+version = 1
+
+[instance]
+# The tenant this deployment serves: a short, stable name of lowercase letters, digits and dashes.
+# It's never shown to anyone, and stays the same if you rename your brand. Default "main".
+tenant = "main"
+
+[server]
+# Address the server binds to. HUSHFIRE_LISTEN overrides it.
+listen = "0.0.0.0:8080"
+# The address users reach the instance at.
+public_url = "http://localhost:8080"
+# Where a request's address comes from, for the limits on signing in: "connection" (the default),
+# or "x_forwarded_for", the last address in the X-Forwarded-For header your proxy adds. Choose
+# "x_forwarded_for" only if the server can be reached through that proxy alone.
+# client_address = "x_forwarded_for"
+# A place database in the MaxMind DB format, such as DB-IP's IP to City Lite, to show roughly where
+# each session was last used, and which country a new account is in. Without one, sessions show only the
+# device. See deploy/README.md.
+# place_database = "/data/dbip-city-lite.mmdb"
+# An address to serve numbers at for your own monitoring, such as Prometheus, at /metrics. It's off unless you
+# name one. Anyone who can reach it can read them, so choose one only your monitoring can reach.
+# metrics = "127.0.0.1:9464"
+# An OpenTelemetry collector to send traces to: how long each request took and how it was answered. It's off unless
+# you name one. Traces never say who someone is or which room they're in. See deploy/README.md.
+# traces = "http://collector:4318"
+
+[database]
+# The login the server serves as. It must own nothing and be unable to bypass row-level security.
+# url = "postgres://..."  # prefer the DATABASE_URL environment variable
+# The login migrations run as: the owner of the tables.
+# migration_url = "postgres://..."  # prefer the DATABASE_MIGRATION_URL environment variable
+max_connections = 10
+# "on_startup" applies pending migrations when the server starts. "manual" leaves them to you.
+migrations = "on_startup"
+# How many days the audit log of moderators' and operators' actions is kept for: 365 to 3650.
+keep_audit_log_days = 730
+
+# How the instance sends email: sign-in codes, and notices when an account's ways in change. Needed
+# only for email sign-in. "smtp" sends through the server in the SMTP_URL environment variable,
+# such as smtps://user:password@mail.example.org. "log" writes each message to the server's log
+# instead: it's for development, and only allowed at a localhost address.
+[mail]
+from = "Hushfire <noreply@localhost>"
+provider = "log"
+
+# The same file brands the web app: the server puts it in the app when it starts.
+# Only the sections below this line are public. [instance], [server], [database] and [mail] never
+# leave the server.
+
+[identity]
+name = "Hushfire"
+# At most 12 characters, to fit under an app icon.
+short_name = "Hushfire"
+description = "Social deduction games, online or around a real table."
+# Who runs the instance, a person or an organisation, for its Safety settings page. Some countries'
+# laws require it.
+# operator = "Lantern Games, a community group in Leeds"
+
+# Files beside this one, such as "brand/icon.svg", or https URLs. Leave the section out to use the stock icons.
+[icons]
+favicon = "instance/favicon.svg"
+app = "instance/app-icon.svg"
+maskable = "instance/app-icon-maskable.svg"
+# The picture a link to this instance shows when it's pasted into Discord or another chat app: a
+# PNG or JPEG about 1200 by 630 pixels. Without one, a link shows the name and description alone.
+# A path is made a full address with `server.public_url`.
+# social_preview = "instance/preview.png"
+
+[links]
+# The source code this instance runs. Required by the AGPL (section 13): point it at your fork if
+# you have changed the code. Links must be https.
+source_code = "https://github.com/smahoney272/hushfire"
+# terms = "https://example.org/terms"
+# privacy = "https://example.org/privacy"
+# community_rules = "https://example.org/rules"
+# support = "mailto:help@example.org"  # or an https page
+
+[attribution]
+# "shown" or "hidden": the "Powered by Hushfire" line.
+show = "shown"
+
+[theme]
+# The theme a new visitor sees: "system", "night" or "day". Visitors can always switch.
+default = "system"
+
+# Colour overrides, per theme. Instances may change ember, ember-fill, on-ember, ember-mark and
+# smoke, as #RGB or #RRGGBB. The server won't start with colours that fail the contrast rules, and
+# suggests a shade that passes. Leave a token out to keep the stock colour.
+[theme.night]
+# ember = "#FF9A57"
+
+[theme.day]
+# ember = "#A63A0B"
+
+[content]
+# The language the app opens in, as a language tag such as "en" or "pt-BR". Games are worded in it
+# too: their roles, prompts and story, falling back to English for anything not translated.
+default_locale = "en"
+# The games people can start, by id, the first chosen to begin with: "werewolf" (Folk Werewolf),
+# "mafia-small-town" and "mafia-big-city" (Folk Mafia), and "low-tide", a conformance script for
+# trying the Narrator's tools.
+# Operators can turn any of them off in the app, and on again. They can also install other packs there,
+# whose games are offered besides these.
+enabled_games = ["werewolf"]
+
+# The packs operators can install (docs/adr/0100-installing-packs.md), by the licence they're shared under, as
+# SPDX identifiers. Without this, the common licences that let anyone share the work and use it commercially.
+# What you accept beyond those, such as "CC-BY-NC-4.0", is your responsibility.
+# [packs]
+# licences = ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT"]
+# Whether those who run a space can add packs for that space alone. They can unless this says no.
+# in_spaces = false
+# Whether people can publish setups, and what their listed games say, for everyone here to start from. They can unless this says no.
+# published_setups = false
+
+# The console tells operators when there's a newer release. It asks the project's site when an operator opens it, at
+# most once a day, and says nothing about your instance. This stops it.
+# [updates]
+# check = false
+
+# Your own words for the welcome on the home page and what the Narrator is called, in a file beside this
+# one for each language. Start from deploy/copy.example.ftl. The server and the app's build both read it.
+# [copy]
+# en = "copy.en.ftl"
+
+[rooms]
+# "off", or "invite_only": anyone can open a room, and anyone sent its link can join. Everyone
+# gives their month and year of birth first, and only an age band is kept. "public" does that too, and
+# lets spaces list games that strangers with an account can find and join. See deploy/README.md.
+online = "off"
+# A room is deleted, with the names in it, this many days after it was last used.
+keep_days = 30
+# What people write in rooms and to each other is deleted after this many days, 1 to 365. A space can keep it for less.
+keep_chat_days = 30
+# How a game went is kept this many days, 1 to 365, if anyone under 18 could be in it. After that only its summary is:
+# the game, when it was, who won and as what.
+keep_minors_games_days = 90
+# Who a new room is for, unless whoever opens it chooses another from safety.audiences.
+audience = "mixed"
+# With online = "public", true lets anyone read which games are listed at /api/feed, without an account. Only spaces
+# that choose it are in there, and nobody's named. See deploy/README.md.
+feed = false
+
+# Who may play, by age. These are Hushfire's defaults, and you can make them stricter or looser,
+# except that nobody under 13 can ever play. The server keeps them in its database and follows this
+# file at each start.
+[safety]
+# Where every safety setting starts: "flagship" for Hushfire's defaults, "adults-only", or
+# "strict-for-minors". The two settings below are changes to it. With "adults-only", leave them out
+# and set `audience` above to "adults-only".
+preset = "flagship"
+# The youngest anyone can be to play here: 13, 16 or 18.
+minimum_age = 13
+# Who rooms can be for: "mixed" (13 and over) and "adults-only" (18 and over). "teens-only" is
+# for spaces, and an operator turns it on in the app after the safeguarding checklist.
+audiences = ["mixed", "adults-only"]
+
+# Names and pronouns are checked for slurs and for passing as a moderator (ADR 0048). Each entry is
+# one word, matched as a whole word however it's disguised. Nobody playing here can see these lists.
+[names]
+# The languages whose word lists are used. Only English has one so far.
+languages = ["en"]
+# Words that aren't allowed here, besides the lists'.
+block = []
+# Words that are allowed, and shown to your moderators.
+flag = []
+# Words that are fine here, whatever a list says.
+allow = []
+
+# Text chat. In rooms that minors can join, links are plain text unless your safety settings allow them.
+# Links to these sites, and to any part of them, work in every room: "example.org" covers
+# "www.example.org" too.
+[chat]
+links = []
+
+# How much one connection can do, so nobody can flood the instance (ADR 0050). A connection is one
+# IPv4 address or one IPv6 /64, and everyone on a venue's Wi-Fi may share it, so raise these if your
+# players do. Behind a proxy, set client_address under [server] first, or everyone shares one.
+[limits]
+rooms_an_hour = 30
+joins_an_hour = 300
+accounts_a_day = 50
+# How many times one connection can have a pack for a space checked in an hour.
+packs_an_hour = 60
+# How many times one connection can open or step through a recap that was shared by its link in an hour.
+recaps_an_hour = 300
+# How many spaces one account can own. With 0, only operators can make them.
+spaces_an_account = 5
+
+# Accounts (ADR 0026). Guests can always play private invite games. With no methods, there are no
+# accounts.
+[accounts]
+# How people sign in: "email", a code and a link sent by email, which needs [mail]; "passkey",
+# the device's screen lock or a security key, which needs `public_url` to be a domain name that
+# never changes, since passkeys belong to it; "discord", through Discord's sign-in page, which needs
+# [discord] below and DISCORD_CLIENT_SECRET in the environment.
+methods = ["email", "passkey"]
+
+# The Discord application people sign in through, for "discord" above: its Client ID, from
+# https://discord.com/developers/applications. See deploy/README.md.
+# [discord]
+# client_id = "123456789012345678"
+# Whether rooms can talk on Discord, through the application's bot (ADR 0111), with DISCORD_BOT_TOKEN in the
+# environment. docs/operators/discord.md says how.
+# bot = true
+# Whether people can type its commands on Discord (ADR 0158), which Discord sends to this instance's own address.
+# commands = true
+
+# The LiveKit server that carries voice in rooms (ADR 0106), with LIVEKIT_API_SECRET in the environment.
+# `url` is where browsers reach it, and `api_url` where this server does, if that's somewhere nearer.
+# docs/operators/voice.md says how to run one.
+# [voice]
+# url = "wss://voice.example.org"
+# api_url = "http://livekit:7880"
+# api_key = "hushfire"
+
+# For an instance on several servers (ADR 0170): where this one listens for the others, on a private network. Each has
+# its own HUSHFIRE_NODE_ADDRESS in the environment, which is where the others reach it, and all have the same
+# HUSHFIRE_NODES_KEY. See deploy/README.md.
+# [nodes]
+# listen = "0.0.0.0:8081"

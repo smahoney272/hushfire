@@ -1,0 +1,9 @@
+team: werewolves
+abilities:
+  # The werewolves choose one victim together.
+  - ability:
+      id: hunt
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null }, visit: true }
+        - kill: { target: { get: player }, cause: werewolves }

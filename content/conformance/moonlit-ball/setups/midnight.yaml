@@ -1,0 +1,9 @@
+# For 4 to 6 players, each with a mask nobody else has.
+players: { min: 4, max: 6 }
+roles: [duchess, rogue, nightingale, wallflower, footman, astronomer]
+settings:
+  constraints: [{ required: duchess }, { required: rogue }, { required: nightingale }]
+  counts:
+    - { players: 4, dancers: 4 }
+    - { players: 5, dancers: 5 }
+    - { players: 6, dancers: 6 }

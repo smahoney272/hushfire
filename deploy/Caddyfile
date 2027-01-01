@@ -1,0 +1,10 @@
+# The proxy in front of an instance, for HTTPS. Caddy gets the certificates and renews them.
+
+{$HUSHFIRE_DOMAIN} {
+	reverse_proxy server:8080
+}
+
+# The voice server, if there is one. Without a name of its own, this answers nobody.
+{$VOICE_DOMAIN:http://voice.invalid} {
+	reverse_proxy livekit:7880
+}

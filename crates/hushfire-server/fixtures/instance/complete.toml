@@ -1,0 +1,71 @@
+version = 1
+
+[instance]
+tenant = "never-public"
+
+[server]
+public_url = "https://play.example.org"
+
+[database]
+url = "postgres://lantern:never-public@db/lantern"
+
+[mail]
+from = "The Lantern Club <noreply@play.example.org>"
+provider = "smtp"
+
+[identity]
+name = "The Lantern Club"
+short_name = "Lantern"
+description = "Games night at the Lantern."
+operator = "Lantern Games, a community group in Leeds"
+
+[icons]
+favicon = "brand/lantern.svg"
+app = "https://cdn.example.org/lantern-app.svg"
+maskable = "brand/lantern-maskable.svg"
+social_preview = "brand/lantern-preview.png"
+
+[links]
+source_code = "https://example.org/source"
+terms = "https://example.org/terms"
+privacy = "https://example.org/privacy"
+community_rules = "https://example.org/rules"
+support = "mailto:help@example.org"
+
+[attribution]
+show = "hidden"
+
+[theme]
+default = "day"
+
+[theme.night]
+ember = "#7FD1AE"
+ember-fill = "#7FD1AE"
+on-ember = "#14121F"
+ember-mark = "#7FD1AE"
+smoke = "#A99BFF"
+
+[theme.day]
+ember = "#A63A0B"
+ember-fill = "#E8692C"
+on-ember = "#2A1F1A"
+ember-mark = "#C94F17"
+smoke = "#4B3F8C"
+
+[content]
+default_locale = "pt-BR"
+enabled_games = ["werewolf", "lantern-variant"]
+
+[rooms]
+online = "invite_only"
+keep_days = 7
+keep_chat_days = 14
+keep_minors_games_days = 60
+audience = "adults-only"
+
+[safety]
+minimum_age = 16
+audiences = ["adults-only", "mixed"]
+
+[accounts]
+methods = ["email", "passkey"]

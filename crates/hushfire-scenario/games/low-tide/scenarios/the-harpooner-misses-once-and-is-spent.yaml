@@ -1,0 +1,35 @@
+name: a harpoon thrown at a player who isn't the wisp does nothing, and the harpooner has only one
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [Ana throws the harpoon at Dee]
+    expect:
+      everyone:
+        { sees: [Ana claimed to be the harpooner and threw at Dee], not-sees: [Dee is dead] }
+  # Spent, it looks the same and does nothing.
+  - do: [Ana throws the harpoon at Eli]
+expect:
+  everyone:
+    { sees: [Ana claimed to be the harpooner and threw at Eli, it is day], not-sees: [Eli is dead] }

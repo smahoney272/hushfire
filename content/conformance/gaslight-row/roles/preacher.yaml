@@ -1,0 +1,48 @@
+team: chapel
+abilities:
+  # Each night, together, they win one player over, until there are three of them. The syndicate and the firebug can't be.
+  - ability:
+      id: sermon
+      trigger: { act: { window: night } }
+      guard:
+        cmp:
+          - agg:
+              {
+                agg: count,
+                set:
+                  {
+                    players:
+                      { is: { of: it, facet: role, value: { name: preacher }, lens: "true" } },
+                  },
+              }
+          - lt
+          - { int: 3 }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        - if:
+            cond: { is: { of: { get: player }, facet: team, value: { name: row }, lens: "true" } }
+            then:
+              - become:
+                  target: { get: player }
+                  set: { role: { name: preacher }, team: { name: chapel } }
+                  inform: true
+              - each:
+                  var: member
+                  set:
+                    {
+                      players:
+                        { is: { of: it, facet: team, value: { name: chapel }, lens: "true" } },
+                    }
+                  body:
+                    - tell:
+                        to: { of: [{ get: member }] }
+                        about: { get: player }
+                        fact: team
+                        value: { name: chapel }
+                    - tell:
+                        to: { of: [{ get: player }] }
+                        about: { get: member }
+                        fact: team
+                        value: { name: chapel }

@@ -1,0 +1,41 @@
+# What the winter brings: the hollow one's chance to turn somebody, examinations, and the cold snap.
+decls:
+  events:
+    the-ice-calls: public
+    someone-is-hollow: public
+    time-to-examine: public
+    the-cold-creeps-in: public
+game-abilities:
+  - ability:
+      id: call-from-the-ice
+      trigger:
+        event:
+          event: track-reached
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: track } }, eq, { name: broken }] }
+              - { cmp: [{ field: { of: event, field: at } }, eq, { int: 1 }] }
+      body:
+        - emit: { event: the-ice-calls }
+  - ability:
+      id: pass-the-evening
+      trigger:
+        event:
+          event: track-reached
+          filter: { cmp: [{ field: { of: event, field: track } }, eq, { name: outings }] }
+      body:
+        - if:
+            cond: { cmp: [{ field: { of: event, field: at } }, eq, { int: 3 }] }
+            then: [{ emit: { event: the-cold-creeps-in } }]
+            else: [{ emit: { event: time-to-examine } }]
+  # Everyone picks who's examined. The players on either side of them learn which side they're on,
+  # and can say what they like about it.
+  - ability:
+      id: examine
+      trigger: { event: { event: chosen } }
+      body:
+        - tell:
+            to: { ring: { from: { field: { of: event, field: seat } }, k: { int: 1 } } }
+            about: { field: { of: event, field: seat } }
+            fact: team
+            value: { attr: { of: { field: { of: event, field: seat } }, facet: team } }

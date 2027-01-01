@@ -1,0 +1,17 @@
+name: the search refuses accusations that make no sense
+game: toy
+seats:
+  Ana: holds the token
+  Theo:
+  Kofi:
+steps:
+  - refused: Theo accuses Theo
+    because: bad-target
+  - refused: "Host: token-search accuse Ana"
+    because: only-seats-accuse
+  - refused: "Theo: token-search shout Ana"
+    because: unknown-action
+  - refused: "timer some-other-timer fires"
+    because: no-such-deadline
+expect:
+  everyone: { sees: [the search is on], not-sees: [there was an accusation] }

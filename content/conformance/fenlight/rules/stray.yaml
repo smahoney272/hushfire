@@ -1,0 +1,18 @@
+# The thralls' guess at the stray, which the stray gives them on the first night.
+abilities:
+  # Once, by day and in front of everyone, between all the thralls: if the player a thrall names
+  # is the stray, the mire wins.
+  - ability:
+      id: guess-the-stray
+      trigger: { act: { window: day } }
+      guard:
+        and:
+          - is: { of: me, facet: category, value: { name: thrall }, lens: "true" }
+          - { cmp: [{ var: { name: stray-guessed, scope: game } }, eq, { lit: unit }] }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - set: { name: stray-guessed, scope: game, value: { get: player } }
+        - if:
+            cond: { is: { of: { get: player }, facet: role, value: { name: stray }, lens: "true" } }
+            then:
+              - win: { who: { of: [{ name: mire }] } }

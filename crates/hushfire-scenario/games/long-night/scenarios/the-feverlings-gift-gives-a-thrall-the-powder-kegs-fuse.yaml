@@ -1,0 +1,70 @@
+name: when the feverling dies, the Narrator gives a thrall the powder-keg's ability before dawn, and executed, it lights a fuse
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the feverling
+      - the Narrator deals Ben the well-speaker
+      - the Narrator deals Cai the ember-taker
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Dee chooses to stay sober,
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # The village drowns the Feverling.
+  - do:
+      - Ben nominates Ana
+      - Ben votes yes
+      - Cai votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone: [Ana is dead]
+  # The night looks the same as any other: the gift waits until its last slot closes.
+  - do:
+      [
+        Dee chooses to stay sober,
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        Eli lures Ben+Cai,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+    expect:
+      everyone: { sees: [it is night] }
+  # The Narrator gives it to Dee, the only living thrall, who's told at dawn.
+  - do: [the Narrator answers Dee]
+    expect:
+      everyone: { sees: [it is day] }
+      Dee: [the fever passes on the ability of the powder-keg]
+      Eli: { not-sees: [the fever passes on the ability of the powder-keg] }
+  - do:
+      - Eli nominates Dee
+      - Eli votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone:
+        sees: [Dee lights a fuse against Eli, it is the Powder-keg's game]
+        not-sees: [Dee is dead]

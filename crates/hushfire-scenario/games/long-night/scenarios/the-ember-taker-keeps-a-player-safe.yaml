@@ -1,0 +1,44 @@
+name: the ember-taker keeps a player safe from the wisp for one night
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [the day ended without an execution, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        Ben gives the ember to Cai,
+        the Narrator closes slot 2,
+        Eli lures Ana+Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+expect:
+  everyone: { sees: [it is day, Ana is dead], not-sees: [Cai is dead] }

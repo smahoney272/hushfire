@@ -1,0 +1,36 @@
+name: fire gets past a physician and the ringleader's bodyguards, all in one night
+game: gaslight-row-long-fog
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus, Hal, Ivy, Jon, Kit]
+steps:
+  - do:
+      - the Narrator deals Ana the inspector
+      - the Narrator deals Ben the physician
+      - the Narrator deals Cai the turnkey
+      - the Narrator deals Dee the watchman
+      - the Narrator deals Eli the cabman
+      - the Narrator deals Fay the constable
+      - the Narrator deals Gus the ringleader
+      - the Narrator deals Hal the forger
+      - the Narrator deals Ivy the firebug
+      - the Narrator deals Jon the preacher
+      - the Narrator deals Kit the mountebank
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+      - Hal has seen their role
+      - Ivy has seen their role
+      - Jon has seen their role
+      - Kit has seen their role
+  - do: [Ivy goes to Gus, Gus goes to Kit, Ben goes to Kit, the night ends]
+  - do: [the Narrator closes the vote]
+  - do: [Ivy goes to Ana, Gus goes to Kit, Ben goes to Kit, the night ends]
+  - do: [the Narrator closes the vote]
+  - do: [Ivy goes to Ivy, Ben goes to Ana, Gus goes to Ben, the night ends]
+    expect:
+      everyone: { sees: [Gus is dead, Ana is dead, Ben is dead], not-sees: [whether Ivy died] }

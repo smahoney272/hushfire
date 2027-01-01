@@ -1,0 +1,41 @@
+name: a powder-keg in the knot is drunk, so its execution kills it and lights no fuse
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the knotwife
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the powder-keg
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the ember-taker
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  # The Narrator ties Cai in the knot.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator answers Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      - Ana nominates Cai
+      - Ana votes yes
+      - Ben votes yes
+      - Dee votes yes
+      - Fay votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone: { sees: [Cai was executed, Cai is dead, it is night], not-sees: [a fuse is lit] }

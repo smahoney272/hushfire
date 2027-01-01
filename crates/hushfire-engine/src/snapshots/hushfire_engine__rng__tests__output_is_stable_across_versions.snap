@@ -1,0 +1,10 @@
+---
+source: crates/hushfire-engine/src/rng.rs
+assertion_line: 182
+expression: got
+---
+[
+    13170903630134502657,
+    5808400838316259642,
+    18261496791836504346,
+]

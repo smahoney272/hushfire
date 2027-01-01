@@ -1,0 +1,28 @@
+# The usual game, for 5 to 15 players. The mafia know each other.
+players: { min: 5, max: 15 }
+roles: [citizen, doctor, detective, mobster]
+settings:
+  max-copies: { citizen: 12, mobster: 4 }
+  teams-that-know-each-other: [mafia]
+  counts:
+    - { players: 5, town: 4, mafia: 1 }
+    - { players: 6, town: 5, mafia: 1 }
+    - { players: 7, town: 5, mafia: 2 }
+    - { players: 8, town: 6, mafia: 2 }
+    - { players: 9, town: 7, mafia: 2 }
+    - { players: 10, town: 7, mafia: 3 }
+    - { players: 11, town: 8, mafia: 3 }
+    - { players: 12, town: 9, mafia: 3 }
+    - { players: 13, town: 10, mafia: 3 }
+    - { players: 14, town: 10, mafia: 4 }
+    - { players: 15, town: 11, mafia: 4 }
+plan:
+  settings:
+    night:
+      night-order:
+        steps:
+          - role: doctor
+          - role: mobster
+            acts: together
+            release: dawn
+          - role: detective

@@ -1,0 +1,42 @@
+name: the wise woman may keep her question for a later night
+game: werewolf-wise-woman
+seats: [Ana, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the wise-woman
+      - the Narrator deals Gus the villager
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee protects Gus, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Gus, the Narrator sends the werewolves back to sleep]
+  - do: [Cai looks at Ana, the Narrator sends the seer back to sleep]
+  # Not tonight: the night ends without asking the Narrator anything.
+  - do: [Fay waits for another night, the Narrator sends the wise woman back to sleep]
+    expect:
+      everyone: [it is discussion time]
+      Narrator: { not-sees: [any note on a question] }
+  - do: [the Narrator ends the discussion, "Narrator advances"]
+    expect: { everyone: [it is night] }
+  - do: [Dee protects Gus, the Narrator sends the protector back to sleep]
+  - do: [Ana attacks Gus, the Narrator sends the werewolves back to sleep]
+  - do: [Cai looks at Gus, the Narrator sends the seer back to sleep]
+  - do: [Fay asks the Narrator her question, the Narrator sends the wise woman back to sleep]
+    expect: { everyone: [it is night] }
+  - do: the Narrator notes down the question and answer text:2
+    expect:
+      Narrator: [the question Fay asked is noted as text:2]
+      Fay: { not-sees: [any note on a question] }
+expect:
+  everyone: [it is discussion time]
+  Narrator: [the question Fay asked is noted as text:2]
+  Ana: { not-sees: [any note on a question] }

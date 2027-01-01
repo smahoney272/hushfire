@@ -1,0 +1,12 @@
+team: keepers
+abilities:
+  - ability:
+      id: watch
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: t, from: { players: null } }
+        - tell:
+            to: { of: [me] }
+            about: { get: t }
+            fact: team
+            value: { attr: { of: { get: t }, facet: team } }

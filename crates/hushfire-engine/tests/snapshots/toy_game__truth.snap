@@ -1,0 +1,195 @@
+---
+source: crates/hushfire-engine/tests/toy_game.rs
+expression: "authority.project(Viewer::Truth)"
+---
+{
+  "truth": {
+    "state": {
+      "seats": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "phase": {
+        "in": {
+          "phase": "search",
+          "interrupted": []
+        }
+      },
+      "truth": {
+        "game": {},
+        "seats": {
+          "0": {
+            "holds-token": {
+              "bool": true
+            }
+          },
+          "1": {
+            "holds-token": {
+              "bool": false
+            }
+          },
+          "2": {
+            "holds-token": {
+              "bool": false
+            }
+          },
+          "3": {
+            "holds-token": {
+              "bool": false
+            }
+          }
+        }
+      },
+      "appearance": {
+        "seats": {}
+      },
+      "knowledge": {
+        "public": [],
+        "seats": {
+          "0": [
+            {
+              "about": {
+                "seat": 0
+              },
+              "fact": "holds-token",
+              "value": {
+                "bool": true
+              },
+              "learned_at": 0
+            }
+          ]
+        }
+      }
+    },
+    "batches": [
+      {
+        "index": 0,
+        "authority": 0,
+        "engine": "0.0.0",
+        "input": "start",
+        "outcomes": [
+          {
+            "phase-entered": {
+              "phase": "deal",
+              "entry": "next"
+            }
+          },
+          {
+            "truth-set": {
+              "subject": {
+                "seat": 0
+              },
+              "fact": "holds-token",
+              "value": {
+                "bool": true
+              }
+            }
+          },
+          {
+            "truth-set": {
+              "subject": {
+                "seat": 1
+              },
+              "fact": "holds-token",
+              "value": {
+                "bool": false
+              }
+            }
+          },
+          {
+            "truth-set": {
+              "subject": {
+                "seat": 2
+              },
+              "fact": "holds-token",
+              "value": {
+                "bool": false
+              }
+            }
+          },
+          {
+            "truth-set": {
+              "subject": {
+                "seat": 3
+              },
+              "fact": "holds-token",
+              "value": {
+                "bool": false
+              }
+            }
+          },
+          {
+            "told": {
+              "seat": 0,
+              "about": {
+                "seat": 0
+              },
+              "fact": "holds-token",
+              "look": {
+                "truth": {
+                  "bool": true
+                },
+                "shown": {
+                  "bool": true
+                },
+                "chosen_by": "truth"
+              }
+            }
+          },
+          {
+            "module": {
+              "module": "token-deal",
+              "name": "token-dealt",
+              "data": "unit",
+              "visibility": "public"
+            }
+          },
+          {
+            "phase-entered": {
+              "phase": "search",
+              "entry": "next"
+            }
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "authority": 0,
+        "engine": "0.0.0",
+        "input": {
+          "command": {
+            "actor": {
+              "seat": 0
+            },
+            "module": "token-search",
+            "action": "accuse",
+            "args": {
+              "seat": 1
+            }
+          }
+        },
+        "outcomes": [
+          {
+            "module": {
+              "module": "token-search",
+              "name": "accused",
+              "data": {
+                "map": {
+                  "by": {
+                    "seat": 0
+                  },
+                  "target": {
+                    "seat": 1
+                  }
+                }
+              },
+              "visibility": "public"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

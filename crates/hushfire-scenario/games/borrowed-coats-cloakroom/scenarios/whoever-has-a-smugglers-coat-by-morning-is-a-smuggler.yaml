@@ -1,0 +1,26 @@
+name: a pickpocket sees the coat they lifted, and whoever they took it from isn't told
+game: borrowed-coats-cloakroom
+seed: 20
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+  - do: [Ben goes to Ana, Eli goes to Ana, Cai mixes up Ana+Dee, the night ends]
+    expect:
+      Ben: { sees: [Ben has the smuggler coat], not-sees: [whose coat Ana has] }
+      Ana: { not-sees: [Ana has the pickpocket coat] }
+      Eli: [Ana has the smuggler coat]
+      Cai: { not-sees: [whose coat Ana has, whose coat Dee has] }
+      Dee: { not-sees: [Dee has the pickpocket coat] }
+      public: { not-sees: [whose coat Ana has, whose coat Ben has] }
+  - do: [Ana picks Ben, Ben picks Ben, Cai picks Ben, the Narrator closes the vote]
+expect:
+  everyone:
+    [
+      Ben was searched,
+      Ana had the smuggler coat,
+      Ben had the smuggler coat,
+      Cai had the valet coat,
+      Dee had the pickpocket coat,
+      the house wins,
+      the game is over,
+    ]

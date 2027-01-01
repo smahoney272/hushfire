@@ -1,0 +1,534 @@
+/* Hearthlight's colours, from ../brand/tokens.json. */
+.night {
+  --bg: #14121f;
+  --surface: #211c30;
+  --raised: #2c2540;
+  --line: #3a3350;
+  --line-strong: #8a80a3;
+  --text: #f3e9da;
+  --muted: #b8ac9c;
+  --ember: #ff9a57;
+  --ember-fill: #ff9a57;
+  --on-ember: #14121f;
+  --far: #241e38;
+  --near: #0b0914;
+  --paper: 0 6px 0 rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+.day {
+  --bg: #f6efe3;
+  --surface: #fff9f0;
+  --raised: #efe4d2;
+  --line: #d9cbb6;
+  --line-strong: #8c7a66;
+  --text: #2a1f1a;
+  --muted: #6b5648;
+  --ember: #a63a0b;
+  --ember-fill: #e8692c;
+  --on-ember: #2a1f1a;
+  --far: #e4d3ba;
+  --near: #6b5648;
+  --paper: 0 6px 0 rgba(42, 31, 26, 0.18);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding-bottom: 80px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    400 17px/1.5 "Atkinson Hyperlegible Next",
+    system-ui,
+    sans-serif;
+}
+:focus-visible {
+  outline: 3px solid var(--ember);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+h1,
+h2,
+h3,
+.sentence {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  font-weight: 600;
+  line-height: 1.1;
+}
+h1 {
+  font-size: clamp(38px, 7vw, 68px);
+  font-style: italic;
+}
+h2 {
+  font-size: 28px;
+}
+h3 {
+  font-size: 27px;
+}
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+select,
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ember);
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: absolute;
+  inset-block-start: -80px;
+  padding: 12px 20px;
+  background: var(--raised);
+}
+.skip:focus {
+  inset-block-start: 8px;
+  z-index: 1;
+}
+.bench {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 40px;
+  padding: 10px 24px;
+  border-block-end: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 15px;
+}
+.bench p {
+  padding-block-end: 10px;
+}
+main {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* The heading, with the rooftops behind it. */
+.dusk {
+  padding-block-start: 40px;
+}
+.dusk h1 {
+  position: relative;
+  padding-block: 18px 6px;
+}
+.skyline {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 72px;
+}
+.far {
+  fill: var(--far);
+}
+.near {
+  fill: var(--near);
+}
+.lit {
+  fill: var(--ember-fill);
+  filter: drop-shadow(0 0 10px var(--ember-fill));
+}
+.unlit {
+  fill: var(--line);
+  opacity: 0.5;
+}
+
+/* What to show, asked as a sentence. */
+.ask {
+  display: grid;
+  gap: 18px;
+  padding-block: 14px 22px;
+}
+.sentence {
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.9;
+}
+.sentence select {
+  max-width: 100%;
+  min-height: 48px;
+  padding: 2px 10px;
+  border: 0;
+  border-block-end: 3px solid var(--ember);
+  border-radius: 6px 6px 0 0;
+  background: var(--raised);
+  font-style: italic;
+}
+.sentence option {
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-style: normal;
+}
+.how-many {
+  padding-block-end: 20px;
+  color: var(--muted);
+}
+#found {
+  display: grid;
+  gap: 40px;
+}
+#found > section > h2 {
+  margin-block-end: 18px;
+}
+.none {
+  font-size: 20px;
+}
+
+/* A game, as a ring of chairs and an invitation. */
+.invites {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+}
+.invite {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--paper);
+}
+.invite.first {
+  grid-column: 1 / -1;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 8px 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.invite.first h3 {
+  font-size: clamp(36px, 5vw, 54px);
+}
+.words {
+  display: grid;
+  gap: 8px;
+}
+.when {
+  font-weight: 700;
+}
+.soon .when {
+  color: var(--ember);
+}
+.what,
+.why,
+.hint {
+  color: var(--muted);
+}
+.why {
+  padding-block-start: 8px;
+  border-block-start: 1px dashed var(--line-strong);
+}
+.ring {
+  text-align: center;
+}
+.circle {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.seats {
+  font-weight: 700;
+  text-wrap: balance;
+}
+.light {
+  opacity: 0.5;
+}
+.circle stop {
+  stop-color: var(--ember-fill);
+}
+.flame {
+  fill: var(--ember-fill);
+}
+.logs {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sitter {
+  fill: var(--text);
+}
+.stool {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.tags li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border: 1.5px solid var(--ember);
+  rotate: 45deg;
+}
+.tags .wanted {
+  font-weight: 700;
+}
+.tags .wanted::before {
+  background: var(--ember);
+}
+
+/* Tonight along the clock. */
+.clock {
+  position: relative;
+  padding-block-start: 40px;
+}
+.hours span {
+  position: absolute;
+  inset-block: 0;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line);
+  color: var(--muted);
+}
+.lanes {
+  position: relative;
+  display: grid;
+  gap: 22px;
+}
+.lanes li {
+  display: grid;
+  gap: 8px;
+}
+.burn {
+  width: var(--long);
+  height: 14px;
+  margin-inline-start: var(--from);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ember-fill), var(--raised));
+  border: 1px solid var(--line-strong);
+}
+.lane {
+  width: fit-content;
+  max-width: min(420px, 100%);
+  margin-inline-start: min(var(--from), calc(100% - 420px));
+  padding: 14px 20px;
+  border-radius: 6px 28px 28px;
+  background: var(--surface);
+  box-shadow: var(--paper);
+}
+
+/* Everything as a table. */
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 14px 14px 14px 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+tbody th {
+  font-size: 19px;
+}
+tbody th span {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* One game's own page. */
+.back {
+  padding-block: 28px 8px;
+}
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-areas: "head ring" "about join";
+  gap: 28px 56px;
+  align-items: start;
+}
+.page > header {
+  grid-area: head;
+  display: grid;
+  gap: 14px;
+  align-self: center;
+}
+.page > .ring {
+  grid-area: ring;
+  font-size: 19px;
+}
+.pitch {
+  max-width: 34ch;
+  font-size: 22px;
+}
+.about {
+  grid-area: about;
+  display: grid;
+  gap: 18px;
+}
+dl {
+  display: grid;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+}
+dt {
+  color: var(--muted);
+}
+.comfort {
+  display: grid;
+  gap: 10px;
+}
+.comfort strong,
+.comfort span {
+  display: block;
+}
+.join {
+  grid-area: join;
+  display: grid;
+  gap: 10px;
+  padding: 26px;
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: var(--paper);
+}
+.join input,
+.join textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.join label {
+  min-height: 0;
+  padding-block-start: 6px;
+  font-weight: 700;
+}
+.join button {
+  min-height: 52px;
+  margin-block-start: 8px;
+  border: 2px solid var(--text);
+  border-radius: 999px;
+  background: var(--ember-fill);
+  color: var(--on-ember);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sent {
+  grid-area: join;
+  padding: 26px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 20px;
+}
+
+@media (max-width: 860px) {
+  .invites,
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page {
+    grid-template-areas: "head" "ring" "join" "about";
+  }
+  .page > .ring,
+  .invite.first .ring {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+  .invite.first {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .lane {
+    margin-inline-start: 0;
+  }
+}
+@media (max-width: 480px) {
+  .invite:not(.first) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invite:not(.first) .ring {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    text-align: start;
+  }
+  dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (forced-colors: active) {
+  .sitter {
+    fill: CanvasText;
+  }
+  .stool {
+    stroke: CanvasText;
+  }
+}

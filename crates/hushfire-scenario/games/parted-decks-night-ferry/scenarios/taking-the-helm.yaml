@@ -1,0 +1,21 @@
+name: more than half of a deck can take the helm away, and the other deck has no say
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [Ben backs Cai, Dee backs Cai]
+    expect:
+      everyone: { not-sees: [any helm for Cai] }
+  - do: [Cai backs Eli]
+    expect:
+      everyone: { sees: [Cai openly backed Eli], not-sees: [any helm for Eli] }
+  - do: [Ana backs Eli]
+    expect:
+      everyone: [Eli took the upper helm]
+  - do: [timer first-hour-timer fires]
+  - do: [Eli sends Cai]
+  - refused: Ana sends Cai
+  - do: [Ben sends Dee]
+    expect:
+      everyone: [Cai is on the lower deck, Dee is on the upper deck]

@@ -1,0 +1,28 @@
+name: the town wins by voting out the last mobster
+game: mafia-small-town
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the mobster
+      - the Narrator deals Ben the detective
+      - the Narrator deals Cai the doctor
+      - the Narrator deals Dee the citizen
+      - the Narrator deals Eli the citizen
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Cai looks after Ben, the Narrator sends the doctor back to sleep]
+  - do: [Ana goes for Eli, the Narrator sends the mafia back to sleep]
+  - do: [Ben looks into Ana, the Narrator sends the detective back to sleep]
+    expect: { everyone: [Eli is dead, Eli is the citizen, it is day] }
+  - do:
+      - Ben votes for Ana
+      - Cai votes for Ana
+      - Dee votes for Ana
+      - the Narrator closes the vote
+expect:
+  everyone: [Ana was voted out, Ana is the mobster, the town wins, the game is over]

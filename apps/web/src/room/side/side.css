@@ -1,0 +1,72 @@
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.side :is(h3, p) {
+  margin: 0;
+}
+.side__rooms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.side__room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+/* Yours has a heavier edge, and says so in words too. */
+.side__room[data-you="inside"] {
+  border: 2px solid var(--ember);
+}
+.side__knock {
+  display: flex;
+  align-items: center;
+}
+.side__visitor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.side__door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.side__door [aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.side__choices {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.side__talked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+.side__choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}

@@ -1,0 +1,24 @@
+# Where players talk in an online game.
+decls:
+  channels:
+    street: { who: [everyone], write: [the-living], when: day }
+    cellar: { who: [{ team: syndicate }], write: [the-living], when: night }
+    vestry: { who: [{ team: chapel }], write: [the-living], when: night }
+    dead: { who: [the-dead] }
+    # The bell-ringer hears the dead at night, and they hear the bell-ringer. Neither sees who wrote what.
+    belfry: { who: [the-dead, { role: bell-ringer }], when: night, anonymous: true }
+    # The constable and whoever they hold tonight. With no names, the one held isn't told who has them.
+    lock-up:
+      who: []
+      when: night
+      anonymous: true
+      members:
+        { players: { or: [{ has: { on: it, kind: held } }, { has: { on: it, kind: holding } }] } }
+    narrator: { who: [everyone], private: true }
+    # Everyone sees who whispers to whom, and only the two of them read it.
+    whispers:
+      who: [everyone]
+      write: [the-living]
+      when: day
+      kind: whispers
+      whispering: { past-others: true }

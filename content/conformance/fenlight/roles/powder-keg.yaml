@@ -1,0 +1,101 @@
+team: mire
+category: thrall
+# Executed, it doesn't die yet: it plays a game of hands with whoever nominated it, in a phase of
+# Long Night's own. Winning, it lives on. Losing, the powder blows: it dies, and so do all but
+# three of the living, whom the Narrator chooses, with three drawn at random filled in for them.
+# With nobody to ask, the three drawn are spared. Those three then point on a countdown, and
+# whoever is pointed at most dies too. The Narrator starts the game of hands and the countdown with the
+# secret choices tool.
+abilities:
+  # Remembers who nominated it last, for the table to be told who it plays.
+  - ability:
+      id: mark-the-nominator
+      trigger:
+        event:
+          event: nomination
+          filter: { cmp: [{ field: { of: event, field: nominee } }, eq, me] }
+      body:
+        - set: { name: nominated-by, scope: role, value: { field: { of: event, field: by } } }
+  # Executed, it doesn't die. Everyone is told its fuse is lit, and whom it plays.
+  - ability:
+      id: light-the-fuse
+      trigger:
+        intercept:
+          event: death
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: execution }] }
+              - { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+      body:
+        - cancel
+        - set: { name: fuse, scope: role, value: { lit: { bool: true } } }
+        - emit:
+            event: fuse-lit
+            fields: { seat: me, against: { var: { name: nominated-by, scope: role } } }
+  # Winning the game of hands, it lives on, and the day ends without an execution.
+  - ability:
+      id: the-fuse-goes-out
+      trigger:
+        event:
+          event: duel-result
+          filter:
+            and:
+              - { holds: { var: { name: fuse, scope: role } } }
+              - { cmp: [{ field: { of: event, field: winner } }, eq, me] }
+      body:
+        - set: { name: fuse, scope: role, value: { lit: unit } }
+        - emit: { event: fuse-out, fields: { seat: me } }
+  # Losing it, it dies, and so do all but three of the living, whom the Narrator chooses.
+  - ability:
+      id: the-powder-blows
+      trigger:
+        event:
+          event: duel-result
+          filter:
+            and:
+              - { holds: { var: { name: fuse, scope: role } } }
+              - qnt:
+                  q: any
+                  var: h
+                  set: { value: { field: { of: event, field: hands } } }
+                  test: { cmp: [{ field: { of: { get: h }, field: seat } }, eq, me] }
+              - not: { cmp: [{ field: { of: event, field: winner } }, eq, me] }
+              - not: { cmp: [{ field: { of: event, field: winner } }, eq, { lit: unit }] }
+      body:
+        - set: { name: fuse, scope: role, value: { lit: unit } }
+        - let:
+            var: others
+            value:
+              set:
+                players:
+                  and:
+                    - { cmp: [it, ne, me] }
+                    - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+        - kill: { target: me, cause: powder, bypass: true }
+        - if:
+            cond:
+              { cmp: [{ agg: { agg: count, set: { value: { get: others } } } }, gt, { int: 3 }] }
+            then:
+              - pick: { var: spared, from: { value: { get: others } }, by: fac, n: 3 }
+              - each:
+                  var: s
+                  set: { minus: [{ value: { get: others } }, { value: { get: spared } }] }
+                  body:
+                    - kill: { target: { get: s }, cause: powder, bypass: true }
+        - set: { name: blast, scope: game, value: { lit: { bool: true } } }
+        - emit: { event: powder-blew, fields: { seat: me } }
+  # After the blast, whoever the countdown's pointing names most dies too. On a tie, nobody does.
+  - ability:
+      id: the-last-spark
+      trigger:
+        event:
+          event: pointing-result
+          filter: { holds: { var: { name: blast, scope: game } } }
+      options: { flags: { dead-ok: true } }
+      body:
+        - set: { name: blast, scope: game, value: { lit: unit } }
+        - if:
+            cond: { not: { cmp: [{ field: { of: event, field: most } }, eq, { lit: unit }] } }
+            then:
+              - kill: { target: { field: { of: event, field: most } }, cause: powder, bypass: true }
+        - emit: { event: powder-spent }

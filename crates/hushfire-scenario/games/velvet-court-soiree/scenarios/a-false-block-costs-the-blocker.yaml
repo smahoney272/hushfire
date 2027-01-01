@@ -1,0 +1,17 @@
+name: a false block that's challenged costs the blocker a mask, and the action goes ahead
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to beg]
+  - do: [Ben chooses to pilfer, Ben aims at Ana, Ana believes it, Cai believes it]
+  - do: [Ana blocks as the magpie, Ben challenges]
+    expect:
+      everyone: [Ben caught Ana pretending to be the magpie, Ben took 2 from Ana]
+  - do: [Ana gives up card card-1]
+    expect:
+      everyone: [Ana shows the apothecary, it's Cai to act]

@@ -1,0 +1,10 @@
+# A death tells everyone the team, and the role stays a secret.
+settings:
+  night:
+    night-order: { reveal: team }
+  morning:
+    last-shot: { reveal: team }
+  voting:
+    vote: { reveal: team }
+  aftermath:
+    last-shot: { reveal: team }

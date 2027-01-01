@@ -1,0 +1,142 @@
+# Silent Supper: somebody spoiled the supper, and the only one who saw it is a mime. It tests a player who can
+# say nothing except by placing markers, and isn't a game instances offer by default.
+id: silent-supper
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [diners, meddlers]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: sitting-down }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: sitting-down
+      modules: [{ module: cues, settings: { cue: sit-down } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: table-laid }
+    - id: table-laid
+      modules: [{ module: cues, settings: { cue: lay-the-table } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: spoiling }
+    # The spoiler secretly picks one of the ways and one of the traces in front of them.
+    - id: spoiling
+      modules:
+        - module: day-clock
+          settings: { deadline: spoiling-timer, seconds: 60, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: spoil-with, public: false }
+              - { ability: leave-behind, public: false }
+      exits:
+        - when: { event: { module: abilities, name: supper-spoiled } }
+          then: { to: seen }
+        - when: { deadline: spoiling-timer }
+          then: { to: seen }
+        - when: advance
+          then: { to: seen }
+    - id: seen
+      modules: [{ module: cues, settings: { cue: the-mime-saw } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: miming }
+    # The mime marks this round's tiles. That's all the mime can ever say.
+    - id: miming
+      modules:
+        - module: day-clock
+          settings: { deadline: miming-timer, seconds: 90, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: mark-place, public: true }
+              - { ability: mark-hour, public: true }
+              - { ability: mark-mood, public: true }
+              - { ability: mark-feel, public: true }
+              - { ability: mark-size, public: true }
+              - { ability: think-again, public: true }
+      exits:
+        - when: { event: { module: abilities, name: tiles-marked } }
+          then: { to: inquiry }
+        - when: { deadline: miming-timer }
+          then: { to: inquiry }
+        - when: advance
+          then: { to: inquiry }
+    - id: inquiry
+      modules:
+        - module: day-clock
+          settings: { deadline: inquiry-timer, seconds: 240, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: accuse, public: true }
+              - { ability: name-the-way, public: true }
+              - { ability: name-the-trace, public: true }
+      exits:
+        - when: { event: { module: abilities, name: solved } }
+          then: { to: last-word }
+        - when: { event: { module: abilities, name: nobody-left-to-accuse } }
+          then: { to: unsolved }
+        - when: { deadline: inquiry-timer }
+          then: { to: next-course }
+        - when: advance
+          then: { to: next-course }
+    - id: next-course
+      modules: [{ module: cues, settings: { cue: clear-the-plates } }]
+      exits:
+        - when: { event: { module: abilities, name: another-course } }
+          then: { to: miming }
+        - when: { event: { module: abilities, name: supper-over } }
+          then: { to: unsolved }
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: miming }
+    # The spoiler was found, and can still win by finding the scullion.
+    - id: last-word
+      modules:
+        - module: day-clock
+          settings: { deadline: last-word-timer, seconds: 60, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: point-out, public: true }
+      exits:
+        - when: { event: { module: abilities, name: scullion-named } }
+          then: { to: verdict }
+        - when: { deadline: last-word-timer }
+          then: { to: not-named }
+        - when: advance
+          then: { to: not-named }
+    - id: not-named
+      modules: [{ module: cues, settings: { cue: nobody-was-pointed-out } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: verdict }
+    - id: unsolved
+      modules: [{ module: cues, settings: { cue: nobody-worked-it-out } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: verdict }
+    - id: verdict
+      modules: [{ module: end-check }]
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end

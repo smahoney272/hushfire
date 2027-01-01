@@ -1,0 +1,107 @@
+team: lantern
+category: warden
+abilities:
+  # First night: how many pairs of neighbours are both of the mire. If any player who may register
+  # otherwise is in play, the Narrator gives the number.
+  - ability:
+      id: count-the-reeds
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - let:
+            var: pairs
+            value:
+              agg:
+                agg: count
+                set:
+                  players:
+                    and:
+                      - is: { of: it, facet: team, value: { name: mire }, lens: "true" }
+                      - qnt:
+                          q: any
+                          var: next
+                          set: { ring: { from: it, dir: cw, k: { int: 1 } } }
+                          test:
+                            {
+                              is:
+                                {
+                                  of: { get: next },
+                                  facet: team,
+                                  value: { name: mire },
+                                  lens: "true",
+                                },
+                            }
+        - if:
+            cond:
+              qnt:
+                q: any
+                var: s
+                set: { players: null }
+                test:
+                  in:
+                    - { attr: { of: { get: s }, facet: role, lens: "true" } }
+                    - of:
+                        [
+                          { name: fen-hermit },
+                          { name: sleepwalker },
+                          { name: mire-brewer },
+                          { name: corpse-candle },
+                        ]
+            then:
+              - pick:
+                  var: pairs
+                  by: fac
+                  from: { of: [{ int: 0 }, { int: 1 }, { int: 2 }, { int: 3 }] }
+                  default: { value: { get: pairs } }
+        - tell:
+            to: { of: [me] }
+            fact: mire-pairs
+            value: { get: pairs }
+  # Each later night: how many of its two living neighbours are of the mire. If either may register
+  # otherwise, the Narrator gives the number.
+  - ability:
+      id: listen-to-the-reeds
+      trigger: { phase: { phase: night, n: not-first } }
+      body:
+        - let:
+            var: near
+            value:
+              set:
+                ring:
+                  from: me
+                  k: { int: 1 }
+                  skip: { not: { is: { of: it, facet: alive, value: { lit: { bool: true } } } } }
+        - let:
+            var: count
+            value:
+              agg:
+                agg: count
+                set:
+                  where:
+                    - { value: { get: near } }
+                    - is: { of: it, facet: team, value: { name: mire }, lens: "true" }
+        - if:
+            cond:
+              qnt:
+                q: any
+                var: s
+                set: { value: { get: near } }
+                test:
+                  in:
+                    - { attr: { of: { get: s }, facet: role, lens: "true" } }
+                    - of:
+                        [
+                          { name: fen-hermit },
+                          { name: sleepwalker },
+                          { name: mire-brewer },
+                          { name: corpse-candle },
+                        ]
+            then:
+              - pick:
+                  var: count
+                  by: fac
+                  from: { of: [{ int: 0 }, { int: 1 }, { int: 2 }] }
+                  default: { value: { get: count } }
+        - tell:
+            to: { of: [me] }
+            fact: mire-neighbours
+            value: { get: count }

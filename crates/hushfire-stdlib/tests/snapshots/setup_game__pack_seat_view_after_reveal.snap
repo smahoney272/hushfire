@@ -1,0 +1,163 @@
+---
+source: crates/hushfire-stdlib/tests/setup_game.rs
+expression: "seat_view(&a, pack[0].0)"
+---
+{
+  "seat": 1,
+  "phase": {
+    "in": {
+      "phase": "setup",
+      "interrupted": []
+    }
+  },
+  "seats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "known": [
+    {
+      "about": "game",
+      "fact": "role-list",
+      "value": {
+        "list": [
+          {
+            "name": "farmer"
+          },
+          {
+            "name": "lookout"
+          },
+          {
+            "name": "healer"
+          },
+          {
+            "name": "hermit"
+          },
+          {
+            "name": "apprentice"
+          },
+          {
+            "name": "howler"
+          },
+          {
+            "name": "ringleader"
+          }
+        ]
+      },
+      "step": 0
+    },
+    {
+      "about": {
+        "seat": 1
+      },
+      "fact": "role",
+      "value": {
+        "name": "howler"
+      },
+      "step": 0
+    },
+    {
+      "about": {
+        "seat": 1
+      },
+      "fact": "team",
+      "value": {
+        "name": "pack"
+      },
+      "step": 0
+    },
+    {
+      "about": {
+        "seat": 5
+      },
+      "fact": "team",
+      "value": {
+        "name": "pack"
+      },
+      "step": 0
+    }
+  ],
+  "events": [
+    {
+      "phase-entered": {
+        "phase": "setup",
+        "entry": "next"
+      }
+    },
+    {
+      "announced": {
+        "about": "game",
+        "fact": "role-list",
+        "value": {
+          "list": [
+            {
+              "name": "farmer"
+            },
+            {
+              "name": "lookout"
+            },
+            {
+              "name": "healer"
+            },
+            {
+              "name": "hermit"
+            },
+            {
+              "name": "apprentice"
+            },
+            {
+              "name": "howler"
+            },
+            {
+              "name": "ringleader"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "learned": {
+        "about": {
+          "seat": 1
+        },
+        "fact": "role",
+        "value": {
+          "name": "howler"
+        }
+      }
+    },
+    {
+      "learned": {
+        "about": {
+          "seat": 1
+        },
+        "fact": "team",
+        "value": {
+          "name": "pack"
+        }
+      }
+    },
+    {
+      "learned": {
+        "about": {
+          "seat": 5
+        },
+        "fact": "team",
+        "value": {
+          "name": "pack"
+        }
+      }
+    },
+    {
+      "module": {
+        "module": "setup",
+        "name": "roles-revealed",
+        "data": "unit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+team: village
+abilities:
+  # Once dead, takes another player along. The last-shot module says when.
+  - ability:
+      id: parting-shot
+      trigger: { act: { window: any } }
+      body:
+        - pick: { var: player, from: { players: null } }
+        - kill: { target: { get: player }, cause: hunter }

@@ -1,0 +1,30 @@
+name: the drifter is innocent but looks guilty to the detective
+game: mafia-big-city
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the mobster
+      - the Narrator deals Ben the mobster
+      - the Narrator deals Cai the detective
+      - the Narrator deals Dee the doctor
+      - the Narrator deals Eli the vigilante
+      - the Narrator deals Fay the drifter
+      - the Narrator deals Gus the citizen
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee looks after Gus, the Narrator sends the doctor back to sleep]
+  - do: [Ana goes for Gus, the Narrator sends the mafia back to sleep]
+  - do: [the Narrator sends the vigilante back to sleep]
+  - do: [Cai looks into Fay, the Narrator sends the detective back to sleep]
+    expect:
+      Cai: ["Fay seems to be the mafia's"]
+      Gus: { not-sees: [which side Fay is on] }
+expect:
+  everyone: { sees: [it is day], not-sees: [whether Gus died] }

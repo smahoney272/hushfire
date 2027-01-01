@@ -1,0 +1,81 @@
+name: once the understudy holds the name-caller's ability, its first nomination can hush the night
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the understudy
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the feverling
+      - the Narrator deals Gus the well-speaker
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator answers Ben,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # The Name-caller is executed, and Ana takes up its ability.
+  - do:
+      [
+        Ana nominates Dee,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Fay votes yes,
+        the Narrator closes the vote,
+      ]
+  - do: [the Narrator ends the day's voting]
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Fay+Gus,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  # The wisp took the Feverling, so the Narrator is asked whether a thrall gains the Powder-keg's
+  # ability. They give it to nobody.
+  - do:
+      [
+        the Narrator answers neither,
+        the Narrator closes slot 7,
+        the Narrator gives the Feverling's gift to nobody,
+      ]
+  # Day 2: Ana's first nomination since then is executed, so the wisp kills nobody tonight.
+  - do:
+      [Ana nominates Ben, Ana votes yes, Cai votes yes, Eli votes yes, the Narrator closes the vote]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [Ben was executed, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        Eli lures Ana+Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+expect:
+  everyone: { sees: [it is day], not-sees: [Ana is dead, Cai is dead, the game is over] }

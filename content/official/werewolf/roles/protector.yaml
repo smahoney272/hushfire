@@ -1,0 +1,10 @@
+team: village
+complex: true
+abilities:
+  # Keeps one player safe for the night. rules/protection.yaml says what being safe does.
+  - ability:
+      id: stand-guard
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null }, visit: true }
+        - mark: { on: { get: player }, kind: protected, until: dawn }

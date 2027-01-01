@@ -1,0 +1,102 @@
+team: lantern
+category: warden
+abilities:
+  # First night: two players, and a thrall role one of them holds. The Narrator picks the two.
+  # The fen-hermit and the sleepwalker may register as thralls, as any thrall role.
+  - ability:
+      id: read-the-catch
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - pick:
+            var: x
+            by: fac
+            from:
+              players:
+                and:
+                  - { cmp: [it, ne, me] }
+                  - or:
+                      - is: { of: it, facet: category, value: { name: thrall }, lens: "true" }
+                      - in:
+                          - { attr: { of: it, facet: role, lens: "true" } }
+                          - { of: [{ name: fen-hermit }, { name: sleepwalker }] }
+            default: first
+        - pick:
+            var: r
+            by: fac
+            from:
+              roles:
+                among: all
+                filter:
+                  and:
+                    - is: { of: it, facet: category, value: { name: thrall } }
+                    - or:
+                        - is:
+                            {
+                              of: it,
+                              facet: name,
+                              value: { attr: { of: { get: x }, facet: role, lens: "true" } },
+                            }
+                        - not:
+                            is:
+                              {
+                                of: { get: x },
+                                facet: category,
+                                value: { name: thrall },
+                                lens: "true",
+                              }
+            default: first
+        - pick:
+            var: y
+            by: fac
+            from: { players: { and: [{ cmp: [it, ne, me] }, { cmp: [it, ne, { get: x }] }] } }
+            default: first
+        - each:
+            var: s
+            set: { of: [{ get: x }, { get: y }] }
+            body:
+              - tell: { to: { of: [me] }, about: { get: s }, fact: might-be, value: { get: r } }
+  # Remembers who the table executed today.
+  - ability:
+      id: note-the-drowned
+      trigger:
+        event:
+          event: death
+          filter: { cmp: [{ field: { of: event, field: cause } }, eq, { name: execution }] }
+      body:
+        - set: { name: drowned, scope: player, value: { field: { of: event, field: victim } } }
+  # Each later night: the role of whoever the table executed today. The fen-hermit and the
+  # sleepwalker may register as any thrall or wisp role.
+  - ability:
+      id: name-the-drowned
+      trigger: { phase: { phase: night, n: not-first } }
+      body:
+        - if:
+            cond: { not: { cmp: [{ var: { name: drowned, scope: player } }, eq, { lit: unit }] } }
+            then:
+              - let: { var: d, value: { var: { name: drowned, scope: player } } }
+              - let: { var: r, value: { attr: { of: { get: d }, facet: role, lens: "true" } } }
+              - if:
+                  cond:
+                    in:
+                      - { get: r }
+                      - { of: [{ name: fen-hermit }, { name: sleepwalker }] }
+                  then:
+                    - pick:
+                        var: r
+                        by: fac
+                        from:
+                          roles:
+                            among: all
+                            filter:
+                              or:
+                                - is: { of: it, facet: name, value: { get: r } }
+                                - in:
+                                    - { attr: { of: it, facet: category } }
+                                    - { of: [{ name: thrall }, { name: wisp }] }
+                        default: { value: { get: r } }
+              - tell:
+                  to: { of: [me] }
+                  about: { get: d }
+                  fact: role
+                  value: { get: r }
+              - set: { name: drowned, scope: player, value: { lit: unit } }

@@ -1,0 +1,33 @@
+name: with ten coins a guest can only banish, and the last guest left wins
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to collect, Ben believes it, Cai believes it]
+  - do: [Ben chooses to collect, Ana believes it, Cai believes it]
+  - do: [Cai chooses to collect, Ana believes it, Ben believes it]
+  - do: [Ana chooses to collect, Ben believes it, Cai believes it]
+  - do: [Ben chooses to collect, Ana believes it, Cai believes it]
+  - do: [Cai chooses to collect, Ana believes it, Ben believes it]
+  - do: [Ana chooses to collect, Ben believes it, Cai believes it]
+  - do: [Ben chooses to collect, Ana believes it, Cai believes it]
+  - do: [Cai chooses to collect, Ana believes it, Ben believes it]
+  - refused: Ana chooses to beg
+  - do: [Ana chooses to banish, Ana aims at Ben, Ben gives up card card-1]
+    expect:
+      everyone:
+        { sees: [Ana paid 7, Ben shows the magpie, it's Ben to act], not-sees: [Ben is out] }
+  - do: [Ben chooses to banish, Ben aims at Cai, Cai gives up card card-1]
+  - do: [Cai chooses to banish, Cai aims at Ben]
+    expect:
+      everyone:
+        { sees: [Ben shows the viper, Ben is out, it's Ana to act], not-sees: [the game is over] }
+  - do: [Ana chooses to collect, Cai believes it]
+  - do: [Cai chooses to collect, Ana believes it]
+  - do: [Ana chooses to banish, Ana aims at Cai]
+expect:
+  everyone: [Cai is out, the last guest is Ana, the game is over]

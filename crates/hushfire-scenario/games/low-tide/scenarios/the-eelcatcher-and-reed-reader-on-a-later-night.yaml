@@ -1,0 +1,53 @@
+name: after an execution, the eelcatcher learns what the drowned player was, and the reed-reader counts living neighbours
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the eelcatcher
+      - the Narrator deals Ben the reed-reader
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the bog-oak
+      - the Narrator deals Eli the mire-brewer
+      - the Narrator deals Fay the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  # The first night: the eelcatcher's pair, then one pair of mire neighbours, Eli and Fay. The
+  # mire-brewer and the corpse-candle may register otherwise, so the Narrator gives that number.
+  - do: [the Narrator closes slot 0, the Narrator closes slot 1, the Narrator closes slot 2]
+  - do: [the Narrator answers Eli, the Narrator answers mire-brewer, the Narrator answers Ben]
+    expect: { Ana: [Eli might be the mire-brewer, Ben might be the mire-brewer] }
+  - do: [the Narrator closes slot 3, the Narrator answers 1]
+    expect: { Ben: [1 pairs of neighbours are of the mire] }
+  - do: [the Narrator closes slot 4, the Narrator closes slot 5, the Narrator closes slot 6]
+    expect: { everyone: [it is day] }
+  # The table drowns Eli.
+  - do:
+      - Ana nominates Eli
+      - Ana votes yes
+      - Ben votes yes
+      - Cai votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone: [Eli was executed, Eli is dead, it is night]
+      Ana: { not-sees: [which role Eli holds] }
+      public: { not-sees: [which role Eli holds] }
+  # The second night: the wardwife wards Ben, so the wisp's lure fails.
+  - do: [the Narrator closes slot 0, Cai wards Ben, the Narrator closes slot 1]
+  - do: [Fay lures Ben, the Narrator closes slot 2]
+  - do: [the Narrator closes slot 3]
+    expect:
+      Ana: [Eli is the mire-brewer]
+      Ben: { not-sees: [which role Eli holds] }
+  # Ben's living neighbours are Ana and Cai.
+  - do: [the Narrator closes slot 4]
+    expect: { Ben: [0 living neighbours are of the mire] }
+  - do: [the Narrator closes slot 5, the Narrator closes slot 6, the Narrator closes slot 7]
+expect:
+  everyone: { sees: [it is day], not-sees: [Ben is dead] }
+  Narrator: { not-sees: [Ben is dead] }

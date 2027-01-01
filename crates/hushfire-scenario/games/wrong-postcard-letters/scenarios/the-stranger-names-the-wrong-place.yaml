@@ -1,0 +1,13 @@
+name: the stranger naming the wrong place loses the round
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do: [Ben says its the bakery]
+    expect:
+      everyone:
+        {
+          sees: [the friends win the round, Dee scored 1 and has 1],
+          not-sees: [the strangers win the round],
+        }

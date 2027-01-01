@@ -1,0 +1,9 @@
+# fails: live play, final expectations: Ana doesn't see "Zed team is seekers"
+name: the table is wrongly expected to learn a newcomer's side
+game: toy
+seats: [Ana, Theo]
+steps:
+  - Narrator seats Zed first
+  - Narrator gives Zed the drop-in role drifter on team seekers
+expect:
+  Ana: [Zed drop-in-role is drifter, Zed team is seekers]

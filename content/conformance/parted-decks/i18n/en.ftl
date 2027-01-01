@@ -1,0 +1,72 @@
+# Text for Parted Decks. All wording here is original.
+pack-name = Parted Decks
+team-harbour = The harbour
+team-gale = The gale
+role-captain = Captain
+    .help = Keep off the storm-caller's deck. If you're on different decks when the ferry lands, the harbour wins.
+role-storm-caller = Storm-caller
+    .help = Be on the captain's deck when the ferry lands, and the gale wins.
+role-deckhand = Deckhand
+    .help = You're with the harbour. Keep the captain and the storm-caller apart.
+role-stowaway = Stowaway
+    .help = You're with the gale. Bring the storm-caller to the captain.
+setup-night-ferry = Parted Decks
+
+phase-setup = Setting up
+phase-boarding = Boarding
+phase-first-hour = The first hour
+phase-second-hour = The second hour
+phase-last-hour = The last hour
+phase-crossing = The helms choose
+phase-gangway = The gangway
+phase-log = The ship's log
+phase-landfall = Landfall
+phase-ashore = Ashore
+phase-began-first-hour = The two decks can't hear each other. Talk to whoever is on yours.
+phase-began-crossing = Each helm picks somebody to send to the other deck.
+track-crossings = Crossings
+
+deck-upper = the upper deck
+deck-lower = the lower deck
+helm-upper = the upper deck
+helm-lower = the lower deck
+told-deck = { $seat } is on { $deck }.
+told-helm = { $seat } has the helm of { $helm }.
+told-own-deck = You're on { $deck }.
+told-own-helm = You have the helm of { $helm }.
+
+day-use-back = Say who should have your deck's helm
+day-use-show-colours = Offer to show somebody your side, and see theirs
+day-use-show-cards = Offer to show somebody your card, and see theirs
+day-use-send = Send somebody to the other deck
+value-yes = Yes
+choice-yes = yes
+value-no = No
+choice-no = no
+both-have-picked = Both helms have picked.
+on-to-the-second-hour = The second hour begins. It's shorter.
+on-to-the-last-hour = The last hour begins. It's the shortest.
+land-in-sight = Land in sight!
+advance-first-hour = End the hour
+advance-second-hour = End the hour
+advance-last-hour = End the hour
+advance-crossing = Go without waiting for the helms
+deadline-first-hour-timer = The first hour
+deadline-second-hour-timer = The second hour
+deadline-last-hour-timer = The last hour
+deadline-crossing-timer = Time to pick somebody
+
+channel-upper-deck = The upper deck
+channel-lower-deck = The lower deck
+channel-narrator = The Narrator
+
+ability-back = backing somebody
+ability-show-colours = showing colours
+ability-show-cards = showing cards
+ability-send = sending somebody over
+ability-board = boarding
+ability-cross = the crossing
+ability-one-crossing = the first crossing
+ability-two-crossings = the second crossing
+ability-three-crossings = the third crossing
+ability-land = landfall

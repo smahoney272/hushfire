@@ -1,0 +1,37 @@
+name: if the table executes the hanger-on, the mire wins
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the hanger-on
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the harpooner
+      - the Narrator deals Eli the mire-brewer
+      - the Narrator deals Fay the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do:
+      - Ben nominates Ana
+      - Ben votes yes
+      - Cai votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+expect:
+  everyone: [Ana was executed, the mire wins, the game is over]

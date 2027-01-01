@@ -1,0 +1,99 @@
+#!/bin/sh
+# Backs up an instance's database, encrypted, and restores it (docs/operators/backups.md).
+#
+#   hushfire-backup now             makes one backup, then deletes those that have expired
+#   hushfire-backup every-day       does that now and once a day from then on
+#   hushfire-backup recent          fails unless the last backup is a little over a day old at most
+#   hushfire-backup restore <file>  puts one into an empty database, with the private key in BACKUP_KEY_FILE
+#
+# The database is found by libpq's own variables: PGHOST, PGUSER, PGPASSWORD and PGDATABASE. It has to be the login
+# that owns the tables, and one that row-level security doesn't hold back.
+#
+# BACKUP_RECIPIENT is the public key backups are encrypted to. The private key isn't needed to make them, so it's
+# kept somewhere else: whoever takes this machine can't open the old ones.
+set -eu
+# Without this, a dump that failed half way would look like a backup.
+set -o pipefail
+umask 077
+
+DIR=${BACKUP_DIR:-/backups}
+KEEP_DAYS=${BACKUP_KEEP_DAYS:-35}
+DAY=86400
+
+say() { echo "hushfire-backup: $*"; }
+fail() {
+  say "$*" >&2
+  exit 1
+}
+
+now() {
+  case ${BACKUP_RECIPIENT:-} in
+  age1* | "ssh-ed25519 "* | "ssh-rsa "*) ;;
+  *) fail "set BACKUP_RECIPIENT to your public key, which starts with age1" ;;
+  esac
+  file="$DIR/hushfire-$(date -u +%Y-%m-%dT%H-%M-%SZ).dump.age"
+  # It's encrypted on the way, so nothing readable is ever written to the disk. It gets its name once it's whole.
+  if ! pg_dump --format=custom | age --encrypt --recipient "$BACKUP_RECIPIENT" --output "$file.partial"; then
+    rm -f "$file.partial"
+    say "the backup failed, and nothing was kept of it" >&2
+    return 1
+  fi
+  mv "$file.partial" "$file"
+  say "wrote $file, $(du -h "$file" | cut -f1)"
+}
+
+# Backups hold accounts that have been deleted since, so they go on time even if no new one could be made.
+expire() {
+  case $KEEP_DAYS in
+  '' | *[!0-9]* | 0) fail "BACKUP_KEEP_DAYS has to be a number of days" ;;
+  esac
+  if [ -e "$DIR/hold" ]; then
+    say "$DIR/hold is there, so nothing expires until it's deleted"
+    return
+  fi
+  find "$DIR" -maxdepth 1 -type f -name 'hushfire-*.dump.age*' -mmin +$((KEEP_DAYS * 1440)) -print -delete |
+    while read -r gone; do say "deleted $gone, which was over $KEEP_DAYS days old"; done
+}
+
+every_day() {
+  # A container's first program is never stopped by a signal it doesn't answer, so it would be killed instead.
+  trap 'exit 0' TERM INT
+  while :; do
+    if now; then wait=$DAY; else wait=3600; fi
+    expire
+    # A signal is only answered at once while waiting for something in the background.
+    sleep "$wait" &
+    wait $!
+  done
+}
+
+recent() {
+  [ -n "$(find "$DIR" -maxdepth 1 -type f -name 'hushfire-*.dump.age' -mmin -1560)" ] ||
+    fail "there's been no backup for a day"
+}
+
+restore() {
+  file=${1:-}
+  [ -r "$file" ] || fail "say which backup to restore"
+  [ -r "${BACKUP_KEY_FILE:-}" ] || fail "set BACKUP_KEY_FILE to the file with your private key"
+  tables=$(psql -XAtc "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
+  [ "$tables" = 0 ] || fail "the database already has tables in it: restore into an empty one"
+  # Read to its end first, so that one that's damaged or cut short changes nothing.
+  age --decrypt --identity "$BACKUP_KEY_FILE" "$file" >/dev/null || fail "it can't be read with this key"
+  # Whoever signed out since it was made, or was signed out, would be signed in again. So nobody is.
+  {
+    age --decrypt --identity "$BACKUP_KEY_FILE" "$file" | pg_restore --no-owner --file=-
+    echo 'DELETE FROM public.sessions;'
+  } | psql -X --quiet --single-transaction --set=ON_ERROR_STOP=1 >/dev/null || fail "nothing was restored"
+  say "restored $file. Everyone has to sign in again."
+}
+
+case ${1:-} in
+now)
+  now && expire
+  ;;
+every-day) every_day ;;
+recent) recent ;;
+restore) restore "${2:-}" ;;
+*) fail "use now, every-day, recent or restore <file>" ;;
+esac

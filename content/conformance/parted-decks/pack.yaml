@@ -1,0 +1,129 @@
+# Parted Decks: a ferry whose two decks can't hear each other, swapping passengers as the storm comes in. It
+# tests rooms that are kept apart, and isn't a game instances offer by default.
+id: parted-decks
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [harbour, gale]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: boarding }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: boarding
+      modules: [{ module: cues, settings: { cue: find-a-deck } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: first-hour }
+    # Talk to whoever is on your deck. Each hour is shorter than the one before.
+    - id: first-hour
+      modules:
+        - module: day-clock
+          settings: { deadline: first-hour-timer, seconds: 180, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: back, public: true }
+              - { ability: show-colours, public: false }
+              - { ability: show-cards, public: false }
+      exits:
+        - when: { deadline: first-hour-timer }
+          then: { to: crossing }
+        - when: advance
+          then: { to: crossing }
+    - id: second-hour
+      modules:
+        - module: day-clock
+          settings: { deadline: second-hour-timer, seconds: 120, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: back, public: true }
+              - { ability: show-colours, public: false }
+              - { ability: show-cards, public: false }
+      exits:
+        - when: { deadline: second-hour-timer }
+          then: { to: crossing }
+        - when: advance
+          then: { to: crossing }
+    - id: last-hour
+      modules:
+        - module: day-clock
+          settings: { deadline: last-hour-timer, seconds: 60, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: back, public: true }
+              - { ability: show-colours, public: false }
+              - { ability: show-cards, public: false }
+      exits:
+        - when: { deadline: last-hour-timer }
+          then: { to: crossing }
+        - when: advance
+          then: { to: crossing }
+    # The two helms each pick somebody to send over. Neither learns who the other picked until both have.
+    - id: crossing
+      modules:
+        - module: day-clock
+          settings: { deadline: crossing-timer, seconds: 45, counts-day: false }
+        - module: day-actions
+          settings:
+            actions:
+              - { ability: send, public: false }
+      exits:
+        - when: { event: { module: abilities, name: both-have-picked } }
+          then: { to: gangway }
+        - when: { deadline: crossing-timer }
+          then: { to: gangway }
+        - when: advance
+          then: { to: gangway }
+    - id: gangway
+      modules: [{ module: cues, settings: { cue: cross-over } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: log }
+    - id: log
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: crossings
+                counts: [{ module: cues, event: cue-given, where: { cue: cross-over } }]
+                steps: [1, 2, 3]
+      exits:
+        - when: { event: { module: abilities, name: on-to-the-second-hour } }
+          then: { to: second-hour }
+        - when: { event: { module: abilities, name: on-to-the-last-hour } }
+          then: { to: last-hour }
+        - when: { event: { module: abilities, name: land-in-sight } }
+          then: { to: landfall }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: landfall }
+    - id: landfall
+      modules: [{ module: cues, settings: { cue: who-stands-together } }]
+      exits:
+        - when: { event: { module: cues, name: cue-done } }
+          then: { to: ashore }
+    - id: ashore
+      modules: [{ module: end-check }]
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: end

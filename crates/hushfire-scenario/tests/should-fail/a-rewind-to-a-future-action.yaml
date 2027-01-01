@@ -1,0 +1,6 @@
+# fails: step 1: action 3 hasn't happened yet
+name: a rewind that points forwards
+game: toy
+seats: [Ana, Theo, Kofi]
+steps:
+  - Narrator rewinds to action 3

@@ -1,0 +1,62 @@
+name: when the powder blows at a bigger table, everyone else dies but the three the Narrator spares, who point on a countdown
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay, Gus]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the powder-keg
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the ember-taker
+      - the Narrator deals Gus the weir-keeper
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+      - Gus has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      - Ana nominates Cai
+      - Ana votes yes
+      - Ben votes yes
+      - Dee votes yes
+      - Fay votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+      - the Narrator readies a duel round
+      - the Narrator asks Ana+Cai
+      - Ana plays stone
+      - Cai plays blade
+      - the Narrator closes the choice
+      - the Narrator spares Ana+Dee+Fay
+    # Six others were alive: the Narrator spares three, and the other three die.
+    expect:
+      everyone:
+        sees: [the powder blows for Cai, Cai is dead, Ben is dead, Eli is dead, Gus is dead]
+        not-sees: [Ana is dead, Dee is dead, Fay is dead]
+  # The wisp died in the blast, but the countdown still comes first.
+  - do:
+      - the Narrator readies a countdown round
+      - the Narrator asks Ana+Dee+Fay
+      - Ana points at Dee
+      - Fay points at Dee
+      - Dee points at Ana
+      - the countdown runs out
+    expect:
+      everyone: [who pointed where, Dee is dead, the powder is spent]
+expect:
+  everyone: [the lantern wins]

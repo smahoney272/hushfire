@@ -1,0 +1,52 @@
+name: the speaker and the clerk see the decrees they're given, and nobody sees what was put aside
+game: guild-hall-council
+seed: 56
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the guildmaster
+      - the Narrator deals Ben the guildmaster
+      - the Narrator deals Cai the guildmaster
+      - the Narrator deals Dee the fixer
+      - the Narrator deals Eli the kingpin
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana names Cai as clerk,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+    expect:
+      Ana: [Ana is dealt crooked+fair+crooked]
+      Cai: { not-sees: [what Ana is dealt] }
+      public: { not-sees: [what Ana is dealt] }
+  - refused: Cai puts aside card-1
+  - do: [Ana puts aside card-1]
+    expect:
+      everyone: [Ana puts one aside unseen]
+      Cai: { sees: [Cai is dealt fair+crooked], not-sees: [what Ana is dealt] }
+      Ana: { not-sees: [what Cai is dealt] }
+      Ben: { not-sees: [what Ana is dealt, what Cai is dealt, a decree passes] }
+  - do: [Cai passes card-1]
+    expect:
+      everyone: [a fair decree passes from Cai, Cai puts one aside unseen, Ben has the chair]
+  - { refused: Ben names Ana as clerk, because: bad-target }
+  - { refused: Ben names Cai as clerk, because: bad-target }
+  - { refused: Ben names Ben as clerk, because: bad-target }
+  - do:
+      [
+        Ben names Dee as clerk,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]

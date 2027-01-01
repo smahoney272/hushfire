@@ -1,0 +1,21 @@
+name: the first to six points wins
+game: moonlit-ball-midnight
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana puts on their mask,
+        Ben puts on their mask,
+        Cai puts on their mask,
+        Dee puts on their mask,
+      ]
+  - do: [Ana chooses to hold-court]
+  - do: [Ben believes it, Cai believes it, Dee believes it]
+  - do: [Ben chooses to look]
+  - do: [Cai chooses to look]
+  - do: [Dee chooses to look]
+  - do: [Ana chooses to hold-court]
+  - do: [Ben believes it, Cai believes it, Dee believes it]
+expect:
+  everyone: [Ana wins with 6, the game is over]

@@ -1,0 +1,17 @@
+name: nobody can accuse while the Narrator has paused the search
+game: toy
+seats:
+  Ana:
+  Theo:
+  Kofi: holds the token
+steps:
+  - do: the Narrator pauses the search
+    expect:
+      everyone: [the search is paused]
+  - refused: Ana accuses Kofi
+    because: module-not-running
+    expect:
+      everyone: { not-sees: [there was an accusation, the token was found] }
+  - do: [the Narrator resumes the search, Ana accuses Kofi]
+expect:
+  everyone: [Ana accused Kofi, the token was found on Kofi, the game is over]

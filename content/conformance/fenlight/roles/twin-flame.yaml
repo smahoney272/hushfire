@@ -1,0 +1,44 @@
+team: mire
+category: wisp
+abilities:
+  # Each night after the first: kills two players. If it kills itself, the Narrator picks a living
+  # thrall to carry the flame on.
+  - ability:
+      id: twin-lure
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: pair, from: { players: null }, n: 2, visit: true }
+        - each:
+            var: s
+            set: { value: { get: pair } }
+            body:
+              - kill: { target: { get: s }, cause: wisp }
+        - if:
+            cond:
+              and:
+                - in: [me, { value: { get: pair } }]
+                - is: { of: me, facet: alive, value: { lit: { bool: false } }, lens: "true" }
+                - not:
+                    qnt:
+                      q: any
+                      var: s
+                      set:
+                        players:
+                          is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+                      test:
+                        is: { of: { get: s }, facet: category, value: { name: wisp }, lens: "true" }
+            then:
+              - pick:
+                  var: heir
+                  by: fac
+                  from:
+                    players:
+                      and:
+                        - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+                        - is: { of: it, facet: category, value: { name: thrall }, lens: "true" }
+                  default: first
+              - become:
+                  target: { get: heir }
+                  set: { role: { name: twin-flame } }
+                  inform: true
+                  on-enter: skip

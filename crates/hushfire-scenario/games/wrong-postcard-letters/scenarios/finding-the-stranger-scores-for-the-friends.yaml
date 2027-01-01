@@ -1,0 +1,17 @@
+name: three rounds are scored, each with a new stranger
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do: [Cai accuses Ben, Ana thinks so, Ben thinks not, Cai thinks so, Dee thinks so]
+    expect:
+      everyone:
+        [
+          the friends win the round,
+          Ana scored 1 and has 1,
+          Cai scored 1 and has 1,
+          Dee scored 1 and has 1,
+          round 2 begins,
+        ]
+      public: { not-sees: [Ben scored 1 and has 1] }

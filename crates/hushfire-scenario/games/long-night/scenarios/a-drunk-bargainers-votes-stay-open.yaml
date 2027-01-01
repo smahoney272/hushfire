@@ -1,0 +1,36 @@
+name: a bargainer in the knot is drunk, so the votes it makes secret stay open
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the knotwife
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator deals Fay the ember-taker
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  # The Narrator ties Cai in the knot, and Cai chooses secret votes for tomorrow.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator answers Cai,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        Cai makes tomorrow's votes secret,
+        the Narrator closes slot 7,
+      ]
+  # Drunk, Cai's choice does nothing: the votes are open, and nobody is told otherwise.
+  - do: [Ana nominates Ben, Ana votes yes]
+    expect:
+      everyone: { sees: [it is day, Ana voted yes], not-sees: [today's votes are secret] }

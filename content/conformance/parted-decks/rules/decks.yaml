@@ -1,0 +1,818 @@
+decls:
+  events:
+    both-have-picked: public
+    on-to-the-second-hour: public
+    on-to-the-last-hour: public
+    land-in-sight: public
+  channels:
+    # Whoever is on a deck now, and only them.
+    upper-deck:
+      {
+        who: [],
+        members:
+          {
+            players:
+              {
+                in:
+                  [{ name: upper }, { project: [{ marks: { kind: aboard, holder: it } }, value] }],
+              },
+          },
+      }
+    lower-deck:
+      {
+        who: [],
+        members:
+          {
+            players:
+              {
+                in:
+                  [{ name: lower }, { project: [{ marks: { kind: aboard, holder: it } }, value] }],
+              },
+          },
+      }
+    narrator: { who: [everyone], private: true }
+# Everyone has these.
+abilities:
+  # Says who should have the helm on your deck. More than half of the deck behind one player, and they do.
+  - ability:
+      id: back
+      trigger: { act: { window: any } }
+      body:
+        - pick:
+            var: player
+            from:
+              {
+                players:
+                  {
+                    qnt:
+                      {
+                        q: any,
+                        var: deck,
+                        set: { of: [{ name: upper }, { name: lower }] },
+                        test:
+                          {
+                            and:
+                              [
+                                {
+                                  in:
+                                    [
+                                      { get: deck },
+                                      { project: [{ marks: { kind: aboard, holder: it } }, value] },
+                                    ],
+                                },
+                                {
+                                  in:
+                                    [
+                                      { get: deck },
+                                      { project: [{ marks: { kind: aboard, holder: me } }, value] },
+                                    ],
+                                },
+                              ],
+                          },
+                      },
+                  },
+              }
+        - mark: { on: me, kind: backs, op: remove }
+        - mark: { on: me, kind: backs, value: { get: player } }
+        - if:
+            cond:
+              cmp:
+                - op:
+                    mul:
+                      - agg:
+                          agg: count
+                          set:
+                            {
+                              players:
+                                {
+                                  and:
+                                    [
+                                      {
+                                        qnt:
+                                          {
+                                            q: any,
+                                            var: deck,
+                                            set: { of: [{ name: upper }, { name: lower }] },
+                                            test:
+                                              {
+                                                and:
+                                                  [
+                                                    {
+                                                      in:
+                                                        [
+                                                          { get: deck },
+                                                          {
+                                                            project:
+                                                              [
+                                                                {
+                                                                  marks:
+                                                                    { kind: aboard, holder: it },
+                                                                },
+                                                                value,
+                                                              ],
+                                                          },
+                                                        ],
+                                                    },
+                                                    {
+                                                      in:
+                                                        [
+                                                          { get: deck },
+                                                          {
+                                                            project:
+                                                              [
+                                                                {
+                                                                  marks:
+                                                                    { kind: aboard, holder: me },
+                                                                },
+                                                                value,
+                                                              ],
+                                                          },
+                                                        ],
+                                                    },
+                                                  ],
+                                              },
+                                          },
+                                      },
+                                      {
+                                        in:
+                                          [
+                                            { get: player },
+                                            {
+                                              project:
+                                                [{ marks: { kind: backs, holder: it } }, value],
+                                            },
+                                          ],
+                                      },
+                                    ],
+                                },
+                            }
+                      - { int: 2 }
+                - gt
+                - agg:
+                    {
+                      agg: count,
+                      set:
+                        {
+                          players:
+                            {
+                              qnt:
+                                {
+                                  q: any,
+                                  var: deck,
+                                  set: { of: [{ name: upper }, { name: lower }] },
+                                  test:
+                                    {
+                                      and:
+                                        [
+                                          {
+                                            in:
+                                              [
+                                                { get: deck },
+                                                {
+                                                  project:
+                                                    [
+                                                      { marks: { kind: aboard, holder: it } },
+                                                      value,
+                                                    ],
+                                                },
+                                              ],
+                                          },
+                                          {
+                                            in:
+                                              [
+                                                { get: deck },
+                                                {
+                                                  project:
+                                                    [
+                                                      { marks: { kind: aboard, holder: me } },
+                                                      value,
+                                                    ],
+                                                },
+                                              ],
+                                          },
+                                        ],
+                                    },
+                                },
+                            },
+                        },
+                    }
+            then:
+              - each:
+                  var: before
+                  set:
+                    {
+                      players:
+                        {
+                          qnt:
+                            {
+                              q: any,
+                              var: deck,
+                              set: { of: [{ name: upper }, { name: lower }] },
+                              test:
+                                {
+                                  and:
+                                    [
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: it } }, value],
+                                            },
+                                          ],
+                                      },
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: me } }, value],
+                                            },
+                                          ],
+                                      },
+                                    ],
+                                },
+                            },
+                        },
+                    }
+                  body:
+                    - mark: { on: { get: before }, kind: at-the-helm, op: remove }
+              - mark: { on: { get: player }, kind: at-the-helm }
+              - tell:
+                  {
+                    to: { players: null },
+                    about: { get: player },
+                    fact: helm,
+                    value:
+                      {
+                        field:
+                          {
+                            of:
+                              {
+                                set:
+                                  {
+                                    project:
+                                      [{ marks: { kind: aboard, holder: { get: player } } }, value],
+                                  },
+                              },
+                            field: "0",
+                          },
+                      },
+                    kind: public,
+                  }
+  # Two players show each other which side they're on, if the other agrees. Nobody else sees.
+  - ability:
+      id: show-colours
+      trigger: { act: { window: any } }
+      body:
+        - pick:
+            var: player
+            from:
+              {
+                players:
+                  {
+                    and:
+                      [
+                        { cmp: [it, ne, me] },
+                        {
+                          qnt:
+                            {
+                              q: any,
+                              var: deck,
+                              set: { of: [{ name: upper }, { name: lower }] },
+                              test:
+                                {
+                                  and:
+                                    [
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: it } }, value],
+                                            },
+                                          ],
+                                      },
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: me } }, value],
+                                            },
+                                          ],
+                                      },
+                                    ],
+                                },
+                            },
+                        },
+                      ],
+                  },
+              }
+        - pick:
+            var: agreed
+            from: { of: [{ name: yes }, { name: no }] }
+            by: { seat: { get: player } }
+        - if:
+            cond: { cmp: [{ get: agreed }, eq, { name: yes }] }
+            then:
+              - tell:
+                  {
+                    to: { of: [me] },
+                    about: { get: player },
+                    fact: team,
+                    value: { attr: { of: { get: player }, facet: team, lens: "true" } },
+                  }
+              - tell:
+                  {
+                    to: { of: [{ get: player }] },
+                    about: me,
+                    fact: team,
+                    value: { attr: { of: me, facet: team, lens: "true" } },
+                  }
+  # The same with their whole cards.
+  - ability:
+      id: show-cards
+      trigger: { act: { window: any } }
+      body:
+        - pick:
+            var: player
+            from:
+              {
+                players:
+                  {
+                    and:
+                      [
+                        { cmp: [it, ne, me] },
+                        {
+                          qnt:
+                            {
+                              q: any,
+                              var: deck,
+                              set: { of: [{ name: upper }, { name: lower }] },
+                              test:
+                                {
+                                  and:
+                                    [
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: it } }, value],
+                                            },
+                                          ],
+                                      },
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: me } }, value],
+                                            },
+                                          ],
+                                      },
+                                    ],
+                                },
+                            },
+                        },
+                      ],
+                  },
+              }
+        - pick:
+            var: agreed
+            from: { of: [{ name: yes }, { name: no }] }
+            by: { seat: { get: player } }
+        - if:
+            cond: { cmp: [{ get: agreed }, eq, { name: yes }] }
+            then:
+              - tell:
+                  {
+                    to: { of: [me] },
+                    about: { get: player },
+                    fact: team,
+                    value: { attr: { of: { get: player }, facet: team, lens: "true" } },
+                  }
+              - tell:
+                  {
+                    to: { of: [{ get: player }] },
+                    about: me,
+                    fact: team,
+                    value: { attr: { of: me, facet: team, lens: "true" } },
+                  }
+              - tell:
+                  {
+                    to: { of: [me] },
+                    about: { get: player },
+                    fact: role,
+                    value: { attr: { of: { get: player }, facet: role, lens: "true" } },
+                  }
+              - tell:
+                  {
+                    to: { of: [{ get: player }] },
+                    about: me,
+                    fact: role,
+                    value: { attr: { of: me, facet: role, lens: "true" } },
+                  }
+  # Whoever has the helm picks somebody else on their deck to send to the other.
+  - ability:
+      id: send
+      trigger: { act: { window: crossing } }
+      guard:
+        {
+          and:
+            [{ has: { on: me, kind: at-the-helm } }, { not: { has: { on: me, kind: has-sent } } }],
+        }
+      body:
+        - pick:
+            var: player
+            from:
+              {
+                players:
+                  {
+                    and:
+                      [
+                        { cmp: [it, ne, me] },
+                        {
+                          qnt:
+                            {
+                              q: any,
+                              var: deck,
+                              set: { of: [{ name: upper }, { name: lower }] },
+                              test:
+                                {
+                                  and:
+                                    [
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: it } }, value],
+                                            },
+                                          ],
+                                      },
+                                      {
+                                        in:
+                                          [
+                                            { get: deck },
+                                            {
+                                              project:
+                                                [{ marks: { kind: aboard, holder: me } }, value],
+                                            },
+                                          ],
+                                      },
+                                    ],
+                                },
+                            },
+                        },
+                      ],
+                  },
+              }
+        - mark: { on: { get: player }, kind: crossing }
+        - mark: { on: me, kind: has-sent }
+        - if:
+            cond:
+              {
+                cmp:
+                  [
+                    { agg: { agg: count, set: { players: { has: { on: it, kind: has-sent } } } } },
+                    eq,
+                    { int: 2 },
+                  ],
+              }
+            then: [{ emit: { event: both-have-picked } }]
+game-abilities:
+  # Every other seat is on the upper deck, and the first on each deck has the helm to begin with.
+  - ability:
+      id: board
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: find-a-deck }] },
+            },
+        }
+      body:
+        - set: { name: count, scope: game, value: { int: 0 } }
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - grant: { target: { get: player }, ability: { name: back } }
+              - grant: { target: { get: player }, ability: { name: show-colours } }
+              - grant: { target: { get: player }, ability: { name: show-cards } }
+              - grant: { target: { get: player }, ability: { name: send } }
+              - if:
+                  cond: { cmp: [{ var: { name: side, scope: game } }, eq, { name: upper }] }
+                  then: [{ set: { name: side, scope: game, value: { name: lower } } }]
+                  else: [{ set: { name: side, scope: game, value: { name: upper } } }]
+              - mark: { on: { get: player }, kind: aboard, op: remove }
+              - mark:
+                  { on: { get: player }, kind: aboard, value: { var: { name: side, scope: game } } }
+              - tell:
+                  {
+                    to: { players: null },
+                    about: { get: player },
+                    fact: deck,
+                    value: { var: { name: side, scope: game } },
+                    kind: public,
+                  }
+              - if:
+                  cond: { cmp: [{ var: { name: count, scope: game } }, lt, { int: 2 }] }
+                  then:
+                    - mark: { on: { get: player }, kind: at-the-helm }
+                    - tell:
+                        {
+                          to: { players: null },
+                          about: { get: player },
+                          fact: helm,
+                          value:
+                            {
+                              field:
+                                {
+                                  of:
+                                    {
+                                      set:
+                                        {
+                                          project:
+                                            [
+                                              { marks: { kind: aboard, holder: { get: player } } },
+                                              value,
+                                            ],
+                                        },
+                                    },
+                                  field: "0",
+                                },
+                            },
+                          kind: public,
+                        }
+              - set: { name: count, scope: game, value: { int: 1 }, add: true }
+  # Both at once. A helm that didn't pick sends somebody at random. Whoever crosses leaves the helm, their
+  # own or the one they backed, behind.
+  - ability:
+      id: cross
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter: { cmp: [{ field: { of: event, field: cue } }, eq, { name: cross-over }] },
+            },
+        }
+      body:
+        - each:
+            var: sender
+            set:
+              {
+                players:
+                  {
+                    and:
+                      [
+                        { has: { on: it, kind: at-the-helm } },
+                        { not: { has: { on: it, kind: has-sent } } },
+                      ],
+                  },
+              }
+            body:
+              - pick:
+                  var: anyone
+                  by: rand
+                  from:
+                    {
+                      players:
+                        {
+                          and:
+                            [
+                              { cmp: [it, ne, { get: sender }] },
+                              {
+                                qnt:
+                                  {
+                                    q: any,
+                                    var: deck,
+                                    set: { of: [{ name: upper }, { name: lower }] },
+                                    test:
+                                      {
+                                        and:
+                                          [
+                                            {
+                                              in:
+                                                [
+                                                  { get: deck },
+                                                  {
+                                                    project:
+                                                      [
+                                                        { marks: { kind: aboard, holder: it } },
+                                                        value,
+                                                      ],
+                                                  },
+                                                ],
+                                            },
+                                            {
+                                              in:
+                                                [
+                                                  { get: deck },
+                                                  {
+                                                    project:
+                                                      [
+                                                        {
+                                                          marks:
+                                                            {
+                                                              kind: aboard,
+                                                              holder: { get: sender },
+                                                            },
+                                                        },
+                                                        value,
+                                                      ],
+                                                  },
+                                                ],
+                                            },
+                                          ],
+                                      },
+                                  },
+                              },
+                            ],
+                        },
+                    }
+              - mark: { on: { get: anyone }, kind: crossing }
+        - each:
+            var: player
+            set: { players: { has: { on: it, kind: crossing } } }
+            body:
+              - mark: { on: { get: player }, kind: crossing, op: remove }
+              - mark: { on: { get: player }, kind: backs, op: remove }
+              - if:
+                  cond:
+                    {
+                      cmp:
+                        [
+                          {
+                            field:
+                              {
+                                of:
+                                  {
+                                    set:
+                                      {
+                                        project:
+                                          [
+                                            { marks: { kind: aboard, holder: { get: player } } },
+                                            value,
+                                          ],
+                                      },
+                                  },
+                                field: "0",
+                              },
+                          },
+                          eq,
+                          { name: upper },
+                        ],
+                    }
+                  then:
+                    - mark: { on: { get: player }, kind: aboard, op: remove }
+                    - mark: { on: { get: player }, kind: aboard, value: { name: lower } }
+                    - tell:
+                        {
+                          to: { players: null },
+                          about: { get: player },
+                          fact: deck,
+                          value: { name: lower },
+                          kind: public,
+                        }
+                  else:
+                    - mark: { on: { get: player }, kind: aboard, op: remove }
+                    - mark: { on: { get: player }, kind: aboard, value: { name: upper } }
+                    - tell:
+                        {
+                          to: { players: null },
+                          about: { get: player },
+                          fact: deck,
+                          value: { name: upper },
+                          kind: public,
+                        }
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - mark: { on: { get: player }, kind: has-sent, op: remove }
+  - ability:
+      id: one-crossing
+      trigger:
+        {
+          event:
+            {
+              event: track-reached,
+              filter: { cmp: [{ field: { of: event, field: at } }, eq, { int: 1 }] },
+            },
+        }
+      body: [{ emit: { event: on-to-the-second-hour } }]
+  - ability:
+      id: two-crossings
+      trigger:
+        {
+          event:
+            {
+              event: track-reached,
+              filter: { cmp: [{ field: { of: event, field: at } }, eq, { int: 2 }] },
+            },
+        }
+      body: [{ emit: { event: on-to-the-last-hour } }]
+  - ability:
+      id: three-crossings
+      trigger:
+        {
+          event:
+            {
+              event: track-reached,
+              filter: { cmp: [{ field: { of: event, field: at } }, eq, { int: 3 }] },
+            },
+        }
+      body: [{ emit: { event: land-in-sight } }]
+  - ability:
+      id: land
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: who-stands-together }] },
+            },
+        }
+      body:
+        - if:
+            cond:
+              qnt:
+                q: any
+                var: captain
+                set:
+                  {
+                    players:
+                      { is: { of: it, facet: role, value: { name: captain }, lens: "true" } },
+                  }
+                test:
+                  qnt:
+                    q: any
+                    var: caller
+                    set:
+                      {
+                        players:
+                          {
+                            is:
+                              { of: it, facet: role, value: { name: storm-caller }, lens: "true" },
+                          },
+                      }
+                    test:
+                      {
+                        qnt:
+                          {
+                            q: any,
+                            var: deck,
+                            set: { of: [{ name: upper }, { name: lower }] },
+                            test:
+                              {
+                                and:
+                                  [
+                                    {
+                                      in:
+                                        [
+                                          { get: deck },
+                                          {
+                                            project:
+                                              [
+                                                {
+                                                  marks: { kind: aboard, holder: { get: captain } },
+                                                },
+                                                value,
+                                              ],
+                                          },
+                                        ],
+                                    },
+                                    {
+                                      in:
+                                        [
+                                          { get: deck },
+                                          {
+                                            project:
+                                              [
+                                                {
+                                                  marks: { kind: aboard, holder: { get: caller } },
+                                                },
+                                                value,
+                                              ],
+                                          },
+                                        ],
+                                    },
+                                  ],
+                              },
+                          },
+                      }
+            then: [{ win: { who: { of: [{ name: gale }] } } }]
+            else: [{ win: { who: { of: [{ name: harbour }] } } }]

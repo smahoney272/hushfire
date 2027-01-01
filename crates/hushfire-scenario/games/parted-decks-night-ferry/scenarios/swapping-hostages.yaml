@@ -1,0 +1,28 @@
+name: both helms pick at once, and neither knows the other's pick until both are over
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [timer first-hour-timer fires]
+  - do: [Ana sends Cai]
+    expect:
+      Ana: [Ana quietly picked Cai to send]
+      Ben: { sees: [the helms are choosing], not-sees: [a quiet action, Cai is on the lower deck] }
+      Cai: { not-sees: [a quiet action, Cai is on the lower deck] }
+      public: { not-sees: [a quiet action, Cai is on the lower deck] }
+  - refused: Ana sends Eli
+  - refused: Cai sends Ana
+  - do: [Ben sends Eli]
+    expect:
+      everyone: { not-sees: [both helms have picked] }
+  - do: [Ben sends Dee]
+    expect:
+      everyone:
+        [
+          both helms have picked,
+          Cai is on the lower deck,
+          Dee is on the upper deck,
+          it is the second hour,
+        ]
+  - do: [Ana offers Dee a look at colours]

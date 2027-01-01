@@ -1,0 +1,410 @@
+---
+source: crates/hushfire-stdlib/tests/vote.rs
+expression: t.0.project(v)
+---
+{
+  "seat": {
+    "seat": 2,
+    "phase": "ended",
+    "seats": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "known": [
+      {
+        "about": {
+          "seat": 3
+        },
+        "fact": "alive",
+        "value": {
+          "bool": false
+        },
+        "step": 2
+      },
+      {
+        "about": {
+          "seat": 0
+        },
+        "fact": "alive",
+        "value": {
+          "bool": false
+        },
+        "step": 9
+      }
+    ],
+    "events": [
+      {
+        "phase-entered": {
+          "phase": "deal",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "test-dealer",
+          "name": "dealt",
+          "data": "unit"
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "discussion",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "day-clock",
+          "name": "day-started",
+          "data": {
+            "map": {
+              "day": {
+                "int": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "deadline": {
+          "module": "day-clock",
+          "deadline": "day-timer",
+          "change": {
+            "set": {
+              "seconds": 300
+            }
+          }
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "voting",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "end-check",
+          "name": "game-continues",
+          "data": "unit"
+        }
+      },
+      {
+        "announced": {
+          "about": {
+            "seat": 3
+          },
+          "fact": "alive",
+          "value": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "executed",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 3
+              }
+            }
+          }
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "dusk",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "end-check",
+          "name": "game-continues",
+          "data": "unit"
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "night",
+          "entry": "next"
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "dawn",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "end-check",
+          "name": "game-continues",
+          "data": "unit"
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "discussion",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "day-clock",
+          "name": "day-started",
+          "data": {
+            "map": {
+              "day": {
+                "int": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "deadline": {
+          "module": "day-clock",
+          "deadline": "day-timer",
+          "change": {
+            "set": {
+              "seconds": 300
+            }
+          }
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "voting",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "end-check",
+          "name": "game-continues",
+          "data": "unit"
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-opened",
+          "data": {
+            "map": {
+              "by": {
+                "seat": 1
+              },
+              "nominee": {
+                "seat": 0
+              },
+              "voters": {
+                "list": [
+                  {
+                    "seat": 1
+                  },
+                  {
+                    "seat": 2
+                  },
+                  {
+                    "seat": 3
+                  },
+                  {
+                    "seat": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-turn",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "voted",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-turn",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "voted",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "ballot-recorded",
+          "data": {
+            "map": {
+              "vote": {
+                "name": "no"
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-turn",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 3
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "voted",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 3
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-turn",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "voted",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "vote-closed",
+          "data": {
+            "map": {
+              "no": {
+                "int": 2
+              },
+              "nominee": {
+                "seat": 0
+              },
+              "passed": {
+                "bool": true
+              },
+              "yes": {
+                "int": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "announced": {
+          "about": {
+            "seat": 0
+          },
+          "fact": "alive",
+          "value": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "module": {
+          "module": "vote",
+          "name": "executed",
+          "data": {
+            "map": {
+              "seat": {
+                "seat": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "phase-entered": {
+          "phase": "dusk",
+          "entry": "next"
+        }
+      },
+      {
+        "module": {
+          "module": "end-check",
+          "name": "team-won",
+          "data": {
+            "map": {
+              "team": {
+                "name": "village"
+              }
+            }
+          }
+        }
+      },
+      "game-ended"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+[package]
+name = "hushfire-engine"
+description = "Deterministic, I/O-free rules engine for Hushfire social deduction games."
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# A tiny game used by this crate's tests and by the scenario runner. It is not real content.
+toy = []
+# Derives for generating the TypeScript types in packages/engine. Never on in anything that ships.
+ts = ["dep:ts-rs"]
+# Runs packs' scripts. The engine for phones leaves it out, because it's too big (ADR 0105).
+scripts = ["dep:rhai"]
+# Derives for describing pack files as JSON Schemas. Never on in anything that ships.
+json-schema = ["dep:schemars"]
+
+[dependencies]
+schemars = { workspace = true, optional = true }
+rhai = { version = "1.27", default-features = false, features = ["std", "sync", "internals", "no_time", "no_float", "only_i64", "no_module", "no_custom_syntax"], optional = true }
+serde.workspace = true
+thiserror.workspace = true
+ts-rs = { version = "12.0.1", default-features = false, features = ["no-serde-warnings", "serde-compat"], optional = true }
+
+[dev-dependencies]
+hushfire-engine = { workspace = true, features = ["scripts", "toy"] }
+insta.workspace = true
+proptest.workspace = true
+serde_json.workspace = true

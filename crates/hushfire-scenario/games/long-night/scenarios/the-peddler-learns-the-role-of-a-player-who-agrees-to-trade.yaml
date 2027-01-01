@@ -1,0 +1,57 @@
+name: the peddler learns the role of a player who agrees to trade, and the narrator spares them both
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # A traveller joins by day. The table is told which traveller, not which side.
+  - do: [Narrator seats Zed after Eli, Narrator gives Zed the drop-in role peddler on team lantern]
+    expect:
+      everyone: [Zed is the traveller peddler]
+      Ana: { not-sees: [Zed plays for lantern] }
+  - the Narrator ends the day's voting
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+  # The Peddler wakes from the next night on, last. As its slot closes, only the player it offers a
+  # trade is asked.
+  - do: [Zed offers Ana a trade, the Narrator closes slot 8]
+    expect:
+      Ana: [I was asked at night]
+      Ben: { not-sees: [I was asked at night] }
+  # Then the Narrator decides whether both die, and spares them.
+  - do: [Ana agrees to trade, the Narrator answers false]
+expect:
+  everyone: { sees: [it is day], not-sees: [Ana is dead, Zed is dead, the game is over] }
+  Zed: [Ana is the well-speaker]
+  Ben: { not-sees: [which role Ana holds] }
+  public: { not-sees: [which role Ana holds] }

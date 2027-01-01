@@ -1,0 +1,28 @@
+# Everyone knows who the keeper is. The keeper says nothing but these, and has sixteen in all.
+team: guessers
+abilities:
+  - ability:
+      id: answer
+      trigger: { act: { window: guessing } }
+      options: { limit: { uses: 15 } }
+      body:
+        - pick: { var: answer, from: { of: [{ name: yes }, { name: no }, { name: maybe }] } }
+        - set: { name: given, scope: game, value: { int: 1 }, add: true }
+        - if:
+            cond: { cmp: [{ var: { name: given, scope: game } }, ge, { int: 15 }] }
+            then:
+              - win: { who: { of: [{ name: guessers }] }, result: draw }
+              - emit: { event: out-of-answers }
+  # There's only one of these.
+  - ability:
+      id: nearly
+      trigger: { act: { window: guessing } }
+      options: { limit: { uses: 1 } }
+      body:
+        - emit: { event: so-close }
+  - ability:
+      id: open-the-box
+      trigger: { act: { window: guessing } }
+      options: { limit: { uses: 1 } }
+      body:
+        - emit: { event: box-opened }

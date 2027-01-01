@@ -1,0 +1,11 @@
+# For 4 to 8 players, over three rounds.
+players: { min: 4, max: 8 }
+roles: [correspondent, stranger]
+settings:
+  max-copies: { correspondent: 8 }
+  counts:
+    - { players: 4, friends: 4, strangers: 0 }
+    - { players: 5, friends: 5, strangers: 0 }
+    - { players: 6, friends: 6, strangers: 0 }
+    - { players: 7, friends: 7, strangers: 0 }
+    - { players: 8, friends: 8, strangers: 0 }

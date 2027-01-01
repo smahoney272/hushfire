@@ -1,0 +1,12 @@
+name: a spoiler who was found still wins by pointing out the scullion
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust, Eli leaves behind ticket]
+  - do: [Cai marks place cellar, Cai marks hour midnight]
+  - do: [Ben accuses Eli, Ben names the way sawdust, Ben names the trace ticket]
+  - do: [Eli points out Dee]
+expect:
+  everyone: [the meddlers win, the game is over]

@@ -1,0 +1,38 @@
+# A small pack used by the compiler's tests. It isn't real content.
+id: lantern-vigil
+version: 1.0.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+content-tags: [death]
+base-language: en
+teams: [keepers, shades]
+plan:
+  start: night
+  phases:
+    - id: night
+      modules:
+        - module: night-order
+          settings:
+            first-night: true
+            wake: [shade, watcher]
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: day }
+    - id: day
+      modules:
+        - module: vote
+          settings: { length: 300 }
+      exits:
+        - when: { event: { module: vote, name: team-won } }
+          then: end
+        - when: { event: { module: vote, name: executed } }
+          then: { to: night }
+        - when: { deadline: day-timer }
+          then: { to: night }
+        - when: advance
+          then: { interrupt: pause }
+    - id: pause
+      exits:
+        - when: advance
+          then: resume

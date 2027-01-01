@@ -1,0 +1,49 @@
+name: the neighbours of whoever is examined learn which side they're on
+game: winter-station-long-dark
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+    expect:
+      everyone: { sees: [Ben has the watch], not-sees: [it's time to examine someone] }
+  - do:
+      [
+        Ben sends out Ana+Ben+Cai,
+        Ana votes yes,
+        Ben votes yes,
+        Cai votes yes,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Ana helps, Ben helps, Cai helps]
+    expect:
+      everyone: [it's time to examine someone]
+  - do: [Ana picks Eli, Ben picks Eli, Cai picks Eli, Dee picks Ana, Eli picks Ana]
+expect:
+  everyone: [Eli is examined, Cai has the watch]
+  Ana: [Eli is with the hollow]
+  Dee: [Eli is with the hollow]
+  Ben: { not-sees: [which side Eli is on] }
+  Cai: { not-sees: [which side Eli is on] }
+  public: { not-sees: [which side Eli is on] }

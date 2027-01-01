@@ -1,0 +1,91 @@
+[package]
+name = "hushfire-server"
+description = "Hushfire game server: instance configuration, storage and realtime rooms."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[features]
+# For the `typescript` example. Never on in anything that ships.
+ts = ["dep:ts-rs", "hushfire-engine/ts", "hushfire-maker/ts"]
+# Lets a room's Narrator fill empty seats with simulated players, to try a game alone. Only for
+# development: `pnpm dev` turns it on, and nothing that ships does.
+simulated-players = ["dep:hushfire-sim"]
+
+[[example]]
+# Not `typescript`, which is the games' example: one would overwrite the other.
+name = "protocol-typescript"
+path = "examples/typescript.rs"
+required-features = ["ts"]
+
+[dependencies]
+anyhow = "1.0.105"
+axum = { version = "0.8.9", features = ["ws"] }
+# Checks the words an instance uses in place of the app's own (instances.md section 4).
+fluent-syntax = { version = "0.12", default-features = false }
+futures-util.workspace = true
+getrandom = "0.4.4"
+hushfire-board.workspace = true
+hushfire-engine.workspace = true
+hushfire-maker.workspace = true
+hushfire-packs.workspace = true
+hushfire-sim = { workspace = true, optional = true }
+# Sends sign-in codes by SMTP, and reads email addresses (ADR 0026).
+oauth2 = { version = "5.0.0", default-features = false, features = ["reqwest", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+# Reads the operator's place database, for the rough place shown beside each session (ADR 0026).
+maxminddb = "0.34.0"
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls-tls"] }
+redis = { version = "1.8.5", default-features = false, features = ["tokio-comp", "connection-manager"] }
+serde.workspace = true
+serde_json.workspace = true
+# Which release is newer.
+semver = { version = "1.0.28", features = ["serde"] }
+sha2 = "0.11.3"
+# Signs the passes that let people into voice (ADR 0106). Both were here already, for others.
+base64 = "0.22.1"
+hmac = "0.13.0"
+# Checks that commands typed on Discord come from Discord (ADR 0158). rustls and webauthn bring it already.
+ring = "0.17.14"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "migrate", "macros", "uuid", "json"] }
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+# Links the servers of an instance that runs on several (ADR 0170). axum's WebSockets are built on it.
+tokio-tungstenite.workspace = true
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
+# Asks the folder with the web app for a file.
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["fs", "trace"] }
+tracing.workspace = true
+ts-rs = { version = "12.0.1", default-features = false, features = ["no-serde-warnings", "serde-compat"], optional = true }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt"] }
+unicode-normalization = "0.1.26"
+url = { version = "2.5.9", features = ["serde"] }
+webauthn-rs = { version = "0.6.3", features = ["conditional-ui", "danger-allow-state-serialisation"] }
+# Account, session and sign-in method ids.
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+# Opens the photos people upload, to make the small copies it keeps (ADR 0060).
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+# Fuzzing how the server reads what browsers send it.
+proptest.workspace = true
+# An instance file with its words beside it.
+tempfile.workspace = true
+# Simulated players, which play whole games against the server in its tests.
+hushfire-sim.workspace = true
+# The tests try filling seats too, which only a development build can do.
+hushfire-server = { path = ".", features = ["simulated-players"] }
+testcontainers-modules = { version = "0.16.0", features = ["postgres", "valkey"] }
+zip.workspace = true
+# A passkey in software, which answers the server's passkey ceremonies in its tests.
+webauthn-authenticator-rs = { version = "0.6.3", features = ["softpasskey"] }
+webauthn-rs-proto = "0.6.3"
+
+[lints]
+workspace = true

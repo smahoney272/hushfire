@@ -1,0 +1,59 @@
+team: mire
+category: thrall
+# Two more wanderers, two fewer wardens.
+adjusts:
+  - { wanderer: 2, warden: -2 }
+abilities:
+  # If the wisp dies with five or more players alive before the death, becomes the corpse-candle.
+  - ability:
+      id: call-the-tide
+      trigger:
+        event:
+          event: death
+          filter:
+            {
+              is:
+                {
+                  of: { field: { of: event, field: victim } },
+                  facet: category,
+                  value: { name: wisp },
+                  lens: "true",
+                },
+            }
+      guard:
+        and:
+          - cmp:
+              - agg:
+                  {
+                    agg: count,
+                    set:
+                      {
+                        players:
+                          {
+                            is:
+                              {
+                                of: it,
+                                facet: alive,
+                                value: { lit: { bool: true } },
+                                lens: "true",
+                              },
+                          },
+                      },
+                  }
+              - ge
+              - { int: 4 }
+          - not:
+              qnt:
+                q: any
+                var: s
+                set:
+                  {
+                    players:
+                      {
+                        is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" },
+                      },
+                  }
+                test:
+                  { is: { of: { get: s }, facet: category, value: { name: wisp }, lens: "true" } }
+      body:
+        - become: { target: me, set: { role: { name: corpse-candle } }, inform: true }

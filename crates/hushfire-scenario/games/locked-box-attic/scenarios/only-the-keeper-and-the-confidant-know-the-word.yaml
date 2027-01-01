@@ -1,0 +1,26 @@
+name: the keeper and the confidant know the word, and only the keeper is known
+game: locked-box-attic
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do:
+      [
+        Ana has seen their role,
+        Ben has seen their role,
+        Cai has seen their role,
+        Dee has seen their role,
+      ]
+    expect:
+      Ana: { sees: [Ana knows the word], not-sees: [Ben knows the word, which role Ben has] }
+      Ben: { sees: [Ben knows the word, Ana is the keeper], not-sees: [Ana knows the word] }
+      Cai:
+        {
+          sees: [Ana is the keeper],
+          not-sees:
+            [Cai knows the word, Ana knows the word, Ben knows the word, which role Ben has],
+        }
+      public:
+        {
+          sees: [Ana is the keeper],
+          not-sees: [Ana knows the word, Ben knows the word, which role Ben has],
+        }

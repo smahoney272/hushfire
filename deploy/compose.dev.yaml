@@ -1,0 +1,54 @@
+# Local development override: exposes persistent Postgres and Valkey on localhost and provides a
+# cached Linux Rust dev container (`server-dev`) so `pnpm dev` works without a native Windows
+# linker. Used by `pnpm dev` and `pnpm dev:db`:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.dev.yaml up -d db valkey livekit --wait
+
+services:
+  db:
+    image: public.ecr.aws/docker/library/postgres:17-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  valkey:
+    image: public.ecr.aws/valkey/valkey:9-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  # Voice in rooms (ADR 0106), for the browser tests. Its key is in apps/web/e2e-online/server.ts too.
+  livekit:
+    # In place of the other file's, which players elsewhere could reach.
+    ports: !override
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+
+  server-dev:
+    image: public.ecr.aws/docker/library/rust:1.100.1-slim-trixie
+    working_dir: /src
+    # A development build: a room's Narrator can fill empty seats with simulated players.
+    command:
+      ["cargo", "run", "--locked", "-p", "hushfire-server", "--features", "simulated-players"]
+    environment:
+      DATABASE_URL: postgres://hushfire_app:${HUSHFIRE_SERVER_PASSWORD:-hushfire-server-local}@db:5432/hushfire
+      DATABASE_MIGRATION_URL: postgres://hushfire:${POSTGRES_PASSWORD:-hushfire-local}@db:5432/hushfire
+      VALKEY_URL: redis://:${VALKEY_PASSWORD:-hushfire-local}@valkey:6379
+      HUSHFIRE_CONFIG: ${HUSHFIRE_CONTAINER_CONFIG:-/src/deploy/instance.example.toml}
+      RUST_LOG: ${RUST_LOG:-info}
+      CARGO_TARGET_DIR: /target
+    volumes:
+      - ..:/src
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - cargo-target:/target
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  cargo-target:

@@ -1,0 +1,41 @@
+name: the table may call for a traveller's exile, which passes with support from half the table
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do:
+      [Narrator seats Zed after Eli, Narrator gives Zed the drop-in role hangmans-mate on team mire]
+  # Only a traveller can be exiled.
+  - refused: Ana calls for the exile of Ben
+  - do:
+      [
+        Ana calls for the exile of Zed,
+        Ana supports the exile,
+        Ben supports the exile,
+        Cai supports the exile,
+        the Narrator closes the vote,
+      ]
+expect:
+  everyone: { sees: [Zed was exiled, Zed is dead, it is day], not-sees: [the game is over] }

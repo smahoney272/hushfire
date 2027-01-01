@@ -1,0 +1,55 @@
+name: the spyglass goes from player to player, and only who looks learns a side
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Dee, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Ana helps, Dee helps]
+    expect:
+      everyone: { sees: [it is camp], not-sees: [the lookout begins] }
+  - do:
+      [
+        Ben proposes Ana+Dee+Eli,
+        Ana approves,
+        Ben approves,
+        Cai approves,
+        Dee approves,
+        Eli approves,
+      ]
+  - do: [Ana helps, Dee helps, Eli helps]
+    expect:
+      everyone: [the lookout begins, Dee finds the spyglass]
+  - refused: Ana looks at Ben
+  - do: [Dee looks at Ben]
+    expect:
+      everyone: [Dee hands Ben the spyglass, it is camp]
+      Dee: [Ben is a raider]
+      Eli: { not-sees: [which side Ben is on] }
+      public: { not-sees: [which side Ben is on] }
+      Ben: { not-sees: [which side Dee is on] }
+  - do: [Cai proposes Ben+Cai, Ana approves, Ben approves, Cai approves, Dee approves, Eli approves]
+  - do: [Ben harms, Cai helps]
+    expect:
+      everyone: [the lookout begins]
+  - refused: Dee looks at Cai
+  - do: [Ben looks at Dee]
+    expect:
+      everyone: { sees: [the lookout begins], not-sees: [Ben hands Dee the spyglass] }
+      Ben: { not-sees: [which side Dee is on] }
+  - do: [Ben looks at Eli]
+    expect:
+      everyone: [Ben hands Eli the spyglass, it is camp]
+      Ben: [Eli is with the caravan]
+      Cai: { not-sees: [which side Eli is on] }

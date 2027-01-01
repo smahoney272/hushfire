@@ -1,0 +1,25 @@
+name: the doctor saves who the mafia go for, and nobody is told how close it was
+game: mafia-small-town
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the mobster
+      - the Narrator deals Ben the detective
+      - the Narrator deals Cai the doctor
+      - the Narrator deals Dee the citizen
+      - the Narrator deals Eli the citizen
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Cai looks after Dee, the Narrator sends the doctor back to sleep]
+  - do: [Ana goes for Dee, the Narrator sends the mafia back to sleep]
+  - do: [Ben looks into Ana, the Narrator sends the detective back to sleep]
+    expect:
+      Ben: ["Ana seems to be the mafia's"]
+      Dee: { not-sees: [which side Ana is on] }
+expect:
+  everyone: { sees: [it is day], not-sees: [whether Dee died] }

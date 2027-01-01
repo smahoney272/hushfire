@@ -1,0 +1,5 @@
+# What a poisoned or drunk player may be told instead of the truth.
+decls:
+  falsifiers:
+    bearing: { one-of: [{ name: clockwise }, { name: counter-clockwise }] }
+    ahead: { one-of: [{ name: lantern }, { name: mire }, { name: neither }] }

@@ -1,0 +1,31 @@
+name: the tollbearer learns which way the nearest of the mire sits
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the tollbearer
+      - the Narrator deals Ben the name-caller
+      - the Narrator deals Cai the cutthroat
+      - the Narrator deals Dee the well-speaker
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # Eli sits one seat counter-clockwise of Ana, and Cai two seats clockwise.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+expect:
+  Ana: [the nearest of the mire sits counter-clockwise]
+  Ben: { not-sees: [which way the nearest of the mire sits] }

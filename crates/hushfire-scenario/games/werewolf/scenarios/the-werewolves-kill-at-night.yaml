@@ -1,0 +1,31 @@
+name: the werewolves' victim dies in the night, and everyone learns it and their role at dawn
+game: werewolf
+seats: [Ana, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the werewolf
+      - the Narrator deals Cai the seer
+      - the Narrator deals Dee the protector
+      - the Narrator deals Eli the hunter
+      - the Narrator deals Fay the villager
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee protects Dee, the Narrator sends the protector back to sleep]
+  - do: Ana attacks Fay
+    expect:
+      Narrator: { not-sees: [Fay is dead] }
+  - do: the Narrator sends the werewolves back to sleep
+    expect:
+      Narrator: [Fay is dead]
+      Fay: { not-sees: [Fay is dead] }
+      public: { not-sees: [Fay is dead, which role Fay holds] }
+      Cai: { not-sees: [Fay is dead] }
+  - do: [Cai looks at Dee, the Narrator sends the seer back to sleep]
+expect:
+  everyone: [Fay is dead, Fay is the villager, it is discussion time]
+  Cai: { not-sees: [which role Ana holds] }

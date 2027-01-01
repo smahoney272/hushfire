@@ -1,0 +1,22 @@
+{
+  "night": {
+    "bg": "#14121F",
+    "surface": "#211C30",
+    "surface-raised": "#2C2540",
+    "ember": "#FF9A57",
+    "ember-fill": "#FF9A57",
+    "on-ember": "#14121F",
+    "ember-mark": "#FF9A57",
+    "smoke": "#A99BFF"
+  },
+  "day": {
+    "bg": "#F6EFE3",
+    "surface": "#FFF9F0",
+    "surface-raised": "#EFE4D2",
+    "ember": "#A63A0B",
+    "ember-fill": "#E8692C",
+    "on-ember": "#2A1F1A",
+    "ember-mark": "#C94F17",
+    "smoke": "#4B3F8C"
+  }
+}

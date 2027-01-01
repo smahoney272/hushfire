@@ -1,0 +1,36 @@
+name: the sleepwalker believes it's the netmender, wakes as one, and learns only what the Narrator says
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the sleepwalker
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the lanternkeeper
+      - the Narrator deals Eli the mire-brewer
+      - the Narrator deals Fay the corpse-candle
+      - the Narrator has Ana believe they're the netmender
+      - the Narrator puts the decoy on Ben
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+    expect:
+      Ana: { sees: [Ana is the netmender], not-sees: [Ana is the sleepwalker] }
+      Narrator: [Ana is the sleepwalker]
+  - do: [Eli poisons Cai, the Narrator closes slot 0, the Narrator closes slot 1]
+  # The Narrator works the netmender's turn through, and then gives false news of each player.
+  - do:
+      - the Narrator answers warden
+      - the Narrator answers Ben
+      - the Narrator answers wardwife
+      - the Narrator answers Cai
+      - the Narrator answers lanternkeeper
+      - the Narrator answers lanternkeeper
+    expect:
+      Ana:
+        sees: [Ben might be the lanternkeeper, Cai might be the lanternkeeper]
+        not-sees: [Ben might be the wardwife, Ana is the sleepwalker]

@@ -1,0 +1,9 @@
+name: the stranger can stop everything and say the place
+game: wrong-postcard-letters
+seed: 1
+seats: [Ana, Ben, Cai, Dee]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives]
+  - do: [Ana asks Dee, Ben says its the lighthouse]
+    expect:
+      everyone: [the strangers win the round, round 2 begins]

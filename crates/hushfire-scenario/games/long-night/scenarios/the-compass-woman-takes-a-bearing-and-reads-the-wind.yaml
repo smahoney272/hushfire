@@ -1,0 +1,50 @@
+name: the compass-woman learns which way the nearest of the mire sits, then which side the Narrator thinks is ahead
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the name-caller
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  # Eli sits one seat counter-clockwise from Ana, and Dee three seats clockwise.
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+    expect:
+      Ana: [the nearest of the mire sits counter-clockwise]
+      Ben: { not-sees: [which way the nearest of the mire sits] }
+      everyone: [it is day]
+  - do: [the Narrator ends the day's voting]
+    expect: { everyone: [the day ended without an execution, it is night] }
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers mire, the Narrator closes slot 7]
+    expect:
+      Ana: [the Narrator thinks mire is ahead]
+      Cai: { not-sees: [who the Narrator thinks is ahead] }
+expect:
+  everyone: { sees: [it is day], not-sees: [Ana is dead] }

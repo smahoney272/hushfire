@@ -1,0 +1,11 @@
+team: mire
+category: thrall
+abilities:
+  # Each night: poisons a player until dusk, so their abilities fail and what they learn may be
+  # false. Checks may see it as a warden: each check that can says so.
+  - ability:
+      id: brew
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: null } }
+        - mark: { on: { get: player }, kind: malfunction, until: dusk }

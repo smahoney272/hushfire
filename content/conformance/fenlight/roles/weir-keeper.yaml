@@ -1,0 +1,92 @@
+team: lantern
+category: warden
+abilities:
+  # Once a game, at night, it may work the weir. Opening it, it chooses the wisp's role and each
+  # thrall's role, from the script's. Seeking the stray, it picks a player who, if the Stray,
+  # becomes a warden not in play, picked by the Narrator. A night ability asks its holder once,
+  # so it chooses how, and tells the Narrator the roles or the player, which the Narrator enters.
+  - ability:
+      id: work-the-weir
+      trigger: { act: { window: night } }
+      guard: { cmp: [{ var: { name: weir-worked, scope: role } }, eq, { lit: unit }] }
+      body:
+        - pick:
+            var: how
+            from: { of: [{ name: open-the-weir }, { name: seek-the-stray }] }
+            optional: true
+            default: none
+        - if:
+            cond: { cmp: [{ get: how }, eq, { name: open-the-weir }] }
+            then:
+              - set: { name: weir-worked, scope: role, value: { lit: { bool: true } } }
+              - each:
+                  var: s
+                  set:
+                    players:
+                      { is: { of: it, facet: category, value: { name: wisp }, lens: "true" } }
+                  body:
+                    - pick:
+                        var: role
+                        by: fac
+                        from:
+                          roles:
+                            { filter: { is: { of: it, facet: category, value: { name: wisp } } } }
+                        default: first
+                    - become:
+                        target: { get: s }
+                        set: { role: { get: role } }
+                        inform: true
+                        on-enter: skip
+              # Each thrall in turn, from the thrall roles no other player holds.
+              - each:
+                  var: s
+                  set:
+                    players:
+                      is: { of: it, facet: category, value: { name: thrall }, lens: "true" }
+                  body:
+                    - pick:
+                        var: role
+                        by: fac
+                        default: first
+                        from:
+                          roles:
+                            filter:
+                              and:
+                                - is: { of: it, facet: category, value: { name: thrall } }
+                                - or:
+                                    - not: { in: [it, { roles: { among: in-play } }] }
+                                    - cmp:
+                                        - it
+                                        - eq
+                                        - { attr: { of: { get: s }, facet: role, lens: "true" } }
+                    - become:
+                        target: { get: s }
+                        set: { role: { get: role } }
+                        inform: true
+                        on-enter: skip
+        - if:
+            cond: { cmp: [{ get: how }, eq, { name: seek-the-stray }] }
+            then:
+              - set: { name: weir-worked, scope: role, value: { lit: { bool: true } } }
+              - pick:
+                  { var: player, by: fac, from: { players: { cmp: [it, ne, me] } }, default: first }
+              - if:
+                  cond:
+                    {
+                      is:
+                        { of: { get: player }, facet: role, value: { name: stray }, lens: "true" },
+                    }
+                  then:
+                    - pick:
+                        var: role
+                        by: fac
+                        from:
+                          roles:
+                            among: not-in-play
+                            filter: { is: { of: it, facet: category, value: { name: warden } } }
+                        default: rand
+                    - become:
+                        target: { get: player }
+                        set: { role: { get: role } }
+                        inform: true
+                        on-enter: skip

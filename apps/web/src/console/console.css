@@ -1,0 +1,158 @@
+.console__part,
+.console__setting,
+.console__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.console__setting {
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.console__setting legend {
+  padding: 0;
+}
+.console__setting p,
+.console__part > p,
+.console__looser :is(p, dl, dd) {
+  margin: 0;
+}
+.console__setting input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+}
+.console__changed {
+  font-weight: 700;
+}
+.console__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.console__looser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.console__looser dt {
+  font-weight: 700;
+}
+.console__looser dd + dt {
+  margin-block-start: var(--space-3);
+}
+.console__link {
+  display: inline-block;
+  padding-block: var(--space-3);
+}
+.console__facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.console__facts > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+.console__facts dt {
+  font-weight: 700;
+}
+.console__facts dd {
+  /* A web address has nowhere else to break. */
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.console__more {
+  display: block;
+}
+.console__now,
+.console__members > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+.console__now p {
+  margin: 0;
+}
+.console__who,
+.console__entry {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.console__entry {
+  padding: var(--space-4);
+}
+.console__entry :is(h2, p, dl, dd) {
+  margin: 0;
+}
+.console__entry dl > div {
+  margin-block-start: var(--space-2);
+}
+.console__entry dt {
+  font-weight: 700;
+}
+/* What a pack's script says, as it's written. */
+.packs__script {
+  overflow-x: auto;
+  max-block-size: 24rem;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  tab-size: 2;
+}
+
+.maker__rule {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-3);
+}
+.packs__one {
+  display: grid;
+  gap: var(--space-3);
+}
+.packs__pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.packs__pictures img {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  padding: var(--space-1);
+  object-fit: contain;
+  background: #fff;
+  border-radius: var(--radius-md);
+}
+
+.console__counts {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.console__counts :is(th, td) {
+  padding: var(--space-2);
+  text-align: start;
+  font-weight: inherit;
+  vertical-align: baseline;
+}
+
+.console__counts tbody tr {
+  border-block-start: 1px solid var(--line);
+}
+
+.console__counts :is(th, td):last-child {
+  text-align: end;
+}

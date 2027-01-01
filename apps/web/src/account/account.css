@@ -1,0 +1,78 @@
+.account {
+  max-width: 640px;
+}
+.account__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.account__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+.account__section > h2,
+.account__section > p {
+  margin: 0;
+}
+.account__minor {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
+.account__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.account__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.account__kind {
+  font-weight: 600;
+}
+/* Codes are read aloud letter by letter and copied by hand, so they get a clear monospace face. */
+.account__code {
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+.account__code-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+/* A text-styled button, at least 44px tall, for switching how to sign in. */
+.account__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ember);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.account__link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Their picture beside their name. */
+.account__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

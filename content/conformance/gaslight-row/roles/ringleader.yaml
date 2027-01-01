@@ -1,0 +1,11 @@
+team: syndicate
+abilities:
+  # Attacks one player.
+  - ability:
+      id: contract
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: { cmp: [it, ne, me] } }, visit: true }
+      body:
+        - kill: { target: { get: player }, cause: syndicate }

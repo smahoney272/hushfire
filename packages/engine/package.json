@@ -1,0 +1,26 @@
+{
+  "name": "@hushfire/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The rules engine for screens: its types, sample screens, and a game run in WebAssembly.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./board": "./src/board.ts",
+    "./board.wasm": "./pkg/board_bg.wasm",
+    "./games": "./src/generated/games.ts",
+    "./size": "./src/size.ts",
+    "./samples": "./src/generated/samples.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

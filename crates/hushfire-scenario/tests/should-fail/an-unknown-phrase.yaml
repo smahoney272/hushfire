@@ -1,0 +1,6 @@
+# fails: step 1: "Ana loudly accuses Theo" isn't a phrase this game knows or core syntax
+name: a phrase nobody defined
+game: toy
+seats: [Ana, Theo]
+steps:
+  - Ana loudly accuses Theo

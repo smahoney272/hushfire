@@ -1,0 +1,4885 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rules/<any>.yaml",
+  "description": "`rules/<any>.yaml`: the rules that aren't one role's. A pack may split them over several files\nas it likes.",
+  "type": "object",
+  "properties": {
+    "abilities": {
+      "description": "Abilities nobody starts with, for others to grant or use.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AbilityDef"
+      }
+    },
+    "decls": {
+      "description": "Markers, events, tables and the rest that abilities refer to.",
+      "$ref": "#/$defs/Decls",
+      "default": {
+        "channels": {},
+        "events": {},
+        "falsifiers": {},
+        "markers": {},
+        "queries": {},
+        "relations": {},
+        "tables": {}
+      }
+    },
+    "game-abilities": {
+      "description": "Abilities the game itself holds, such as what a marker does.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AbilityDef"
+      }
+    },
+    "overrides": {
+      "description": "Changes to abilities while a condition holds.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Override"
+      }
+    },
+    "presets": {
+      "description": "Presets the pack's abilities are made from.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Preset"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Ability": {
+      "description": "A whole ability: when it runs, what it checks and what it does.",
+      "type": "object",
+      "properties": {
+        "body": {
+          "description": "What it does, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "guard": {
+          "description": "Checked when the trigger fires. The ability does nothing if it's false.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "The ability's identifier, unique in its pack.",
+          "$ref": "#/$defs/Name"
+        },
+        "options": {
+          "description": "Uses, order and per-ability switches.",
+          "$ref": "#/$defs/Options"
+        },
+        "signature": {
+          "description": "What it acts on, declared before it resolves.",
+          "$ref": "#/$defs/Signature"
+        },
+        "trigger": {
+          "description": "When it runs.",
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "trigger"
+      ]
+    },
+    "AbilityDef": {
+      "description": "Where an ability comes from: written out, or a preset with arguments.",
+      "oneOf": [
+        {
+          "description": "Written out.",
+          "type": "object",
+          "properties": {
+            "ability": {
+              "$ref": "#/$defs/Ability"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ability"
+          ]
+        },
+        {
+          "description": "Construct `preset`: a named macro, expanded when the rules compile.",
+          "type": "object",
+          "properties": {
+            "preset": {
+              "type": "object",
+              "properties": {
+                "args": {
+                  "description": "Its arguments.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Arg"
+                    }
+                  }
+                },
+                "id": {
+                  "description": "The ability's identifier.",
+                  "$ref": "#/$defs/Name"
+                },
+                "preset": {
+                  "description": "The preset.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "preset"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "preset"
+          ]
+        }
+      ]
+    },
+    "AggKind": {
+      "description": "How `Expr::Agg` aggregates.",
+      "oneOf": [
+        {
+          "description": "How many items.",
+          "type": "string",
+          "const": "count"
+        },
+        {
+          "description": "The sum of whole numbers.",
+          "type": "string",
+          "const": "sum"
+        },
+        {
+          "description": "The smallest.",
+          "type": "string",
+          "const": "min"
+        },
+        {
+          "description": "The largest.",
+          "type": "string",
+          "const": "max"
+        },
+        {
+          "description": "Each one, as a list in the set's order, such as every player's team for a script.",
+          "type": "string",
+          "const": "list"
+        }
+      ]
+    },
+    "Arg": {
+      "description": "An argument to a preset.",
+      "oneOf": [
+        {
+          "description": "A value.",
+          "type": "object",
+          "properties": {
+            "expr": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "expr"
+          ]
+        },
+        {
+          "description": "A set.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "$ref": "#/$defs/Set"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "description": "A condition.",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cond"
+          ]
+        },
+        {
+          "description": "Steps.",
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "steps"
+          ]
+        }
+      ]
+    },
+    "Borrowed": {
+      "description": "Whose ability a borrowed copy is.",
+      "oneOf": [
+        {
+          "description": "`me` is the seat that holds the copy.",
+          "type": "string",
+          "const": "as-holder"
+        },
+        {
+          "description": "`me` is the seat the copy came from.",
+          "type": "string",
+          "const": "as-source"
+        }
+      ]
+    },
+    "Capability": {
+      "description": "Something a player can usually do, which a state can take away.",
+      "oneOf": [
+        {
+          "description": "Writing in the game's channels. A line of their own with the Narrator always stays open.",
+          "type": "string",
+          "const": "write"
+        },
+        {
+          "description": "Voting.",
+          "type": "string",
+          "const": "vote"
+        },
+        {
+          "description": "Nominating someone.",
+          "type": "string",
+          "const": "nominate"
+        },
+        {
+          "description": "Being nominated.",
+          "type": "string",
+          "const": "be-nominated"
+        },
+        {
+          "description": "Hearing what other players say, seeing their cameras and reading what they write, in online games. The\nNarrator still reaches them.",
+          "type": "string",
+          "const": "hear"
+        },
+        {
+          "description": "Having any effect with their abilities. They're still woken, so the night doesn't show whose\nwere stopped.",
+          "type": "string",
+          "const": "abilities"
+        }
+      ]
+    },
+    "ChannelDecl": {
+      "description": "A declared channel (ADR 0016,\nADR 0063). Its Narrator reads and writes in every\nchannel, and only its members are told it's there.",
+      "type": "object",
+      "properties": {
+        "anonymous": {
+          "description": "Whether members don't see who wrote what. The Narrator does.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Whether it's one place, side rooms, or whispers between neighbours.",
+          "$ref": "#/$defs/ChannelKind"
+        },
+        "members": {
+          "description": "More members, by the rules' truth, re-read whenever the channel is used. Abilities add and\nremove members too.",
+          "$ref": "#/$defs/Set"
+        },
+        "off": {
+          "description": "Whether it starts turned off, until a setup or a Narrator turns it on.",
+          "type": "boolean"
+        },
+        "private": {
+          "description": "Whether each member has a line of their own with the Narrator, which no other member sees.",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "When they can.",
+          "$ref": "#/$defs/When"
+        },
+        "whispering": {
+          "description": "How whispers go, if that's what it is.",
+          "$ref": "#/$defs/Whispering"
+        },
+        "who": {
+          "description": "Who's in it, by what they've been shown.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Who"
+          }
+        },
+        "write": {
+          "description": "Which members can write. All of them by default.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Who"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ChannelKind": {
+      "description": "What sort of place a channel is.",
+      "oneOf": [
+        {
+          "description": "One place its members share.",
+          "type": "string",
+          "const": "shared"
+        },
+        {
+          "description": "Rooms that players start and go into. Only those in one read what's written there\n(ADR 0091).",
+          "type": "string",
+          "const": "side-rooms"
+        },
+        {
+          "description": "What players whisper to the player on either side of them. Only the two of them read it\n(ADR 0093).",
+          "type": "string",
+          "const": "whispers"
+        }
+      ]
+    },
+    "Chooser": {
+      "description": "Who makes a choice.",
+      "oneOf": [
+        {
+          "description": "The seat running the ability.",
+          "type": "string",
+          "const": "me"
+        },
+        {
+          "description": "Another seat.",
+          "type": "object",
+          "properties": {
+            "seat": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "seat"
+          ]
+        },
+        {
+          "description": "Every member of a set, each choosing for themself. The choice is a map from seat to\nanswer.",
+          "type": "object",
+          "properties": {
+            "each": {
+              "$ref": "#/$defs/Set"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "each"
+          ]
+        },
+        {
+          "description": "One collective choice for a team.",
+          "type": "object",
+          "properties": {
+            "team": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "team"
+          ]
+        },
+        {
+          "description": "The Narrator.",
+          "type": "string",
+          "const": "fac"
+        },
+        {
+          "description": "The seeded random source.",
+          "type": "string",
+          "const": "rand"
+        }
+      ]
+    },
+    "CmpOp": {
+      "description": "A comparison.",
+      "oneOf": [
+        {
+          "description": "Equal.",
+          "type": "string",
+          "const": "eq"
+        },
+        {
+          "description": "Not equal.",
+          "type": "string",
+          "const": "ne"
+        },
+        {
+          "description": "Less than.",
+          "type": "string",
+          "const": "lt"
+        },
+        {
+          "description": "At most.",
+          "type": "string",
+          "const": "le"
+        },
+        {
+          "description": "More than.",
+          "type": "string",
+          "const": "gt"
+        },
+        {
+          "description": "At least.",
+          "type": "string",
+          "const": "ge"
+        },
+        {
+          "description": "Every item of the first list is in the second.",
+          "type": "string",
+          "const": "subset"
+        }
+      ]
+    },
+    "Combine": {
+      "description": "How a query combines the contributions of statics.",
+      "oneOf": [
+        {
+          "description": "The highest layer's contribution wins.",
+          "type": "string",
+          "const": "last"
+        },
+        {
+          "description": "The largest number.",
+          "type": "string",
+          "const": "max"
+        },
+        {
+          "description": "The smallest number.",
+          "type": "string",
+          "const": "min"
+        },
+        {
+          "description": "The base plus every contribution.",
+          "type": "string",
+          "const": "sum"
+        },
+        {
+          "description": "True only if the base and every contribution are true.",
+          "type": "string",
+          "const": "all"
+        },
+        {
+          "description": "True if the base or any contribution is true.",
+          "type": "string",
+          "const": "any"
+        }
+      ]
+    },
+    "Cond": {
+      "description": "A condition. The six parts are `is`, `has`, `rel`, `in`, `cmp` and `qnt`.",
+      "oneOf": [
+        {
+          "description": "Always true.",
+          "enum": [
+            "true",
+            true
+          ]
+        },
+        {
+          "description": "A preset parameter, replaced when the preset expands.",
+          "type": "object",
+          "properties": {
+            "param": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "param"
+          ]
+        },
+        {
+          "description": "A boolean value.",
+          "type": "object",
+          "properties": {
+            "holds": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "holds"
+          ]
+        },
+        {
+          "description": "Part `is`: a facet has a value.",
+          "type": "object",
+          "properties": {
+            "is": {
+              "type": "object",
+              "properties": {
+                "facet": {
+                  "description": "The facet.",
+                  "$ref": "#/$defs/Name"
+                },
+                "lens": {
+                  "description": "Which layer.",
+                  "$ref": "#/$defs/Lens"
+                },
+                "of": {
+                  "description": "The seat or role.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "value": {
+                  "description": "The value.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "facet",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "is"
+          ]
+        },
+        {
+          "description": "Part `has`: a marker is present.",
+          "type": "object",
+          "properties": {
+            "has": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The marker kind.",
+                  "$ref": "#/$defs/Name"
+                },
+                "min": {
+                  "description": "At least this many stacks.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "on": {
+                  "description": "The seat, or the game when absent.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "owner": {
+                  "description": "Only markers placed by this seat.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "has"
+          ]
+        },
+        {
+          "description": "Part `rel`: a named relation holds between two seats.",
+          "type": "object",
+          "properties": {
+            "rel": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "description": "The first seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "b": {
+                  "description": "The second seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "relation": {
+                  "description": "`adjacent`, a marker kind that links seats, or a declared relation.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b",
+                "relation"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rel"
+          ]
+        },
+        {
+          "description": "Part `in`: membership.",
+          "type": "object",
+          "properties": {
+            "in": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Set"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "in"
+          ]
+        },
+        {
+          "description": "Part `cmp`: compare two values.",
+          "type": "object",
+          "properties": {
+            "cmp": {
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/CmpOp"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cmp"
+          ]
+        },
+        {
+          "description": "Part `qnt`: any or all items of a set pass a test.",
+          "type": "object",
+          "properties": {
+            "qnt": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "description": "Any or all.",
+                  "$ref": "#/$defs/Quantifier"
+                },
+                "set": {
+                  "description": "The set.",
+                  "$ref": "#/$defs/Set"
+                },
+                "test": {
+                  "description": "The test.",
+                  "$ref": "#/$defs/Cond"
+                },
+                "var": {
+                  "description": "The variable each item is bound to.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "q",
+                "var",
+                "set",
+                "test"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "qnt"
+          ]
+        },
+        {
+          "description": "All of them.",
+          "type": "object",
+          "properties": {
+            "and": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Cond"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "and"
+          ]
+        },
+        {
+          "description": "Any of them.",
+          "type": "object",
+          "properties": {
+            "or": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Cond"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "or"
+          ]
+        },
+        {
+          "description": "Not this.",
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ]
+        }
+      ]
+    },
+    "Decls": {
+      "description": "What a pack declares besides abilities.",
+      "type": "object",
+      "properties": {
+        "channels": {
+          "description": "Channels.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/ChannelDecl"
+            }
+          }
+        },
+        "events": {
+          "description": "Pack events raised with `emit`, and who sees them.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/VisibilityClass"
+            }
+          }
+        },
+        "falsifiers": {
+          "description": "Falsifiers by fact name.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Falsifier"
+            }
+          }
+        },
+        "markers": {
+          "description": "Marker kinds. Undeclared kinds stay with the player and don't stack.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/MarkerDecl"
+            }
+          }
+        },
+        "policies": {
+          "description": "The information policies that suit an ability, the usual one first. All of them suit an\nability that isn't listed.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Policy"
+              }
+            }
+          }
+        },
+        "queries": {
+          "description": "Derived values statics contribute to.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/QueryDecl"
+            }
+          }
+        },
+        "relations": {
+          "description": "Relations.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Relation"
+            }
+          }
+        },
+        "states": {
+          "description": "Player states.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/StateDecl"
+            }
+          }
+        },
+        "tables": {
+          "description": "Tables.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Table"
+            }
+          }
+        },
+        "wills": {
+          "description": "What players leave to be read once they're dead. Nothing by default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WillsDecl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Default": {
+      "description": "What a choice falls back to.",
+      "oneOf": [
+        {
+          "description": "A seeded random choice.",
+          "type": "string",
+          "const": "rand"
+        },
+        {
+          "description": "The first items in canonical order.",
+          "type": "string",
+          "const": "first"
+        },
+        {
+          "description": "Nothing: an optional pick is skipped, else the first items.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A given value.",
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        }
+      ]
+    },
+    "Dir": {
+      "description": "A direction around the table.",
+      "oneOf": [
+        {
+          "description": "Clockwise: rising seat numbers.",
+          "type": "string",
+          "const": "cw"
+        },
+        {
+          "description": "Counter-clockwise.",
+          "type": "string",
+          "const": "ccw"
+        },
+        {
+          "description": "Whichever is shorter, or both for a ring.",
+          "type": "string",
+          "const": "both"
+        }
+      ]
+    },
+    "Edge": {
+      "description": "A boundary of a phase.",
+      "oneOf": [
+        {
+          "description": "When it starts.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "When it ends.",
+          "type": "string",
+          "const": "end"
+        },
+        {
+          "description": "At a named step inside it.",
+          "type": "object",
+          "properties": {
+            "step": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "step"
+          ]
+        }
+      ]
+    },
+    "Expr": {
+      "description": "A value expression. The eight parts are `attr`, `agg`, `dist`, `var`, `table`, `stmt`,\n`view` and `op`; the rest are literals, references and plumbing.",
+      "oneOf": [
+        {
+          "description": "A literal value.",
+          "type": "object",
+          "properties": {
+            "lit": {
+              "$ref": "#/$defs/Value"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "lit"
+          ]
+        },
+        {
+          "description": "A literal name, short for `lit: {name: ...}`.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "description": "A literal whole number.",
+          "type": "object",
+          "properties": {
+            "int": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "int"
+          ]
+        },
+        {
+          "description": "The seat running the ability.",
+          "type": "string",
+          "const": "me"
+        },
+        {
+          "description": "The seat the ability came from: the granter of a granted copy, else `me`.",
+          "type": "string",
+          "const": "src"
+        },
+        {
+          "description": "The event that triggered or is being intercepted.",
+          "type": "string",
+          "const": "event"
+        },
+        {
+          "description": "The arguments of the query a static is answering.",
+          "type": "string",
+          "const": "arg"
+        },
+        {
+          "description": "The item a filter is testing.",
+          "type": "string",
+          "const": "it"
+        },
+        {
+          "description": "A bound variable: a pick, `let`, `each` or signature target.",
+          "type": "object",
+          "properties": {
+            "get": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "get"
+          ]
+        },
+        {
+          "description": "A preset parameter, replaced when the preset expands.",
+          "type": "object",
+          "properties": {
+            "param": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "param"
+          ]
+        },
+        {
+          "description": "A field of a map value, or an item of a list value.",
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "description": "The field name, or the index as digits.",
+                  "$ref": "#/$defs/Name"
+                },
+                "of": {
+                  "description": "The map or list.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "field"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ]
+        },
+        {
+          "description": "A condition as a boolean.",
+          "type": "object",
+          "properties": {
+            "test": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "test"
+          ]
+        },
+        {
+          "description": "A set as a list, in canonical order.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "$ref": "#/$defs/Set"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "description": "A derived value that statics contribute to, such as `defence`.",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "object",
+              "properties": {
+                "args": {
+                  "description": "Its arguments.",
+                  "type": "array",
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/Expr"
+                  }
+                },
+                "query": {
+                  "description": "The query.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "query"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "query"
+          ]
+        },
+        {
+          "description": "Part `attr`: read a facet of a seat or role.",
+          "type": "object",
+          "properties": {
+            "attr": {
+              "type": "object",
+              "properties": {
+                "facet": {
+                  "description": "The facet, such as `role`, `team`, `alive`, `abilities` or `holder`.",
+                  "$ref": "#/$defs/Name"
+                },
+                "lens": {
+                  "description": "Which layer to read.",
+                  "$ref": "#/$defs/Lens"
+                },
+                "of": {
+                  "description": "The seat, role or token.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "facet"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "attr"
+          ]
+        },
+        {
+          "description": "Part `agg`: aggregate over a finite set.",
+          "type": "object",
+          "properties": {
+            "agg": {
+              "type": "object",
+              "properties": {
+                "agg": {
+                  "description": "How to aggregate.",
+                  "$ref": "#/$defs/AggKind"
+                },
+                "per": {
+                  "description": "The value of each item, bound as `it`. Defaults to the item.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "set": {
+                  "description": "The set.",
+                  "$ref": "#/$defs/Set"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "agg",
+                "set"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "agg"
+          ]
+        },
+        {
+          "description": "Part `dist`: seats between two seats around the table.",
+          "type": "object",
+          "properties": {
+            "dist": {
+              "type": "object",
+              "properties": {
+                "dir": {
+                  "description": "Which way.",
+                  "$ref": "#/$defs/Dir",
+                  "default": "both"
+                },
+                "from": {
+                  "description": "From.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "skip": {
+                  "description": "Seats to skip while counting, tested as `it`.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to": {
+                  "description": "To.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "dist"
+          ]
+        },
+        {
+          "description": "Part `var`: read a stored variable or counter.",
+          "type": "object",
+          "properties": {
+            "var": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "The variable.",
+                  "$ref": "#/$defs/Name"
+                },
+                "scope": {
+                  "description": "Its scope.",
+                  "$ref": "#/$defs/Scope",
+                  "default": "ability"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "var"
+          ]
+        },
+        {
+          "description": "Part `table`: look up a declared table.",
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "object",
+              "properties": {
+                "keys": {
+                  "description": "The keys.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Expr"
+                  }
+                },
+                "table": {
+                  "description": "The table.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "table",
+                "keys"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table"
+          ]
+        },
+        {
+          "description": "Part `script`: work a value out with one of the pack's scripts.",
+          "type": "object",
+          "properties": {
+            "script": {
+              "type": "object",
+              "properties": {
+                "otherwise": {
+                  "description": "The value if it fails. Nothing if this isn't given.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "script": {
+                  "description": "The script: the name of its file in `scripts/`.",
+                  "$ref": "#/$defs/Name"
+                },
+                "with": {
+                  "description": "What it's given, by the name it uses, with `_` for `-`. It can't see anything else.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "script"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "script"
+          ]
+        },
+        {
+          "description": "Part `stmt`: a typed statement for `tell`.",
+          "type": "object",
+          "properties": {
+            "stmt": {
+              "type": "object",
+              "properties": {
+                "slots": {
+                  "description": "Its slots.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                },
+                "template": {
+                  "description": "The template.",
+                  "$ref": "#/$defs/Template"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "template",
+                "slots"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "stmt"
+          ]
+        },
+        {
+          "description": "Part `view`: a snapshot of a standard view.",
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "object",
+              "properties": {
+                "lens": {
+                  "description": "Which layer.",
+                  "$ref": "#/$defs/Lens"
+                },
+                "view": {
+                  "description": "The view.",
+                  "$ref": "#/$defs/ViewKind"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "view"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "view"
+          ]
+        },
+        {
+          "description": "Part `op`: arithmetic and structural operations.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/Op"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "op"
+          ]
+        }
+      ]
+    },
+    "Face": {
+      "description": "Who sees a card move.",
+      "oneOf": [
+        {
+          "description": "Only truth viewers, and the owners of the zones involved.",
+          "type": "string",
+          "const": "down"
+        },
+        {
+          "description": "Everyone.",
+          "type": "string",
+          "const": "up"
+        },
+        {
+          "description": "Only truth viewers, for cards whose owners don't look at them.",
+          "type": "string",
+          "const": "unseen"
+        }
+      ]
+    },
+    "Falsifier": {
+      "description": "A falsifier: how to make a false value for a fact. One of the five additions.",
+      "oneOf": [
+        {
+          "description": "Another number in a range.",
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "object",
+              "properties": {
+                "max": {
+                  "description": "The largest.",
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "min": {
+                  "description": "The smallest.",
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "min",
+                "max"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "number"
+          ]
+        },
+        {
+          "description": "Another seat.",
+          "type": "string",
+          "const": "seat"
+        },
+        {
+          "description": "The other boolean.",
+          "type": "string",
+          "const": "bool"
+        },
+        {
+          "description": "Another of these values.",
+          "type": "object",
+          "properties": {
+            "one-of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Value"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "one-of"
+          ]
+        },
+        {
+          "description": "Another role.",
+          "type": "string",
+          "const": "role"
+        }
+      ]
+    },
+    "Flags": {
+      "description": "Per-ability switches.",
+      "type": "object",
+      "properties": {
+        "dead-ok": {
+          "description": "The holder may use it while dead.",
+          "type": "boolean"
+        },
+        "on-malf": {
+          "description": "What its effects do while the holder malfunctions.",
+          "$ref": "#/$defs/OnMalf"
+        },
+        "public": {
+          "description": "Its use is public.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FreeTextRef": {
+      "description": "A reference to free text (chat, notes, reasons) stored outside the log, so it can be deleted\non schedule (ADR 0006).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "GrantContext": {
+      "description": "The context a granted copy acts in. One of the five additions.",
+      "type": "object",
+      "properties": {
+        "borrowed": {
+          "description": "Whose copy it is.",
+          "$ref": "#/$defs/Borrowed"
+        },
+        "team": {
+          "description": "The team the copy acts for, read as `me`'s team inside it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Later": {
+      "description": "When an `after` body runs.",
+      "oneOf": [
+        {
+          "description": "At a later step of the current phase.",
+          "type": "object",
+          "properties": {
+            "step": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "step"
+          ]
+        },
+        {
+          "description": "When a phase next starts, optionally at one of its steps.",
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "object",
+              "properties": {
+                "phase": {
+                  "description": "The phase.",
+                  "$ref": "#/$defs/PhaseId"
+                },
+                "step": {
+                  "description": "The step in it.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Name"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "phase"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "next"
+          ]
+        }
+      ]
+    },
+    "Lens": {
+      "description": "Which layer a facet read goes through (ADR 0010).",
+      "oneOf": [
+        {
+          "description": "What a checking ability gets: the default inside abilities.",
+          "type": "string",
+          "const": "seen"
+        },
+        {
+          "description": "The real state.",
+          "enum": [
+            "true",
+            true
+          ]
+        },
+        {
+          "description": "What the subject is shown about themself.",
+          "type": "string",
+          "const": "believed"
+        }
+      ]
+    },
+    "Limit": {
+      "description": "How often an ability can be used.",
+      "type": "object",
+      "properties": {
+        "cooldown": {
+          "description": "Phases that must pass after a use before the next.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "from": {
+          "description": "The first phase number it can be used in.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "per": {
+          "description": "The period the uses refill in.",
+          "$ref": "#/$defs/Period",
+          "default": "game"
+        },
+        "until": {
+          "description": "The last phase number it can be used in.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "uses": {
+          "description": "Uses allowed per period.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "uses"
+      ]
+    },
+    "MarkerDecl": {
+      "description": "A marker kind.",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "description": "Whether it moves with the role or stays with the player when roles change hands.",
+          "$ref": "#/$defs/StateScope",
+          "default": "player"
+        },
+        "stacks": {
+          "description": "Whether adding it again adds a stack rather than replacing it.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Memo": {
+      "description": "How long a decision is remembered.",
+      "oneOf": [
+        {
+          "description": "Asked at every check.",
+          "type": "string",
+          "const": "check"
+        },
+        {
+          "description": "Remembered for one resolution.",
+          "type": "string",
+          "const": "resolution"
+        },
+        {
+          "description": "Remembered for the phase.",
+          "type": "string",
+          "const": "phase"
+        },
+        {
+          "description": "Remembered for the game.",
+          "type": "string",
+          "const": "game"
+        }
+      ]
+    },
+    "ModuleId": {
+      "description": "A `Module`, such as `night-order`.",
+      "$ref": "#/$defs/Name"
+    },
+    "Name": {
+      "description": "A pack-defined identifier, such as a phase, module, fact or event name.\n\nLower-case ASCII letters and digits, joined by single hyphens, at most `MAX_NAME_LEN` bytes:\n`night`, `nominate-and-vote`, `holds-token`. The restriction keeps free text out of events.\n\nNames that come from packs or the network are checked with `Name::new`. Names fixed in code,\nsuch as a module's own identifier, use `name!`, which checks them when the\ncrate compiles and needs no error handling.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "Note": {
+      "description": "Whether the Narrator writes a note when they say a judged ability is done: words of their own\nthat only they see, kept with the ability (the amendment to ADR 0007).",
+      "oneOf": [
+        {
+          "description": "They may write one, or leave it.",
+          "type": "string",
+          "const": "optional"
+        },
+        {
+          "description": "They write one to say it's done.",
+          "type": "string",
+          "const": "required"
+        }
+      ]
+    },
+    "Occurrence": {
+      "description": "Which occurrences of a phase a trigger fires on, counting from 1.",
+      "oneOf": [
+        {
+          "description": "Every one.",
+          "type": "string",
+          "const": "any"
+        },
+        {
+          "description": "Only the first.",
+          "type": "string",
+          "const": "first"
+        },
+        {
+          "description": "Every one from the second.",
+          "type": "string",
+          "const": "not-first"
+        },
+        {
+          "description": "Only the nth.",
+          "type": "object",
+          "properties": {
+            "nth": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "nth"
+          ]
+        },
+        {
+          "description": "Every kth.",
+          "type": "object",
+          "properties": {
+            "every": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "every"
+          ]
+        },
+        {
+          "description": "The one a value names, such as a stored variable.",
+          "type": "object",
+          "properties": {
+            "is": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "is"
+          ]
+        }
+      ]
+    },
+    "OnDouble": {
+      "description": "What happens when one seat holds the same ability more than once.",
+      "oneOf": [
+        {
+          "description": "It runs once.",
+          "type": "string",
+          "const": "once"
+        },
+        {
+          "description": "Each copy runs.",
+          "type": "string",
+          "const": "each"
+        }
+      ]
+    },
+    "OnEnter": {
+      "description": "What a role that enters play mid-game, or a granted copy of an ability, does with its setup and\nfirst-night abilities.",
+      "oneOf": [
+        {
+          "description": "The seat is owed a first night as the role: the host that runs nights gives it a turn in\nthe role's first-night steps, at the next one to come. Its setup abilities don't run.",
+          "type": "string",
+          "const": "night"
+        },
+        {
+          "description": "They don't run.",
+          "type": "string",
+          "const": "skip"
+        },
+        {
+          "description": "They run now.",
+          "type": "string",
+          "const": "apply"
+        },
+        {
+          "description": "The Narrator decides, with skip as the default.",
+          "type": "string",
+          "const": "fac"
+        }
+      ]
+    },
+    "OnMalf": {
+      "description": "What a malfunctioning ability's effects do. Information is always routed through the false\ninformation step; this covers everything else.",
+      "oneOf": [
+        {
+          "description": "Nothing happens, but the holder's view looks normal.",
+          "type": "string",
+          "const": "skip"
+        },
+        {
+          "description": "The effects happen anyway.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "The Narrator decides, with \"nothing happens\" as the default.",
+          "type": "string",
+          "const": "fac"
+        }
+      ]
+    },
+    "Op": {
+      "description": "Part `op`.",
+      "oneOf": [
+        {
+          "description": "a + b.",
+          "type": "object",
+          "properties": {
+            "add": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "add"
+          ]
+        },
+        {
+          "description": "a - b.",
+          "type": "object",
+          "properties": {
+            "sub": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sub"
+          ]
+        },
+        {
+          "description": "a × b.",
+          "type": "object",
+          "properties": {
+            "mul": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mul"
+          ]
+        },
+        {
+          "description": "The smallest.",
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expr"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "min"
+          ]
+        },
+        {
+          "description": "The largest.",
+          "type": "object",
+          "properties": {
+            "max": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expr"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "max"
+          ]
+        },
+        {
+          "description": "One of two values.",
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Cond"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "if"
+          ]
+        },
+        {
+          "description": "The list with every `a` replaced by `b` and every `b` by `a`.",
+          "type": "object",
+          "properties": {
+            "swap-in": {
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                },
+                {
+                  "$ref": "#/$defs/Expr"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "swap-in"
+          ]
+        }
+      ]
+    },
+    "Options": {
+      "description": "An ability's options.",
+      "type": "object",
+      "properties": {
+        "flags": {
+          "description": "Per-ability switches.",
+          "$ref": "#/$defs/Flags"
+        },
+        "limit": {
+          "description": "How often it can be used.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "order": {
+          "description": "Where it falls in the order.",
+          "$ref": "#/$defs/Order"
+        },
+        "requires-facilitator": {
+          "description": "The ability needs a Narrator for a meaningful result. Pack listings show it.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Order": {
+      "description": "Where an ability falls in the order.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "description": "Its slot on the first night.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "layer": {
+          "description": "Its layer, for intercepts and statics; lower goes first.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "other": {
+          "description": "Its slot on other nights.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "step": {
+          "description": "The resolution step it runs in, such as `protect` or `kill`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tier": {
+          "description": "Its priority tier; lower goes first.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Outcome": {
+      "description": "A result declared by `win`.",
+      "oneOf": [
+        {
+          "description": "They win.",
+          "type": "string",
+          "const": "win"
+        },
+        {
+          "description": "They lose.",
+          "type": "string",
+          "const": "lose"
+        },
+        {
+          "description": "They win alongside whoever else wins.",
+          "type": "string",
+          "const": "co-win"
+        },
+        {
+          "description": "Nobody wins.",
+          "type": "string",
+          "const": "draw"
+        }
+      ]
+    },
+    "Override": {
+      "description": "Construct `override`: a pack-level patch to one ability while a condition holds, such as\nwhen two particular roles are both in play.",
+      "type": "object",
+      "properties": {
+        "ability": {
+          "description": "The ability patched.",
+          "$ref": "#/$defs/Name"
+        },
+        "patch": {
+          "description": "What changes.",
+          "$ref": "#/$defs/Patch"
+        },
+        "when": {
+          "description": "When the patch applies, checked each time the ability runs.",
+          "$ref": "#/$defs/Cond"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ability",
+        "when",
+        "patch"
+      ]
+    },
+    "Param": {
+      "description": "A preset parameter.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Used when no argument is given.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Arg"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "description": "What kind of argument it takes.",
+          "$ref": "#/$defs/ParamKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "ParamKind": {
+      "description": "The kind of a preset parameter.",
+      "oneOf": [
+        {
+          "description": "A value.",
+          "type": "string",
+          "const": "expr"
+        },
+        {
+          "description": "A set.",
+          "type": "string",
+          "const": "set"
+        },
+        {
+          "description": "A condition.",
+          "type": "string",
+          "const": "cond"
+        },
+        {
+          "description": "Steps.",
+          "type": "string",
+          "const": "steps"
+        }
+      ]
+    },
+    "Patch": {
+      "description": "What an `Override` replaces.",
+      "oneOf": [
+        {
+          "description": "The body.",
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Step"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "body"
+          ]
+        },
+        {
+          "description": "The guard.",
+          "type": "object",
+          "properties": {
+            "guard": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "guard"
+          ]
+        },
+        {
+          "description": "The use limit.",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "$ref": "#/$defs/Limit"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "limit"
+          ]
+        }
+      ]
+    },
+    "Period": {
+      "description": "The period a `Limit` counts uses in.",
+      "oneOf": [
+        {
+          "description": "The whole game.",
+          "type": "string",
+          "const": "game"
+        },
+        {
+          "description": "Each day.",
+          "type": "string",
+          "const": "day"
+        },
+        {
+          "description": "Each night.",
+          "type": "string",
+          "const": "night"
+        },
+        {
+          "description": "Each phase.",
+          "type": "string",
+          "const": "phase"
+        }
+      ]
+    },
+    "PhaseId": {
+      "description": "A phase in a `PhasePlan`, such as `night` or `day`.",
+      "$ref": "#/$defs/Name"
+    },
+    "Pick": {
+      "description": "Construct `pick`: the only way choices enter the engine. Each decision is an input, so replay\nstays deterministic.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "Who chooses.",
+          "$ref": "#/$defs/Chooser",
+          "default": "me"
+        },
+        "default": {
+          "description": "Used when nobody answers, or the table always uses defaults.",
+          "$ref": "#/$defs/Default"
+        },
+        "fac-may-override": {
+          "description": "The Narrator may choose instead.",
+          "type": "boolean"
+        },
+        "from": {
+          "description": "The finite set to choose from.",
+          "$ref": "#/$defs/Set"
+        },
+        "kind": {
+          "description": "The kind of prompt.",
+          "$ref": "#/$defs/PromptKind"
+        },
+        "memo": {
+          "description": "How long the decision is remembered. One of the five additions.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Memo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n": {
+          "description": "How many distinct items.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "optional": {
+          "description": "The chooser may choose nothing.",
+          "type": "boolean"
+        },
+        "var": {
+          "description": "The variable the choice is bound to: one item, or a list when `n` is more than 1.",
+          "$ref": "#/$defs/Name"
+        },
+        "visit": {
+          "description": "Choosing a seat visits it.",
+          "type": "boolean"
+        },
+        "where": {
+          "description": "A test the whole choice must pass, with the choice bound to `var`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "var",
+        "from"
+      ]
+    },
+    "Policy": {
+      "description": "How an open answer is chosen with no Narrator.",
+      "oneOf": [
+        {
+          "description": "Any allowed answer, at random.",
+          "type": "string",
+          "const": "random"
+        },
+        {
+          "description": "The true answer where the ability allows it, and otherwise a false one at random.",
+          "type": "string",
+          "const": "true-when-allowed"
+        },
+        {
+          "description": "The false answer furthest from the truth: a heuristic, from what the answers are rather than\nfrom how the game stands. Answers equally far away are drawn from at random.",
+          "type": "string",
+          "const": "most-misleading"
+        }
+      ]
+    },
+    "PresentTo": {
+      "description": "Who a presentation is for.",
+      "oneOf": [
+        {
+          "description": "Every check by an ability.",
+          "type": "string",
+          "const": "checks"
+        },
+        {
+          "description": "Checks by abilities held by these seats.",
+          "type": "object",
+          "properties": {
+            "seats": {
+              "$ref": "#/$defs/Set"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "seats"
+          ]
+        },
+        {
+          "description": "The subject's own view of itself: the believed lens.",
+          "type": "string",
+          "const": "itself"
+        }
+      ]
+    },
+    "Preset": {
+      "description": "Construct `preset`: a named ability template with typed parameters. Every catalog pattern\nbecomes one.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The preset's name.",
+          "$ref": "#/$defs/Name"
+        },
+        "params": {
+          "description": "Its parameters, with their kinds and defaults.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Param"
+            }
+          }
+        },
+        "template": {
+          "description": "The template. Its `id` is replaced by the using ability's.",
+          "$ref": "#/$defs/Ability"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "template"
+      ]
+    },
+    "PromptKind": {
+      "description": "The kind of prompt a choice shows.",
+      "oneOf": [
+        {
+          "description": "Choose among true options.",
+          "type": "string",
+          "const": "pick"
+        },
+        {
+          "description": "Choose a false answer for a malfunctioning ability.",
+          "type": "string",
+          "const": "false-info"
+        },
+        {
+          "description": "Choose an answer that may be true or false.",
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "description": "Decide whether something might happen.",
+          "type": "string",
+          "const": "might"
+        },
+        {
+          "description": "Judge an answer.",
+          "type": "string",
+          "const": "judge"
+        },
+        {
+          "description": "Write something.",
+          "type": "string",
+          "const": "author"
+        },
+        {
+          "description": "Assign roles or seats.",
+          "type": "string",
+          "const": "assign"
+        }
+      ]
+    },
+    "Quantifier": {
+      "description": "A quantifier.",
+      "oneOf": [
+        {
+          "description": "At least one.",
+          "type": "string",
+          "const": "any"
+        },
+        {
+          "description": "Every one (true for an empty set).",
+          "type": "string",
+          "const": "all"
+        }
+      ]
+    },
+    "QueryDecl": {
+      "description": "A derived value statics contribute to.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "The value with no contributions.",
+          "$ref": "#/$defs/Value"
+        },
+        "combine": {
+          "description": "How contributions combine.",
+          "$ref": "#/$defs/Combine",
+          "default": "last"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "base"
+      ]
+    },
+    "Rearm": {
+      "description": "Whether a `when` trigger can fire again.",
+      "oneOf": [
+        {
+          "description": "Once per game.",
+          "type": "string",
+          "const": "once"
+        },
+        {
+          "description": "Each time it turns true.",
+          "type": "string",
+          "const": "every"
+        }
+      ]
+    },
+    "Relation": {
+      "description": "A declared relation between seats, through one of their facets.",
+      "type": "object",
+      "properties": {
+        "facet": {
+          "description": "The facet compared, such as `team`.",
+          "$ref": "#/$defs/Name"
+        },
+        "pairs": {
+          "description": "Pairs of facet values that are related. Pairs work both ways.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/Name"
+              },
+              {
+                "$ref": "#/$defs/Name"
+              }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "reflexive": {
+          "description": "Whether equal values are related.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "facet",
+        "pairs"
+      ]
+    },
+    "RoleScope": {
+      "description": "Which roles `Set::Roles` draws from.",
+      "oneOf": [
+        {
+          "description": "Every role in the rules.",
+          "type": "string",
+          "const": "all"
+        },
+        {
+          "description": "Roles some seat holds.",
+          "type": "string",
+          "const": "in-play"
+        },
+        {
+          "description": "Roles no seat holds.",
+          "type": "string",
+          "const": "not-in-play"
+        }
+      ]
+    },
+    "Scope": {
+      "description": "Where a variable lives.",
+      "oneOf": [
+        {
+          "description": "This ability on this seat. Moves with the role.",
+          "type": "string",
+          "const": "ability"
+        },
+        {
+          "description": "The seat's role. Moves with the role.",
+          "type": "string",
+          "const": "role"
+        },
+        {
+          "description": "The seat. Stays with the player.",
+          "type": "string",
+          "const": "player"
+        },
+        {
+          "description": "A team.",
+          "type": "object",
+          "properties": {
+            "team": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "team"
+          ]
+        },
+        {
+          "description": "The game. Phase counters given by the host are read here too.",
+          "type": "string",
+          "const": "game"
+        }
+      ]
+    },
+    "SeatId": {
+      "description": "A seat at the table. The log refers to seats, never to people\n(ADR 0014).",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "Set": {
+      "description": "Who or what an ability works on: six selectors and the set algebra over them. Sets are\nfinite, and always iterate in canonical order.",
+      "oneOf": [
+        {
+          "description": "Selector `players`: every seat, living or dead, that passes the filter (tested as `it`).",
+          "type": "object",
+          "properties": {
+            "players": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Cond"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "players"
+          ]
+        },
+        {
+          "description": "Selector `ring`: the nearest seats around one.",
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "object",
+              "properties": {
+                "dir": {
+                  "description": "Which way.",
+                  "$ref": "#/$defs/Dir",
+                  "default": "both"
+                },
+                "from": {
+                  "description": "The seat to count from.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "k": {
+                  "description": "How many each way.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "skip": {
+                  "description": "Seats to pass over, tested as `it`.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "k"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ring"
+          ]
+        },
+        {
+          "description": "Selector `roles`: role definitions.",
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": "object",
+              "properties": {
+                "among": {
+                  "description": "Which roles.",
+                  "$ref": "#/$defs/RoleScope",
+                  "default": "all"
+                },
+                "filter": {
+                  "description": "Only roles that pass this, tested as `it`.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "roles"
+          ]
+        },
+        {
+          "description": "Selector `log`: earlier events, as maps of their fields.",
+          "type": "object",
+          "properties": {
+            "log": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "description": "The event's name.",
+                  "$ref": "#/$defs/Name"
+                },
+                "filter": {
+                  "description": "Only events that pass this, tested as `it`.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "window": {
+                  "description": "How far back.",
+                  "$ref": "#/$defs/Window",
+                  "default": "game"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "event"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "log"
+          ]
+        },
+        {
+          "description": "Selector `zone`: cards or tokens in a zone.",
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "description": "The seat that owns it, for per-seat zones such as hands.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "top": {
+                  "description": "Only this many from the top.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "zone": {
+                  "description": "The zone.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "zone"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "zone"
+          ]
+        },
+        {
+          "description": "Selector `marks`: markers, as maps.",
+          "type": "object",
+          "properties": {
+            "marks": {
+              "type": "object",
+              "properties": {
+                "holder": {
+                  "description": "Only on this seat.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kind": {
+                  "description": "Only this kind.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Name"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "owner": {
+                  "description": "Only placed by this seat.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "marks"
+          ]
+        },
+        {
+          "description": "The given items.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expr"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "of"
+          ]
+        },
+        {
+          "description": "A list value as a set.",
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "description": "A preset parameter, replaced when the preset expands.",
+          "type": "object",
+          "properties": {
+            "param": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "param"
+          ]
+        },
+        {
+          "description": "Items of a set that pass a test, as `it`.",
+          "type": "object",
+          "properties": {
+            "where": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Set"
+                },
+                {
+                  "$ref": "#/$defs/Cond"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "where"
+          ]
+        },
+        {
+          "description": "Items in any of the sets.",
+          "type": "object",
+          "properties": {
+            "union": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Set"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "union"
+          ]
+        },
+        {
+          "description": "Items in every set.",
+          "type": "object",
+          "properties": {
+            "inter": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Set"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "inter"
+          ]
+        },
+        {
+          "description": "Items in the first set but not the second.",
+          "type": "object",
+          "properties": {
+            "minus": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Set"
+                },
+                {
+                  "$ref": "#/$defs/Set"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "minus"
+          ]
+        },
+        {
+          "description": "The first n items, ordered by a key (bound as `it`), then by value.",
+          "type": "object",
+          "properties": {
+            "take": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "description": "The ordering key.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "n": {
+                  "description": "How many.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "set": {
+                  "description": "The set.",
+                  "$ref": "#/$defs/Set"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "n",
+                "set"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "take"
+          ]
+        },
+        {
+          "description": "One field of each item.",
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Set"
+                },
+                {
+                  "$ref": "#/$defs/Name"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "project"
+          ]
+        },
+        {
+          "description": "Every pair of an item from the first and one from the second.",
+          "type": "object",
+          "properties": {
+            "product": {
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/Set"
+                },
+                {
+                  "$ref": "#/$defs/Set"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "product"
+          ]
+        }
+      ]
+    },
+    "Signature": {
+      "description": "The declared shape of an ability: its targets, and how it behaves when borrowed or held\ntwice. One of the five additions to version 1.",
+      "type": "object",
+      "properties": {
+        "borrowed": {
+          "description": "Whose ability it is when another seat runs it.",
+          "$ref": "#/$defs/Borrowed"
+        },
+        "on-double": {
+          "description": "What happens when one seat holds it more than once.",
+          "$ref": "#/$defs/OnDouble"
+        },
+        "targets": {
+          "description": "Targets chosen before the body runs. They're published as `action-declared`, which an\nintercept can rewrite, and then bound as variables for the body.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pick"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "StateDecl": {
+      "description": "A declared player state, beside living and dead\n(ADR 0081). The table always knows who is in one.",
+      "type": "object",
+      "properties": {
+        "withholds": {
+          "description": "What a player in it can't do.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "withholds"
+      ]
+    },
+    "StateScope": {
+      "description": "Who owns a piece of state when roles change hands.",
+      "oneOf": [
+        {
+          "description": "It stays with the player.",
+          "type": "string",
+          "const": "player"
+        },
+        {
+          "description": "It moves with the role.",
+          "type": "string",
+          "const": "role"
+        }
+      ]
+    },
+    "Step": {
+      "description": "One step of a body: one of the 17 effects or a structural construct.\n\nSerde's derived code is reached through `Step::serialize` and `Step::deserialize`, which\nthe trait impls below wrap so that `judge` with every default reads and writes as the bare\nword `judge`, as it did before it took options.",
+      "oneOf": [
+        {
+          "description": "Effect `kill`: attempt a kill. Intercepts see `kill-attempt`, then defence is checked,\nthen intercepts see `death`.",
+          "type": "object",
+          "properties": {
+            "kill": {
+              "type": "object",
+              "properties": {
+                "bypass": {
+                  "description": "Ignore defence.",
+                  "type": "boolean"
+                },
+                "cause": {
+                  "description": "Why, for death records.",
+                  "$ref": "#/$defs/Name",
+                  "default": "ability"
+                },
+                "hidden": {
+                  "description": "Kill without the table being told: the truth records the death, and a\n`HIDDEN_DEATH` fact on the victim says so, which no\nmodule announces until something reveals it\n(ADR 0040).",
+                  "type": "boolean"
+                },
+                "target": {
+                  "description": "The seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "tier": {
+                  "description": "The attack's strength, against `defence`.",
+                  "$ref": "#/$defs/Expr",
+                  "default": {
+                    "int": 1
+                  }
+                },
+                "victim": {
+                  "description": "With `hidden`, what the victim knows.",
+                  "$ref": "#/$defs/Victim"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "target"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kill"
+          ]
+        },
+        {
+          "description": "Effect `reveal-deaths`: tells the table of hidden deaths, of the seats in `of` or of every\nseat. The modules then announce them as any death, and raise `death-told`.",
+          "type": "object",
+          "properties": {
+            "reveal-deaths": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "description": "The seats whose hidden deaths are revealed. Every hidden death if left out.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Set"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "reveal-deaths"
+          ]
+        },
+        {
+          "description": "Effect `become`: change true facets such as role, team or life.",
+          "type": "object",
+          "properties": {
+            "become": {
+              "type": "object",
+              "properties": {
+                "inform": {
+                  "description": "Tell the seat its new facets.",
+                  "type": "boolean"
+                },
+                "on-enter": {
+                  "description": "What a new role's setup and first-night abilities do. One of the five additions.",
+                  "$ref": "#/$defs/OnEnter"
+                },
+                "set": {
+                  "description": "The facets and their new values.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                },
+                "target": {
+                  "description": "The seat.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "set"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "become"
+          ]
+        },
+        {
+          "description": "Effect `swap`: exchange facets between two seats in one step.",
+          "type": "object",
+          "properties": {
+            "swap": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "description": "One seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "b": {
+                  "description": "The other.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "facets": {
+                  "description": "The facets.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Name"
+                  }
+                },
+                "on-enter": {
+                  "description": "What a role that changes seats does with its setup and first-night abilities. Unlike\n`become`, a swap owes no first night unless it says so.",
+                  "$ref": "#/$defs/OnEnter"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b",
+                "facets"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "swap"
+          ]
+        },
+        {
+          "description": "Effect `mark`: add or remove a marker.",
+          "type": "object",
+          "properties": {
+            "mark": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The marker kind.",
+                  "$ref": "#/$defs/Name"
+                },
+                "on": {
+                  "description": "The seat, or the game when absent.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "op": {
+                  "description": "Add or remove.",
+                  "$ref": "#/$defs/Toggle"
+                },
+                "until": {
+                  "description": "When it expires.",
+                  "$ref": "#/$defs/Until"
+                },
+                "value": {
+                  "description": "Its value.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mark"
+          ]
+        },
+        {
+          "description": "Effect `set`: write a variable.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "object",
+              "properties": {
+                "add": {
+                  "description": "Add `value` instead of replacing.",
+                  "type": "boolean"
+                },
+                "name": {
+                  "description": "The variable.",
+                  "$ref": "#/$defs/Name"
+                },
+                "scope": {
+                  "description": "Its scope.",
+                  "$ref": "#/$defs/Scope",
+                  "default": "ability"
+                },
+                "value": {
+                  "description": "The new value, or the amount to add.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "description": "Effect `grant`: give or take away a copy of an ability.",
+          "type": "object",
+          "properties": {
+            "grant": {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "description": "The ability, or a list of them.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "context": {
+                  "description": "Whose team the copy acts for. One of the five additions.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/GrantContext"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "on-enter": {
+                  "description": "What a copy of a first-night ability does when it's granted after the first night: by\ndefault the copy is owed a first night, and acts at its next night turn.",
+                  "$ref": "#/$defs/OnEnter"
+                },
+                "op": {
+                  "description": "Give or take away.",
+                  "$ref": "#/$defs/Toggle"
+                },
+                "target": {
+                  "description": "The seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "until": {
+                  "description": "When it expires.",
+                  "$ref": "#/$defs/Until"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "ability"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "grant"
+          ]
+        },
+        {
+          "description": "Effect `use`: run another ability now, with its targets supplied. A used ability can't\n`use` again.",
+          "type": "object",
+          "properties": {
+            "use": {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "description": "The ability.",
+                  "$ref": "#/$defs/Name"
+                },
+                "actor": {
+                  "description": "Who runs it.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "targets": {
+                  "description": "Its signature targets.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "ability",
+                "actor"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "use"
+          ]
+        },
+        {
+          "description": "Effect `tell`: deliver information, routed through the source's health.",
+          "type": "object",
+          "properties": {
+            "tell": {
+              "type": "object",
+              "properties": {
+                "about": {
+                  "description": "What it's about: a seat, or the game when absent.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Expr"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fact": {
+                  "description": "The fact's name, used to find its falsifier.",
+                  "$ref": "#/$defs/Name"
+                },
+                "kind": {
+                  "description": "How it's delivered.",
+                  "$ref": "#/$defs/TellKind"
+                },
+                "to": {
+                  "description": "Who learns it.",
+                  "$ref": "#/$defs/Set"
+                },
+                "truth": {
+                  "description": "Whether it may be false.",
+                  "$ref": "#/$defs/Truth"
+                },
+                "value": {
+                  "description": "The true value.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "to",
+                "fact",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tell"
+          ]
+        },
+        {
+          "description": "Effect `reveal`: a standing view of facets, kept up to date until it expires.",
+          "type": "object",
+          "properties": {
+            "reveal": {
+              "type": "object",
+              "properties": {
+                "facets": {
+                  "description": "Which facets.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Name"
+                  }
+                },
+                "lens": {
+                  "description": "Which layer.",
+                  "$ref": "#/$defs/Lens"
+                },
+                "of": {
+                  "description": "Whose facets.",
+                  "$ref": "#/$defs/Set"
+                },
+                "to": {
+                  "description": "Who sees.",
+                  "$ref": "#/$defs/Set"
+                },
+                "until": {
+                  "description": "When it expires.",
+                  "$ref": "#/$defs/Until"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "to",
+                "of",
+                "facets"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "reveal"
+          ]
+        },
+        {
+          "description": "Effect `present`: change how a seat registers to checks, or to itself.",
+          "type": "object",
+          "properties": {
+            "present": {
+              "type": "object",
+              "properties": {
+                "as": {
+                  "description": "What it shows as.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "facet": {
+                  "description": "The facet.",
+                  "$ref": "#/$defs/Name"
+                },
+                "layer": {
+                  "description": "Higher layers win over lower ones.",
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "of": {
+                  "description": "The seat.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "to": {
+                  "description": "Who sees it.",
+                  "$ref": "#/$defs/PresentTo"
+                },
+                "until": {
+                  "description": "When it expires.",
+                  "$ref": "#/$defs/Until"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "facet",
+                "as"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "present"
+          ]
+        },
+        {
+          "description": "Effect `channel`: open, close or change a declared channel.",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "object",
+              "properties": {
+                "anonymous": {
+                  "description": "Members whose seat is hidden from the others.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Set"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "channel": {
+                  "description": "The channel.",
+                  "$ref": "#/$defs/Name"
+                },
+                "members": {
+                  "description": "Extra members, on top of the declared ones.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Set"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "op": {
+                  "description": "Open or close.",
+                  "$ref": "#/$defs/Toggle"
+                },
+                "until": {
+                  "description": "When it closes.",
+                  "$ref": "#/$defs/Until"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "channel"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "channel"
+          ]
+        },
+        {
+          "description": "Effect `move`: move cards or tokens between zones.",
+          "type": "object",
+          "properties": {
+            "move": {
+              "type": "object",
+              "properties": {
+                "face": {
+                  "description": "Who sees the move.",
+                  "$ref": "#/$defs/Face"
+                },
+                "from": {
+                  "description": "From.",
+                  "$ref": "#/$defs/ZoneRef"
+                },
+                "items": {
+                  "description": "The items.",
+                  "$ref": "#/$defs/Set"
+                },
+                "shuffle": {
+                  "description": "Shuffle the destination afterwards.",
+                  "type": "boolean"
+                },
+                "to": {
+                  "description": "To.",
+                  "$ref": "#/$defs/ZoneRef"
+                },
+                "top": {
+                  "description": "Put them on top rather than at the bottom.",
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "items",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "move"
+          ]
+        },
+        {
+          "description": "Effect `emit`: raise a declared pack event.",
+          "type": "object",
+          "properties": {
+            "emit": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "description": "The event.",
+                  "$ref": "#/$defs/Name"
+                },
+                "fields": {
+                  "description": "Its fields.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                },
+                "to": {
+                  "description": "Who sees it, for events declared as seen by seats.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Set"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "event"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "emit"
+          ]
+        },
+        {
+          "description": "Effect `call`: invoke a standard library module's operation.",
+          "type": "object",
+          "properties": {
+            "call": {
+              "type": "object",
+              "properties": {
+                "args": {
+                  "description": "Its arguments.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Expr"
+                    }
+                  }
+                },
+                "module": {
+                  "description": "The module.",
+                  "$ref": "#/$defs/ModuleId"
+                },
+                "op": {
+                  "description": "The operation.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "module",
+                "op"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "call"
+          ]
+        },
+        {
+          "description": "Effect `win`: declare a result.",
+          "type": "object",
+          "properties": {
+            "win": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "description": "What result.",
+                  "$ref": "#/$defs/Outcome"
+                },
+                "who": {
+                  "description": "Who.",
+                  "$ref": "#/$defs/Set"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "who"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "win"
+          ]
+        },
+        {
+          "description": "Effect `cancel`: in an intercept only, stop the pending event.",
+          "type": "string",
+          "const": "cancel"
+        },
+        {
+          "description": "Effect `rewrite`: in an intercept only, change a field of the pending event.",
+          "type": "object",
+          "properties": {
+            "rewrite": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "description": "The field.",
+                  "$ref": "#/$defs/Name"
+                },
+                "value": {
+                  "description": "Its new value.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rewrite"
+          ]
+        },
+        {
+          "description": "Construct `if`.",
+          "type": "object",
+          "properties": {
+            "if": {
+              "type": "object",
+              "properties": {
+                "cond": {
+                  "description": "The condition.",
+                  "$ref": "#/$defs/Cond"
+                },
+                "else": {
+                  "description": "Steps if it doesn't.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Step"
+                  }
+                },
+                "then": {
+                  "description": "Steps if it holds.",
+                  "type": "array",
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/Step"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "cond"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "if"
+          ]
+        },
+        {
+          "description": "Construct `pick`: a choice point.",
+          "type": "object",
+          "properties": {
+            "pick": {
+              "$ref": "#/$defs/Pick"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "pick"
+          ]
+        },
+        {
+          "description": "Construct `judge`: the Narrator carries out what the ability's words say, which are its\npack text, and says when it's done. Only in `act` and `phase` abilities, which a seat's turn\nor action runs, where the Narrator can be asked; the ability then needs a Narrator. With\nnobody to ask, it passes. Added to version 1 by the amendment to ADR 0007.\n\nWritten `judge` alone, or `judge: { note: required }`.",
+          "type": "object",
+          "properties": {
+            "judge": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "description": "Whether the Narrator writes a note of what they did as they say it's done.",
+                  "$ref": "#/$defs/Note",
+                  "default": "optional"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "judge"
+          ]
+        },
+        {
+          "description": "Construct `each`: run steps for each item of a set, snapshotted first.",
+          "type": "object",
+          "properties": {
+            "each": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "description": "The steps.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Step"
+                  }
+                },
+                "set": {
+                  "description": "The set.",
+                  "$ref": "#/$defs/Set"
+                },
+                "var": {
+                  "description": "The variable each item is bound to.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "var",
+                "set",
+                "body"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "each"
+          ]
+        },
+        {
+          "description": "Construct `let`: bind a value.",
+          "type": "object",
+          "properties": {
+            "let": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "description": "The value.",
+                  "$ref": "#/$defs/Expr"
+                },
+                "var": {
+                  "description": "The variable.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "var",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "let"
+          ]
+        },
+        {
+          "description": "Construct `after`: run the rest later, keeping bound variables.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "object",
+              "properties": {
+                "body": {
+                  "description": "The steps.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Step"
+                  }
+                },
+                "when": {
+                  "description": "When.",
+                  "$ref": "#/$defs/Later"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "when",
+                "body"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "after"
+          ]
+        },
+        {
+          "description": "A preset parameter that stands for steps, replaced when the preset expands.",
+          "type": "object",
+          "properties": {
+            "param": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "param"
+          ]
+        },
+        {
+          "description": "Construct `preset` used as steps: expanded when the rules compile.",
+          "type": "object",
+          "properties": {
+            "preset": {
+              "type": "object",
+              "properties": {
+                "args": {
+                  "description": "Its arguments.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "default": {},
+                  "patternProperties": {
+                    "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                      "$ref": "#/$defs/Arg"
+                    }
+                  }
+                },
+                "preset": {
+                  "description": "The preset.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "preset"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "preset"
+          ]
+        },
+        {
+          "description": "Has the Narrator judge it, who may write a note.",
+          "type": "string",
+          "const": "judge"
+        }
+      ]
+    },
+    "Table": {
+      "description": "A declared table, looked up by keys.",
+      "type": "object",
+      "properties": {
+        "otherwise": {
+          "description": "The value when no row matches.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "description": "The rows.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TableRow"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rows"
+      ]
+    },
+    "TableRow": {
+      "description": "A row of a `Table`.",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "description": "The keys.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Value"
+          }
+        },
+        "value": {
+          "description": "The value.",
+          "$ref": "#/$defs/Value"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "keys",
+        "value"
+      ]
+    },
+    "TellKind": {
+      "description": "How a `tell` is delivered.",
+      "oneOf": [
+        {
+          "description": "To each recipient privately.",
+          "type": "string",
+          "const": "private"
+        },
+        {
+          "description": "Announced to everyone.",
+          "type": "string",
+          "const": "public"
+        }
+      ]
+    },
+    "Template": {
+      "description": "A statement template for `tell`, each with a falsifier.",
+      "oneOf": [
+        {
+          "description": "`who` is `what`.",
+          "type": "string",
+          "const": "is"
+        },
+        {
+          "description": "`who` is one of the `options`.",
+          "type": "string",
+          "const": "one-of"
+        },
+        {
+          "description": "One of the `seats` is `what`.",
+          "type": "string",
+          "const": "one-is"
+        },
+        {
+          "description": "Nobody is `what`.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "`count` seats are `what`.",
+          "type": "string",
+          "const": "count"
+        }
+      ]
+    },
+    "Toggle": {
+      "description": "Add or remove.",
+      "oneOf": [
+        {
+          "description": "Add, give or open.",
+          "type": "string",
+          "const": "add"
+        },
+        {
+          "description": "Remove, take away or close.",
+          "type": "string",
+          "const": "remove"
+        }
+      ]
+    },
+    "Trigger": {
+      "description": "When an ability runs.",
+      "oneOf": [
+        {
+          "description": "At a phase boundary or a named step in a phase.",
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "object",
+              "properties": {
+                "edge": {
+                  "description": "Which boundary.",
+                  "$ref": "#/$defs/Edge",
+                  "default": "start"
+                },
+                "n": {
+                  "description": "Which occurrences of the phase.",
+                  "$ref": "#/$defs/Occurrence",
+                  "default": "any"
+                },
+                "phase": {
+                  "description": "The phase.",
+                  "$ref": "#/$defs/PhaseId"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "phase"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "phase"
+          ]
+        },
+        {
+          "description": "After an event commits.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "description": "The event's name.",
+                  "$ref": "#/$defs/Name"
+                },
+                "filter": {
+                  "description": "Only events this holds for. The event is `event` inside it.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "event"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "event"
+          ]
+        },
+        {
+          "description": "When the holder activates it.",
+          "type": "object",
+          "properties": {
+            "act": {
+              "type": "object",
+              "properties": {
+                "claim": {
+                  "description": "The role the holder claims to act as, for bluffing games.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Name"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mandatory": {
+                  "description": "The holder must act.",
+                  "type": "boolean"
+                },
+                "window": {
+                  "description": "The window it can be used in, such as `night` or `day`.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "window"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "act"
+          ]
+        },
+        {
+          "description": "Each time a condition turns from false to true.",
+          "type": "object",
+          "properties": {
+            "when": {
+              "type": "object",
+              "properties": {
+                "cond": {
+                  "description": "The condition.",
+                  "$ref": "#/$defs/Cond"
+                },
+                "rearm": {
+                  "description": "Whether it can fire again.",
+                  "$ref": "#/$defs/Rearm",
+                  "default": "once"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "cond"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "when"
+          ]
+        },
+        {
+          "description": "Before an event commits. The body may `Step::Cancel` or `Step::Rewrite` it.",
+          "type": "object",
+          "properties": {
+            "intercept": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "description": "The event's name.",
+                  "$ref": "#/$defs/Name"
+                },
+                "filter": {
+                  "description": "Only events this holds for.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "event"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "intercept"
+          ]
+        },
+        {
+          "description": "A contribution to a derived value while the ability is active. It has no body: its value\nis a pure expression, so statics can't cause effects.",
+          "type": "object",
+          "properties": {
+            "static": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "description": "Only queries this holds for. The query's arguments are `arg`.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "query": {
+                  "description": "The query it contributes to, such as `defence` or `healthy`.",
+                  "$ref": "#/$defs/Name"
+                },
+                "value": {
+                  "description": "What it contributes.",
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "query",
+                "value"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "static"
+          ]
+        }
+      ]
+    },
+    "Truth": {
+      "description": "What a `tell` may say: its decision type\n(ADR 0072). Who decides is the Narrator,\nor the game's `Policy` without one.",
+      "oneOf": [
+        {
+          "description": "True, and must be false while the source malfunctions.",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "description": "Always true.",
+          "enum": [
+            "true",
+            true
+          ]
+        },
+        {
+          "description": "Always false.",
+          "enum": [
+            "false",
+            false
+          ]
+        },
+        {
+          "description": "True, and may be true or false while the source malfunctions.",
+          "type": "string",
+          "const": "may-be-false"
+        },
+        {
+          "description": "Any answer, true or not, malfunctioning or not.",
+          "type": "string",
+          "const": "arbitrary"
+        },
+        {
+          "description": "Any answer, true or not, that the seeded random source picks. Nobody decides.",
+          "type": "string",
+          "const": "random"
+        }
+      ]
+    },
+    "Until": {
+      "description": "When a marker, copy, presentation, channel or view expires.",
+      "oneOf": [
+        {
+          "description": "At the end of the game.",
+          "type": "string",
+          "const": "game"
+        },
+        {
+          "description": "When the night ends.",
+          "type": "string",
+          "const": "dawn"
+        },
+        {
+          "description": "When the day ends.",
+          "type": "string",
+          "const": "dusk"
+        },
+        {
+          "description": "When the current phase ends.",
+          "type": "string",
+          "const": "phase-end"
+        },
+        {
+          "description": "When this phase next starts.",
+          "type": "object",
+          "properties": {
+            "next": {
+              "$ref": "#/$defs/PhaseId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "next"
+          ]
+        },
+        {
+          "description": "When the seat whose ability made it dies.",
+          "type": "string",
+          "const": "source-dead"
+        },
+        {
+          "description": "When the seat it's on dies.",
+          "type": "string",
+          "const": "holder-dead"
+        },
+        {
+          "description": "When the seat whose ability made it no longer holds that ability.",
+          "type": "string",
+          "const": "source-loses-ability"
+        },
+        {
+          "description": "When a condition becomes true, checked after each resolution.",
+          "type": "object",
+          "properties": {
+            "cond": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cond"
+          ]
+        }
+      ]
+    },
+    "Value": {
+      "description": "A value in a fact, a command's arguments or an event's data.\n\nThere is deliberately no string variant. Identifiers are `Name`s, and free text is only ever\na `FreeTextRef` to text stored outside the log, so names, account IDs and chat can't be put\nin an event (ADR 0014). Maps are ordered, so\na value always serializes the same way.",
+      "oneOf": [
+        {
+          "description": "No value.",
+          "type": "string",
+          "const": "unit"
+        },
+        {
+          "description": "True or false.",
+          "type": "object",
+          "properties": {
+            "bool": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bool"
+          ]
+        },
+        {
+          "description": "A whole number.",
+          "type": "object",
+          "properties": {
+            "int": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "int"
+          ]
+        },
+        {
+          "description": "A pack-defined identifier, such as a role or team.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "description": "A seat.",
+          "type": "object",
+          "properties": {
+            "seat": {
+              "$ref": "#/$defs/SeatId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "seat"
+          ]
+        },
+        {
+          "description": "Free text stored outside the log.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/FreeTextRef"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "description": "An ordered list.",
+          "type": "object",
+          "properties": {
+            "list": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Value"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "list"
+          ]
+        },
+        {
+          "description": "A map with ordered keys.",
+          "type": "object",
+          "properties": {
+            "map": {
+              "type": "object",
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                  "$ref": "#/$defs/Value"
+                }
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "map"
+          ]
+        }
+      ]
+    },
+    "Victim": {
+      "description": "What the victim of a hidden kill knows\n(ADR 0040).",
+      "oneOf": [
+        {
+          "description": "It isn't told. It plays on as if alive, and its abilities malfunction.",
+          "type": "string",
+          "const": "not-told"
+        },
+        {
+          "description": "It's told privately that it's dead, and its abilities do nothing unless they work while\ndead.",
+          "type": "string",
+          "const": "told"
+        }
+      ]
+    },
+    "ViewKind": {
+      "description": "A standard view.",
+      "oneOf": [
+        {
+          "description": "Every seat's role, team and life.",
+          "type": "string",
+          "const": "roster"
+        },
+        {
+          "description": "This phase's visits.",
+          "type": "string",
+          "const": "activity"
+        },
+        {
+          "description": "Every death so far.",
+          "type": "string",
+          "const": "deaths"
+        }
+      ]
+    },
+    "VisibilityClass": {
+      "description": "The class of visibility a module declares for an event type. The engine rejects a module\nevent whose actual visibility doesn't match its declaration.",
+      "oneOf": [
+        {
+          "description": "Always public.",
+          "type": "string",
+          "const": "public"
+        },
+        {
+          "description": "Visible to particular seats, chosen per event.",
+          "type": "string",
+          "const": "seats"
+        },
+        {
+          "description": "Truth viewers only.",
+          "type": "string",
+          "const": "truth-only"
+        }
+      ]
+    },
+    "When": {
+      "description": "When a channel's members can write in it.",
+      "oneOf": [
+        {
+          "description": "All game.",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "Whenever it isn't night.",
+          "type": "string",
+          "const": "day"
+        },
+        {
+          "description": "At night.",
+          "type": "string",
+          "const": "night"
+        },
+        {
+          "description": "In these phases.",
+          "type": "object",
+          "properties": {
+            "phases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PhaseId"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "phases"
+          ]
+        }
+      ]
+    },
+    "Whispering": {
+      "description": "How a channel's whispers go.",
+      "type": "object",
+      "properties": {
+        "past-others": {
+          "description": "Whether they go past a neighbour who can't be in it now, such as a dead player, to the next who\ncan.",
+          "type": "boolean"
+        },
+        "unnoticed": {
+          "description": "Whether the table isn't told who is whispering to whom.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Who": {
+      "description": "Some of the seats, by what players have been shown. A seat isn't in its team's channel before it's\ntold its team, and a death the table hasn't been told of changes nobody's channels.",
+      "oneOf": [
+        {
+          "description": "Every seat. A channel with everyone in it can be read by people without a seat too.",
+          "type": "string",
+          "const": "everyone"
+        },
+        {
+          "description": "Seats the table sees as alive.",
+          "type": "string",
+          "const": "the-living"
+        },
+        {
+          "description": "Seats the table sees as dead.",
+          "type": "string",
+          "const": "the-dead"
+        },
+        {
+          "description": "Seats on this team that have been told they are.",
+          "type": "object",
+          "properties": {
+            "team": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "team"
+          ]
+        },
+        {
+          "description": "Seats with this role that have been told they have it.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/Name"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "role"
+          ]
+        }
+      ]
+    },
+    "WillsDecl": {
+      "description": "Words of players' own that everyone reads once the table is told of a death, in online games\n(ADR 0186).",
+      "type": "object",
+      "properties": {
+        "forgeries": {
+          "description": "Who can write a will to be found in place of another's. An ability says whose, with the marker `will-forged`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Who"
+          }
+        },
+        "notes": {
+          "description": "Who can leave a note on those they kill. Nobody by default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Who"
+          }
+        },
+        "who": {
+          "description": "Who can keep a will.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Who"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "who"
+      ]
+    },
+    "Window": {
+      "description": "How far back `Set::Log` looks.",
+      "oneOf": [
+        {
+          "description": "The whole game.",
+          "type": "string",
+          "const": "game"
+        },
+        {
+          "description": "The current phase.",
+          "type": "string",
+          "const": "phase"
+        },
+        {
+          "description": "The last k phases, the current one included.",
+          "type": "object",
+          "properties": {
+            "phases": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "phases"
+          ]
+        },
+        {
+          "description": "Events since the batch a value names.",
+          "type": "object",
+          "properties": {
+            "since": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "since"
+          ]
+        }
+      ]
+    },
+    "ZoneRef": {
+      "description": "A zone, shared or owned by a seat.",
+      "type": "object",
+      "properties": {
+        "owner": {
+          "description": "The seat that owns it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zone": {
+          "description": "The zone.",
+          "$ref": "#/$defs/Name"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "zone"
+      ]
+    }
+  }
+}

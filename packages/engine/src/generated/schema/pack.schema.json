@@ -1,0 +1,566 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pack.yaml",
+  "description": "`pack.yaml`: what the pack is, and how its game flows.",
+  "type": "object",
+  "properties": {
+    "base-language": {
+      "description": "The language whose translation is complete.",
+      "$ref": "#/$defs/Language"
+    },
+    "categories": {
+      "description": "Categories its count tables sort roles into, more finely than by team. None by default,\nso each role counts in its team. Roles may also use categories from packs it depends on.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CategoryId"
+      }
+    },
+    "content-tags": {
+      "description": "What it contains that people may want to know about. None by default.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ContentTag"
+      }
+    },
+    "dependencies": {
+      "description": "The packs it builds on, with the versions it works with. None by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "string"
+        }
+      }
+    },
+    "id": {
+      "description": "The pack's identifier.",
+      "$ref": "#/$defs/PackId"
+    },
+    "licence": {
+      "description": "Its SPDX licence. Required.",
+      "$ref": "#/$defs/Licence"
+    },
+    "narrator": {
+      "description": "Whether its games have a Narrator: `needed` (the default), `optional` or `never`\n(ADR 0070). A setup can say otherwise.",
+      "$ref": "#/$defs/NarratorUse",
+      "default": "needed"
+    },
+    "plan": {
+      "description": "Its flow.",
+      "$ref": "#/$defs/PlanSource"
+    },
+    "provenance": {
+      "description": "Where its content comes from. Required.",
+      "$ref": "#/$defs/Provenance"
+    },
+    "rating": {
+      "description": "Who it's suitable for.",
+      "$ref": "#/$defs/Rating"
+    },
+    "table": {
+      "description": "How screens lay out its table: `circle` (the default), `row`, `cards` or `sides`. A setup can say otherwise.",
+      "$ref": "#/$defs/TableShape",
+      "default": "circle"
+    },
+    "teams": {
+      "description": "Its teams. Roles may also use teams from packs it depends on.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TeamId"
+      }
+    },
+    "timers": {
+      "description": "The phases whose timers can change during a game: the module that's timed, the `least` and\n`most` seconds, and the `usual` number to suggest\n(ADR 0073). None by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "$ref": "#/$defs/Adjustable"
+        }
+      }
+    },
+    "version": {
+      "description": "Its semantic version.",
+      "type": "string"
+    },
+    "without-narrator": {
+      "description": "Settings for games without a Narrator, by phase and then module, merged over the plan's.\nNone by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Open"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "licence",
+    "provenance",
+    "rating",
+    "base-language",
+    "plan"
+  ],
+  "$defs": {
+    "Adaptation": {
+      "description": "The work a pack adapts.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "description": "Its author or publisher.",
+          "$ref": "#/$defs/Line"
+        },
+        "licence": {
+          "description": "The licence it was published under.",
+          "$ref": "#/$defs/Licence"
+        },
+        "title": {
+          "description": "The original's title.",
+          "$ref": "#/$defs/Line"
+        },
+        "url": {
+          "description": "Where to find it.",
+          "$ref": "#/$defs/Line"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "author",
+        "url",
+        "licence"
+      ]
+    },
+    "Adjustable": {
+      "description": "A phase whose timer can change during a game, and how far.",
+      "type": "object",
+      "properties": {
+        "least": {
+          "description": "The shortest limit.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "module": {
+          "description": "The module that's timed.",
+          "$ref": "#/$defs/ModuleId"
+        },
+        "most": {
+          "description": "The longest.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "usual": {
+          "description": "The limit to suggest where there's none now.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "least",
+        "most",
+        "usual"
+      ]
+    },
+    "CategoryId": {
+      "description": "A category that a setup's count tables count roles in, such as `wanderers`. A pack\ndeclares its categories; a role that names none counts in its team.",
+      "$ref": "#/$defs/Name"
+    },
+    "ContentTag": {
+      "description": "Content a pack contains that some people want to know about before they play. A short fixed\nlist, checked at review.\n\nThe list is a draft until the safety section of the design settles it.",
+      "oneOf": [
+        {
+          "description": "Characters are killed, in words.",
+          "type": "string",
+          "const": "death"
+        },
+        {
+          "description": "Violence described in some detail.",
+          "type": "string",
+          "const": "violence"
+        },
+        {
+          "description": "Horror themes or imagery.",
+          "type": "string",
+          "const": "horror"
+        },
+        {
+          "description": "Alcohol or drugs.",
+          "type": "string",
+          "const": "alcohol-and-drugs"
+        },
+        {
+          "description": "Swearing or crude language.",
+          "type": "string",
+          "const": "strong-language"
+        },
+        {
+          "description": "Romantic themes.",
+          "type": "string",
+          "const": "romance"
+        },
+        {
+          "description": "Real-world religious themes.",
+          "type": "string",
+          "const": "religion"
+        }
+      ]
+    },
+    "DeadlineId": {
+      "description": "A deadline the authority fires, such as `day-timer`.",
+      "$ref": "#/$defs/Name"
+    },
+    "ExitSource": {
+      "description": "An exit as written: `when` something happens, `then` go somewhere.\n\n```yaml\nexits:\n  - when: { event: { module: vote, name: executed } }\n    then: { to: night }\n  - when: { deadline: day-timer }\n    then: { to: night }\n  - when: advance\n    then: { interrupt: pause }\n  - when: { event: { module: vote, name: team-won } }\n    then: end\n```",
+      "type": "object",
+      "properties": {
+        "then": {
+          "description": "Where it leads.",
+          "$ref": "#/$defs/Transition"
+        },
+        "when": {
+          "description": "What takes it.",
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "then"
+      ]
+    },
+    "Language": {
+      "description": "A language tag, such as `en` or `pt-BR`. Its translation file is `i18n/<tag>.ftl`.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "Licence": {
+      "description": "An SPDX licence expression, such as `CC-BY-4.0`.\n\nWhich licences an instance accepts is the operator's setting, checked when a pack is\ninstalled; the compiler only checks that the expression is valid.",
+      "type": "string"
+    },
+    "Line": {
+      "description": "One line of metadata, such as a source's title. Never shown in a game or kept in its log.",
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1
+    },
+    "ModuleId": {
+      "description": "A `Module`, such as `night-order`.",
+      "$ref": "#/$defs/Name"
+    },
+    "ModuleUseSource": {
+      "description": "A module in a phase, as written.",
+      "type": "object",
+      "properties": {
+        "module": {
+          "description": "The module.",
+          "$ref": "#/$defs/ModuleId"
+        },
+        "settings": {
+          "description": "Its settings here. Nothing by default.",
+          "$ref": "#/$defs/Open"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "module"
+      ]
+    },
+    "Name": {
+      "description": "A pack-defined identifier, such as a phase, module, fact or event name.\n\nLower-case ASCII letters and digits, joined by single hyphens, at most `MAX_NAME_LEN` bytes:\n`night`, `nominate-and-vote`, `holds-token`. The restriction keeps free text out of events.\n\nNames that come from packs or the network are checked with `Name::new`. Names fixed in code,\nsuch as a module's own identifier, use `name!`, which checks them when the\ncrate compiles and needs no error handling.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "NarratorUse": {
+      "description": "Whether games have a Narrator.",
+      "oneOf": [
+        {
+          "description": "Every game has one.",
+          "type": "string",
+          "const": "needed"
+        },
+        {
+          "description": "A game can have one, or be run by the rules.",
+          "type": "string",
+          "const": "optional"
+        },
+        {
+          "description": "The rules run every game.",
+          "type": "string",
+          "const": "never"
+        }
+      ]
+    },
+    "Open": {
+      "description": "An open value, such as a module's settings: true, false, a whole number, a name, nothing, a list or a map.",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "boolean",
+            "integer"
+          ]
+        },
+        {
+          "$ref": "#/$defs/Name"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Open"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Open"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Name"
+          }
+        }
+      ]
+    },
+    "PackId": {
+      "description": "A pack, such as `folk-werewolf`.",
+      "$ref": "#/$defs/Name"
+    },
+    "PhaseId": {
+      "description": "A phase in a `PhasePlan`, such as `night` or `day`.",
+      "$ref": "#/$defs/Name"
+    },
+    "PhaseSource": {
+      "description": "A phase as written.",
+      "type": "object",
+      "properties": {
+        "exits": {
+          "description": "Its exits, checked in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExitSource"
+          }
+        },
+        "id": {
+          "description": "The phase's identifier.",
+          "$ref": "#/$defs/PhaseId"
+        },
+        "modules": {
+          "description": "The modules that run in it, in order. None by default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleUseSource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "exits"
+      ]
+    },
+    "PlanSource": {
+      "description": "A phase plan as written.",
+      "type": "object",
+      "properties": {
+        "phases": {
+          "description": "Every phase.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhaseSource"
+          }
+        },
+        "start": {
+          "description": "The first phase.",
+          "$ref": "#/$defs/PhaseId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "phases"
+      ]
+    },
+    "Provenance": {
+      "description": "Where a pack's content comes from, as the content policy asks.",
+      "oneOf": [
+        {
+          "description": "Written for this pack.",
+          "type": "string",
+          "const": "original"
+        },
+        {
+          "description": "Adapted from someone else's work.",
+          "type": "object",
+          "properties": {
+            "adapted": {
+              "$ref": "#/$defs/Adaptation"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "adapted"
+          ]
+        }
+      ]
+    },
+    "Rating": {
+      "description": "Who a pack is suitable for. Spaces offer only packs rated for their audience.\n\nThe list is a draft until the safety section of the design settles it.",
+      "oneOf": [
+        {
+          "description": "Suitable for everyone.",
+          "type": "string",
+          "const": "everyone"
+        },
+        {
+          "description": "Suitable for teenagers and adults.",
+          "type": "string",
+          "const": "teen"
+        },
+        {
+          "description": "For adults only.",
+          "type": "string",
+          "const": "adult"
+        }
+      ]
+    },
+    "TableShape": {
+      "description": "How a game's table is laid out on screen. It's only how the seats are drawn: who sits next to whom is\nthe same in each.",
+      "oneOf": [
+        {
+          "description": "Round a circle, where seating matters.",
+          "type": "string",
+          "const": "circle"
+        },
+        {
+          "description": "In a row.",
+          "type": "string",
+          "const": "row"
+        },
+        {
+          "description": "A grid of cards, where seating doesn't matter.",
+          "type": "string",
+          "const": "cards"
+        },
+        {
+          "description": "Two sides facing each other, down one and back up the other.",
+          "type": "string",
+          "const": "sides"
+        }
+      ]
+    },
+    "TeamId": {
+      "description": "A team, such as `village`.",
+      "$ref": "#/$defs/Name"
+    },
+    "Transition": {
+      "description": "Where an exit leads.",
+      "oneOf": [
+        {
+          "description": "Move on to this phase.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/PhaseId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "to"
+          ]
+        },
+        {
+          "description": "Interrupt the current phase with this one. The current phase resumes when the\ninterrupting phase takes a `Transition::Resume` exit.",
+          "type": "object",
+          "properties": {
+            "interrupt": {
+              "$ref": "#/$defs/PhaseId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "interrupt"
+          ]
+        },
+        {
+          "description": "Resume the phase this one interrupted.",
+          "type": "string",
+          "const": "resume"
+        },
+        {
+          "description": "End the game.",
+          "type": "string",
+          "const": "end"
+        }
+      ]
+    },
+    "Trigger": {
+      "description": "What ends a phase.",
+      "oneOf": [
+        {
+          "description": "A module running in the phase publishes this event.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "object",
+              "properties": {
+                "module": {
+                  "description": "The module.",
+                  "$ref": "#/$defs/ModuleId"
+                },
+                "name": {
+                  "description": "The event's name.",
+                  "$ref": "#/$defs/Name"
+                }
+              },
+              "required": [
+                "module",
+                "name"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "event"
+          ]
+        },
+        {
+          "description": "The authority fires this deadline.",
+          "type": "object",
+          "properties": {
+            "deadline": {
+              "$ref": "#/$defs/DeadlineId"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "deadline"
+          ]
+        },
+        {
+          "description": "The Narrator or host advances by hand.",
+          "type": "string",
+          "const": "advance"
+        }
+      ]
+    }
+  }
+}

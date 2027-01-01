@@ -1,0 +1,25 @@
+team: fire
+abilities:
+  # Whoever a fire kills leaves no will: it burnt.
+  # Soaks one more home in lamp oil each night, or picks itself to light every one at once. Fire gets
+  # past a physician, and past the ringleader's own guard.
+  # The ability is one choice: another player to soak, or itself to light them all.
+  - ability:
+      id: lamp-oil
+      trigger: { act: { window: night } }
+      signature:
+        targets:
+          - { var: player, from: { players: null }, visit: true }
+      body:
+        - if:
+            cond: { cmp: [{ get: player }, eq, me] }
+            then:
+              - each:
+                  var: home
+                  set: { players: { has: { on: it, kind: soaked } } }
+                  body:
+                    - mark: { on: { get: home }, kind: will-lost }
+                    - kill: { target: { get: home }, cause: fire, tier: { int: 3 } }
+                    - mark: { on: { get: home }, kind: soaked, op: remove }
+            else:
+              - mark: { on: { get: player }, kind: soaked }

@@ -1,0 +1,30 @@
+name: a team votes in secret, and everyone sees who voted how once it's counted
+game: salt-road-crossing
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the star-reader
+      - the Narrator deals Ben the outrider
+      - the Narrator deals Cai the sand-ghost
+      - the Narrator deals Dee the drover
+      - the Narrator deals Eli the drover
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do: [Ana proposes Ana+Ben, Ana approves, Ben approves, Cai refuses]
+    expect:
+      Cai: { sees: [Cai voted no], not-sees: [Ana voted yes] }
+      public: { not-sees: [Cai voted no] }
+  - do: [Dee refuses, Eli refuses]
+    expect:
+      everyone:
+        [
+          Ana+Ben approved Ana+Ben and Cai+Dee+Eli refused it by 3 to 2,
+          a team was turned down,
+          Ben leads,
+          it is camp,
+        ]

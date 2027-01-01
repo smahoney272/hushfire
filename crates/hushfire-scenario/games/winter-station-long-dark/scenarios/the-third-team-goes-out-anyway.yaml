@@ -1,0 +1,41 @@
+name: the third team in a row goes out, whatever the vote says
+game: winter-station-long-dark
+seed: 2
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the hand
+      - the Narrator deals Ben the hand
+      - the Narrator deals Cai the hand
+      - the Narrator deals Dee the hand
+      - the Narrator deals Eli the hollow-one
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Ana sends out Ana+Ben+Cai,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+    expect:
+      everyone: [Ana+Ben+Cai was turned down 3 to 2, Ben has the watch]
+      public: { not-sees: [someone's vote on the team] }
+  - do:
+      [
+        Ben sends out Ben+Cai+Dee,
+        Ana votes no,
+        Ben votes no,
+        Cai votes no,
+        Dee votes yes,
+        Eli votes yes,
+      ]
+  - do: [Cai sends out Cai+Dee+Eli]
+    expect:
+      everyone: [a team is out on the ice]

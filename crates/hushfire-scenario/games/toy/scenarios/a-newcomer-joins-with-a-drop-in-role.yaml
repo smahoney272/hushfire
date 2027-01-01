@@ -1,0 +1,19 @@
+name: a newcomer joins with a drop-in role, and only they and the Narrator learn their side
+game: toy
+seats:
+  Ana:
+  Theo: holds the token
+steps:
+  - do: Narrator seats Zed after Ana
+    expect:
+      Zed: { not-sees: [Zed role] }
+  - Narrator gives Zed the drop-in role drifter on team seekers
+  - Zed accuses Theo
+expect:
+  everyone:
+    sees: [Zed drop-in-role is drifter, Zed accused Theo, the game is over]
+  Zed: [Zed role is drifter, Zed team is seekers]
+  Ana: { not-sees: [Zed role, Zed team] }
+  Theo: { not-sees: [Zed role, Zed team] }
+  public: { not-sees: [Zed role, Zed team] }
+  Narrator: [Zed role is drifter, Zed team is seekers]

@@ -1,0 +1,23 @@
+[package]
+name = "hushfire-packs"
+description = "Reads a game pack's files from a folder or a zip, for the pack compiler."
+# Part of the game-definition SDK, like the engine.
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+hushfire-schema = { workspace = true, features = ["scripts"] }
+thiserror.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true

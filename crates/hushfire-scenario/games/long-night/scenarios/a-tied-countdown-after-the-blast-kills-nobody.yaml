@@ -1,0 +1,62 @@
+name: a tied countdown after the powder blows kills nobody more
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the powder-keg
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        Dee chooses to stay sober,
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # Four are left alive, so the blast spares the three others and kills only the Powder-keg.
+  - do: [Dee kills Ben]
+    expect:
+      everyone: [Ben is dead]
+  - do:
+      - Ana nominates Cai
+      - Ana votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone: [Cai lights a fuse against Ana, it is the Powder-keg's game]
+  - do:
+      - the Narrator readies a duel round
+      - the Narrator asks Ana+Cai
+      - Ana plays stone
+      - Cai plays blade
+      - the Narrator closes the choice
+    expect:
+      everyone:
+        sees: [the powder blows for Cai, Cai is dead, it is the Powder-keg's game]
+        not-sees: [Ana is dead, Dee is dead, Eli is dead]
+  # The three left point on a countdown, and nobody is pointed at most.
+  - do:
+      - the Narrator readies a countdown round
+      - the Narrator asks Ana+Dee+Eli
+      - Ana points at Dee
+      - Dee points at Eli
+      - Eli points at Ana
+      - the countdown runs out
+    expect:
+      everyone:
+        sees: [who pointed where, the powder is spent, it is night]
+        not-sees: [Ana is dead, Dee is dead, Eli is dead]

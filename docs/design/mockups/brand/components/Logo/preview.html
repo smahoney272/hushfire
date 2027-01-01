@@ -1,0 +1,25 @@
+<!-- @dsCard group="Brand" height=260 subtitle="Mark and wordmark lockups, Night and Day" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&family=Atkinson+Hyperlegible+Next:wght@400;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+.row{display:flex}
+.pane{flex:1;display:flex;flex-direction:column;gap:28px;align-items:flex-start;padding:32px;background:var(--bg,#14121F);color:var(--text,#F3E9DA)}
+.lock{display:flex;align-items:center;gap:16px}
+.word{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:48px;line-height:1;letter-spacing:-0.01em}
+.mark{fill:var(--ember-mark,#FF9A57);fill-rule:evenodd}
+.cap{font-size:13px;color:var(--text-muted,#B8AC9C)}
+.small .word{font-size:24px}
+</style></head>
+<body>
+<div class="row">
+<div class="pane" data-theme="night">
+<div class="lock"><svg class="mark" width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="Hushfire"><path d="M32 3C38 13 50 21 50 38C50 50 42 58 32 58C22 58 14 50 14 38C14 29 19 23 24 18C24 24 26 28 29 29C28 20 29 11 32 3Z M30.96 31.06A10 10 0 1 0 41.38 44.46A7.2 7.2 0 0 1 30.96 31.06Z"/></svg><span class="word">Hushfire</span></div>
+<div class="lock small"><svg class="mark" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C38 13 50 21 50 38C50 50 42 58 32 58C22 58 14 50 14 38C14 29 19 23 24 18C24 24 26 28 29 29C28 20 29 11 32 3Z M30.96 31.06A10 10 0 1 0 41.38 44.46A7.2 7.2 0 0 1 30.96 31.06Z"/></svg><span class="word">Hushfire</span><span class="cap">Night · ember #FF9A57</span></div>
+</div>
+<div class="pane" data-theme="day">
+<div class="lock"><svg class="mark" width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="Hushfire"><path d="M32 3C38 13 50 21 50 38C50 50 42 58 32 58C22 58 14 50 14 38C14 29 19 23 24 18C24 24 26 28 29 29C28 20 29 11 32 3Z M30.96 31.06A10 10 0 1 0 41.38 44.46A7.2 7.2 0 0 1 30.96 31.06Z"/></svg><span class="word">Hushfire</span></div>
+<div class="lock small"><svg class="mark" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C38 13 50 21 50 38C50 50 42 58 32 58C22 58 14 50 14 38C14 29 19 23 24 18C24 24 26 28 29 29C28 20 29 11 32 3Z M30.96 31.06A10 10 0 1 0 41.38 44.46A7.2 7.2 0 0 1 30.96 31.06Z"/></svg><span class="word">Hushfire</span><span class="cap">Day · ember-mark #C94F17</span></div>
+</div>
+</div>
+</body></html>

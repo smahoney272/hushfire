@@ -1,0 +1,12 @@
+team: house
+abilities:
+  # Wakes last, and looks at the coat it has by then.
+  - ability:
+      id: last-round
+      trigger: { phase: { phase: night } }
+      body:
+        - tell:
+            to: { of: [me] }
+            about: me
+            fact: coat
+            value: { set: { zone: { zone: coat, owner: me } } }

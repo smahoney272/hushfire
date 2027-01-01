@@ -1,0 +1,29 @@
+name: the netmender learns two players and a warden one of them is, the Narrator choosing which
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the netmender
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the bog-oak
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+    expect: { everyone: [it is night] }
+  - do: [Dee poisons Eli, the Narrator closes slot 0, the Narrator closes slot 1]
+  # The Narrator picks the kind, a warden, a role that one holds, and the other player.
+  - do:
+      - the Narrator answers warden
+      - the Narrator answers Ben
+      - the Narrator answers wardwife
+      - the Narrator answers Cai
+    expect:
+      Ana: [Ben might be the wardwife, Cai might be the wardwife]
+      Ben: { not-sees: [who Ben might be, who Cai might be] }
+      Cai: { not-sees: [who Ben might be, who Cai might be] }
+      public: { not-sees: [who Ben might be, who Cai might be] }

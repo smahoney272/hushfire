@@ -1,0 +1,82 @@
+# Long Night: fifteen characters for 5 to 10 players, and two travellers for players who join
+# mid-game. Thralls and the wisp know each other from 7 players up, and the wisp is shown three
+# characters not in play to pass itself off as.
+players: { min: 5, max: 10 }
+roles:
+  - compass-woman
+  - understudy
+  - ember-taker
+  - well-speaker
+  - name-caller
+  - tollbearer
+  - weir-keeper
+  - feverling
+  - stray
+  - knotwife
+  - cutthroat
+  - bargainer
+  - powder-keg
+  - twin-flame
+  - bog-lurer
+# Travellers: the Narrator gives one to a player who joins mid-game, and chooses their side. The
+# table is told which traveller they are.
+drop-ins: [peddler, hangmans-mate]
+settings:
+  counts:
+    - { players: 5, warden: 3, wanderer: 0, thrall: 1, wisp: 1 }
+    - { players: 6, warden: 3, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 7, warden: 4, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 8, warden: 5, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 9, warden: 6, wanderer: 1, thrall: 1, wisp: 1 }
+    - { players: 10, warden: 6, wanderer: 1, thrall: 2, wisp: 1 }
+  knows:
+    - { who: { category: thrall }, learns: { category: wisp }, fact: category, players-at-least: 7 }
+    - { who: { category: wisp }, learns: { category: thrall }, fact: category, players-at-least: 7 }
+  bluffs: { to: { category: wisp }, count: 3, from: [warden, wanderer] }
+# Players go off to talk in side rooms, twice a day and for five minutes at most, and not while
+# someone is up for the vote. They're told before the game that the Narrator can read it.
+channels: { side-rooms: true }
+private-talk:
+  side-rooms-a-day: 2
+  side-room-seconds: 300
+  not-while-voting: true
+  narrator-reads: true
+# The interaction rules everyone is shown, on the role sheet.
+rules: [understudy-takes-the-first-word, understudy-hushes-the-night, the-fever-gift]
+# The Powder-keg's game, after its execution is stopped: the day ends, and the game goes to a
+# phase of the script's own, where the Narrator runs the game of hands and, if the powder blows,
+# the countdown, with the secret choices tool. Then on to dusk, which checks for a winner.
+plan:
+  phases:
+    - id: powder
+      # When the powder blows, the Narrator is asked which three to spare.
+      modules:
+        - module: choices
+          settings: { narrator-choices: ask }
+      exits:
+        - when: { event: { module: abilities, name: fuse-out } }
+          then: { to: dusk }
+        - when: { event: { module: abilities, name: powder-spent } }
+          then: { to: dusk }
+  # Anyone may call for a traveller's exile, and travellers count towards neither side's win.
+  settings:
+    day:
+      vote: { exile: true }
+    morning:
+      end-check: { travellers: leave-out }
+    check:
+      end-check: { travellers: leave-out }
+    dusk:
+      end-check: { travellers: leave-out }
+  # The day waits for the end of the day's voting, not its first execution, so the Hangman's mate
+  # can nominate again. A fuse the Powder-keg lights takes the game to its own phase first.
+  replace-exits:
+    day:
+      - when: { event: { module: abilities, name: fuse-lit } }
+        then: { to: powder }
+      - when: { event: { module: vote, name: voting-ended } }
+        then: { to: dusk }
+      - when: { event: { module: day-actions, name: day-death } }
+        then: { interrupt: check }
+      - when: { event: { module: day-actions, name: day-result } }
+        then: { interrupt: check }

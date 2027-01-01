@@ -1,0 +1,142 @@
+# Winter Station: a crew with somebody hollow among them, who turns others. It tests hidden contributions,
+# changing sides, group examinations and loyalty dealt later, and isn't a game instances offer by default.
+id: winter-station
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: teen
+content-tags: [horror]
+base-language: en
+teams: [crew, hollow]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  roster:
+    proposals: { seconds: 90 }
+  repair:
+    contributions: { seconds: 45 }
+  whisper:
+    day-clock: { deadline: whisper-timer, seconds: 60 }
+  examination:
+    vote: { seconds: 90 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: watch }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    - id: watch
+      modules: [{ module: leader }]
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: roster }
+    # Whoever has the watch picks who goes out. The third pick in a row goes out whatever anyone says.
+    - id: roster
+      modules:
+        - module: proposals
+          settings: { size: 3, limit: 3, at-limit: approve, needed: at-least-half, ballots: secret }
+      exits:
+        - when: { event: { module: proposals, name: team-approved } }
+          then: { to: repair }
+        - when: { event: { module: proposals, name: team-rejected } }
+          then: { to: watch }
+    # Everyone who goes out helps or harms in secret. What they did is shuffled together and shown.
+    - id: repair
+      modules:
+        - module: contributions
+          settings: { may-harm: [hollow] }
+      exits:
+        - when: { event: { module: contributions, name: contributions-passed } }
+          then: { to: board }
+        - when: { event: { module: contributions, name: contributions-failed } }
+          then: { to: board }
+    # Four repairs, and the station lasts the winter. Three failures, and it doesn't.
+    - id: board
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: mended
+                counts: [{ module: contributions, event: contributions-passed }]
+                steps: [4]
+              - track: broken
+                counts: [{ module: contributions, event: contributions-failed }]
+                steps: [1, 3]
+        - module: end-check
+          settings:
+            rules:
+              - { wins: crew, when: track-reaches, track: mended, count: 4 }
+              - { wins: hollow, when: track-reaches, track: broken, count: 3 }
+      exits:
+        - when: { event: { module: abilities, name: the-ice-calls } }
+          then: { to: whisper }
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: evening }
+    # After the first failure, the hollow one turns somebody. Nobody else learns who.
+    - id: whisper
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: day-actions
+          settings: { actions: [{ ability: hollow-out, public: false }] }
+      exits:
+        - when: { event: { module: abilities, name: someone-is-hollow } }
+          then: { to: evening }
+        - when: { deadline: whisper-timer }
+          then: { to: evening }
+        - when: advance
+          then: { to: evening }
+    # The crew examines someone after the second and fourth outings. After the third, the cold may have
+    # got into anyone.
+    - id: evening
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: outings
+                counts:
+                  - { module: contributions, event: contributions-passed }
+                  - { module: contributions, event: contributions-failed }
+                steps: [2, 3, 4]
+      exits:
+        - when: { event: { module: abilities, name: time-to-examine } }
+          then: { to: examination }
+        - when: { event: { module: abilities, name: the-cold-creeps-in } }
+          then: { to: cold-snap }
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: watch }
+    - id: examination
+      modules:
+        - module: vote
+          settings: { kind: choose, outcome: announce, needed: plurality, ties: no-one, skip: true }
+      exits:
+        - when: { event: { module: vote, name: chosen } }
+          then: { to: watch }
+        - when: { event: { module: vote, name: none-chosen } }
+          then: { to: watch }
+    # Everyone is dealt a second loyalty card, from more than there are players, so it may turn nobody.
+    - id: cold-snap
+      modules:
+        - module: cards
+          settings:
+            kept-in: loyalty
+            steps:
+              - fill: loyalties
+                with: { warm: 7, frostbitten: 1 }
+              - { deal: 1, from: loyalties }
+              - turns: { frostbitten: hollow }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: watch }

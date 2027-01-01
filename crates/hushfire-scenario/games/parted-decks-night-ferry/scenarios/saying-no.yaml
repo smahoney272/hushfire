@@ -1,0 +1,10 @@
+name: a no shows nothing to either of them
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+  - do: [Cai offers Ana a look at cards, Ana answers no]
+    expect:
+      Cai: { not-sees: [which card Ana has, which side Ana is on] }
+      Ana: { not-sees: [which card Cai has, which side Cai is on] }

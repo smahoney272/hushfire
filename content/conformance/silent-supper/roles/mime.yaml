@@ -1,0 +1,269 @@
+# Saw everything, and can only place markers.
+team: diners
+abilities:
+  - ability:
+      id: mark-place
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 1 }] },
+              { not: { has: { on: me, kind: marked-place } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from:
+                { of: [{ name: pantry }, { name: garden }, { name: cellar }, { name: staircase }] },
+            }
+        - mark: { on: me, kind: marked-place }
+        - tell:
+            { to: { players: null }, about: me, fact: place, value: { get: spot }, kind: public }
+        - if:
+            cond:
+              {
+                and:
+                  [{ has: { on: me, kind: marked-place } }, { has: { on: me, kind: marked-hour } }],
+              }
+            then: [{ emit: { event: tiles-marked } }]
+  - ability:
+      id: mark-hour
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 1 }] },
+              { not: { has: { on: me, kind: marked-hour } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from: { of: [{ name: dawn }, { name: noon }, { name: dusk }, { name: midnight }] },
+            }
+        - mark: { on: me, kind: marked-hour }
+        - tell: { to: { players: null }, about: me, fact: hour, value: { get: spot }, kind: public }
+        - if:
+            cond:
+              {
+                and:
+                  [{ has: { on: me, kind: marked-place } }, { has: { on: me, kind: marked-hour } }],
+              }
+            then: [{ emit: { event: tiles-marked } }]
+  - ability:
+      id: mark-mood
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 2 }] },
+              { not: { has: { on: me, kind: marked-mood } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from:
+                { of: [{ name: calm }, { name: hurried }, { name: furious }, { name: gleeful }] },
+            }
+        - mark: { on: me, kind: marked-mood }
+        - tell: { to: { players: null }, about: me, fact: mood, value: { get: spot }, kind: public }
+        - if:
+            cond:
+              {
+                and:
+                  [{ has: { on: me, kind: marked-mood } }, { has: { on: me, kind: marked-feel } }],
+              }
+            then: [{ emit: { event: tiles-marked } }]
+  - ability:
+      id: mark-feel
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 2 }] },
+              { not: { has: { on: me, kind: marked-feel } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from:
+                { of: [{ name: gritty }, { name: sticky }, { name: slippery }, { name: sharp }] },
+            }
+        - mark: { on: me, kind: marked-feel }
+        - tell: { to: { players: null }, about: me, fact: feel, value: { get: spot }, kind: public }
+        - if:
+            cond:
+              {
+                and:
+                  [{ has: { on: me, kind: marked-mood } }, { has: { on: me, kind: marked-feel } }],
+              }
+            then: [{ emit: { event: tiles-marked } }]
+  - ability:
+      id: mark-size
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 3 }] },
+              { not: { has: { on: me, kind: marked-size } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from: { of: [{ name: tiny }, { name: small }, { name: large }, { name: enormous }] },
+            }
+        - mark: { on: me, kind: marked-size }
+        - tell: { to: { players: null }, about: me, fact: size, value: { get: spot }, kind: public }
+        - if:
+            cond:
+              {
+                and:
+                  [
+                    { has: { on: me, kind: marked-size } },
+                    { has: { on: me, kind: thought-again } },
+                  ],
+              }
+            then: [{ emit: { event: tiles-marked } }]
+  # On the last course, the mime moves one marker placed before.
+  - ability:
+      id: think-again
+      trigger: { act: { window: miming } }
+      guard:
+        {
+          and:
+            [
+              { cmp: [{ var: { name: course, scope: game } }, eq, { int: 3 }] },
+              { not: { has: { on: me, kind: thought-again } } },
+            ],
+        }
+      body:
+        - pick:
+            {
+              var: spot,
+              from:
+                {
+                  of:
+                    [
+                      { name: pantry },
+                      { name: garden },
+                      { name: cellar },
+                      { name: staircase },
+                      { name: dawn },
+                      { name: noon },
+                      { name: dusk },
+                      { name: midnight },
+                      { name: calm },
+                      { name: hurried },
+                      { name: furious },
+                      { name: gleeful },
+                      { name: gritty },
+                      { name: sticky },
+                      { name: slippery },
+                      { name: sharp },
+                    ],
+                },
+            }
+        - mark: { on: me, kind: thought-again }
+        - if:
+            cond:
+              {
+                in:
+                  [
+                    { get: spot },
+                    {
+                      of:
+                        [{ name: pantry }, { name: garden }, { name: cellar }, { name: staircase }],
+                    },
+                  ],
+              }
+            then:
+              - tell:
+                  {
+                    to: { players: null },
+                    about: me,
+                    fact: place,
+                    value: { get: spot },
+                    kind: public,
+                  }
+        - if:
+            cond:
+              {
+                in:
+                  [
+                    { get: spot },
+                    { of: [{ name: dawn }, { name: noon }, { name: dusk }, { name: midnight }] },
+                  ],
+              }
+            then:
+              - tell:
+                  {
+                    to: { players: null },
+                    about: me,
+                    fact: hour,
+                    value: { get: spot },
+                    kind: public,
+                  }
+        - if:
+            cond:
+              {
+                in:
+                  [
+                    { get: spot },
+                    {
+                      of: [{ name: calm }, { name: hurried }, { name: furious }, { name: gleeful }],
+                    },
+                  ],
+              }
+            then:
+              - tell:
+                  {
+                    to: { players: null },
+                    about: me,
+                    fact: mood,
+                    value: { get: spot },
+                    kind: public,
+                  }
+        - if:
+            cond:
+              {
+                in:
+                  [
+                    { get: spot },
+                    {
+                      of: [{ name: gritty }, { name: sticky }, { name: slippery }, { name: sharp }],
+                    },
+                  ],
+              }
+            then:
+              - tell:
+                  {
+                    to: { players: null },
+                    about: me,
+                    fact: feel,
+                    value: { get: spot },
+                    kind: public,
+                  }
+        - if:
+            cond:
+              {
+                and:
+                  [
+                    { has: { on: me, kind: marked-size } },
+                    { has: { on: me, kind: thought-again } },
+                  ],
+              }
+            then: [{ emit: { event: tiles-marked } }]

@@ -1,0 +1,15 @@
+name: the meddlers win once everyone has accused wrongly
+game: silent-supper-three-courses
+seed: 1
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana sits down, Ben sits down, Cai sits down, Dee sits down, Eli sits down, Fay sits down]
+  - do: [Eli spoils it with sawdust, Eli leaves behind ticket]
+  - do: [Cai marks place cellar, Cai marks hour midnight]
+  - do: [Ana accuses Fay, Ana names the way moss, Ana names the trace coin]
+  - do: [Ben accuses Eli, Ben names the way sand, Ben names the trace ticket]
+  - do: [Dee accuses Ana, Dee names the way ink, Dee names the trace comb]
+  - do: [Eli accuses Ben, Eli names the way soap, Eli names the trace key]
+  - do: [Fay accuses Dee, Fay names the way mud, Fay names the trace glove]
+expect:
+  everyone: [everyone has accused, the meddlers win, the game is over]

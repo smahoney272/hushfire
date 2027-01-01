@@ -1,0 +1,410 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.board p {
+  margin: 0;
+}
+.board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+.board__part {
+  color: var(--ember);
+}
+.board__muted {
+  color: var(--text-muted);
+}
+.board__problem,
+.board__conflict,
+.board__warnings {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 4px solid var(--danger);
+  background: var(--surface);
+}
+.board__warnings {
+  padding-inline-start: var(--space-8);
+}
+.board__paused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.board__timer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-round);
+  background: var(--surface);
+}
+/* Empties as time runs out. Its length, not its colour, shows the time. */
+.board__timer-when {
+  display: block;
+}
+.board__timer-bar {
+  flex-basis: 100%;
+  block-size: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-round);
+  overflow: hidden;
+}
+.board__timer-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--ember);
+  transition: inline-size 250ms linear;
+}
+.board__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.board__judged {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.board__judged-words {
+  margin: 0;
+  max-width: 60ch;
+}
+.board__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: var(--space-8);
+}
+/* Beside what's happening now and the story, so a long list pushes neither away. */
+.board__players {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+@media (max-width: 860px) {
+  .board__columns {
+    grid-template: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board__players {
+    grid-area: auto;
+  }
+}
+.board__now,
+.board__players,
+.board__story,
+.board__reading,
+.board__asked,
+.board__leave,
+.board__detail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+.board__players[hidden] {
+  display: none;
+}
+/* Focus mode: what the game is waiting for, with targets to hit without looking twice. */
+.board--focus .hf-prompt__choices,
+.board--focus .hf-prompt__actions {
+  display: grid;
+}
+.board--focus .hf-prompt .hf-button,
+.board--focus .board__now > .hf-button {
+  min-height: 60px;
+  font-size: 18px;
+}
+/* What to tell: marked by its edge and its heading, not by colour alone. */
+.board__tell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-inline-start: 4px solid var(--ember);
+}
+.board__tell-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__tell-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.board__tell-list > li + li {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.board__story > .hf-button,
+.board__leave > .hf-button,
+.board__detail .hf-button {
+  align-self: flex-start;
+}
+.board__back {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* Starting */
+.board__start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 560px;
+}
+.board__names,
+.board__field input,
+.board__field select,
+.board__field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Tonight's order. The open step has a thick edge and the word "now". */
+.board__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__steps li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.board__steps li[data-state="open"] {
+  border: 3px solid var(--ember);
+  font-weight: 700;
+}
+
+/* Answering for players */
+.board__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__who-button {
+  flex-direction: column;
+  gap: 0;
+  padding-block: var(--space-2);
+  border-radius: var(--radius-md);
+}
+.board__who-button[aria-pressed="true"] {
+  background: var(--surface-raised);
+  border-color: var(--text);
+  text-decoration: underline;
+}
+.board__ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+/* Players: the seats are the table views; the selected player's tools sit under them. */
+.board__detail {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.board__told {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__told li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.board__narrator-seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__narrator-seats li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.board__more > summary {
+  min-height: 48px;
+  padding-block: var(--space-3);
+  font-weight: 700;
+  cursor: pointer;
+}
+.board__more[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.board__more > * + * {
+  margin-top: var(--space-4);
+}
+.board__fix,
+.board__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.board__limit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.board__limit > legend {
+  float: inline-start;
+  padding: 0;
+  font-weight: 700;
+}
+.board__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+.board__check input {
+  width: 24px;
+  height: 24px;
+}
+
+/* The story */
+.board__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: 4ch;
+}
+
+/* How the game really went: a card for each player. */
+.reveal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+.reveal__seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reveal__seat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.reveal__seat p,
+.reveal__name {
+  margin: 0;
+}
+.reveal__story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card to turn towards a player: the whole screen, and nothing else on it. */
+.card {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(var(--space-6), 8vw, var(--space-16));
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+.card[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+.card::backdrop {
+  background: var(--bg);
+}
+.card p {
+  margin: 0;
+}
+.card__told {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 24em;
+}
+
+/* The backup code is copied by hand, so it gets a clear monospace face and room between letters. */
+.phones__code {
+  font-family: var(--font-mono);
+  font-size: 1.25em;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+/* What to say to the room at night, in large print for a dark room. */
+.board__call {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.board__call > * {
+  margin: 0;
+}

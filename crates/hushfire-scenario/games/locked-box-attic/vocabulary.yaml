@@ -1,0 +1,20 @@
+# Readable phrases for Locked Box (content/conformance/locked-box), used by its scenarios. Each phrase stands
+# for one line of the runner's core syntax (docs/pack-authors/scenarios.md).
+actions:
+  "{seat} has seen their role": "{seat}: setup seen"
+  "{by} answers {word}": "{by}: day-actions use ability answer choice {word}"
+  "{by} says close": "{by}: day-actions use ability nearly"
+  "{by} opens the box": "{by}: day-actions use ability open-the-box"
+  "{by} points at {target}": "{by}: vote vote {target}"
+  "the Narrator closes the vote": "Narrator: vote close"
+statements:
+  "{seat} knows the word": "{seat} secret"
+  "{seat} is the {role}": "{seat} role is {role}"
+  "which role {seat} has": "{seat} role"
+  "{by} answered {word}": "day-actions: day-action by {by} ability answer choice {word}"
+  "thats close": "abilities: so-close"
+  "the box is open": "abilities: box-opened"
+  "the answers run out": "abilities: out-of-answers"
+  "the {team} win": "end-check: team-won team {team}"
+  "nobody wins": "end-check: game-drawn"
+  "the game is over": "game has ended"

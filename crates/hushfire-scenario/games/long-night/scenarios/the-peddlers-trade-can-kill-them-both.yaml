@@ -1,0 +1,45 @@
+name: the narrator may decide that the peddler and the player who agreed to trade both die
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - do: [Narrator seats Zed after Eli, Narrator gives Zed the drop-in role peddler on team lantern]
+  - the Narrator ends the day's voting
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+  - do: [Zed offers Ana a trade, the Narrator closes slot 8]
+  - do: [Ana agrees to trade, the Narrator answers true]
+expect:
+  everyone: { sees: [it is day, Ana is dead, Zed is dead], not-sees: [the game is over] }
+  Zed: [Ana is the well-speaker]

@@ -1,0 +1,49 @@
+name: drowning a player who died unseen tells the table of the death
+game: mistfall
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the vigil-keeper
+      - the Narrator deals Ben the wardwife
+      - the Narrator deals Cai the mudlark
+      - the Narrator deals Dee the mist-weaver
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator answers 1
+    expect: { everyone: [it is day] }
+  - do: [the Narrator ends the day's voting]
+  - do:
+      - Ben wards Cai
+      - the Narrator closes slot 0
+      - Dee smothers Ben
+      - the Narrator closes slot 1
+      - Eli lures Cai
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator answers 1
+    expect:
+      everyone: { sees: [it is day], not-sees: [Ben is dead] }
+      Narrator: [Ben is dead, Ben died unseen]
+  # The village drowns Ben, who was already dead: the table is told of his death now.
+  - do:
+      - Ana nominates Ben
+      - Ana votes yes
+      - Cai votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+expect:
+  everyone: [Ben was executed, Ben is dead, it is night]
+  Narrator: [Ben is dead]

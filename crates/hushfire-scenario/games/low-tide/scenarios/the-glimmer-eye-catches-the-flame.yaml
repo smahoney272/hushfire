@@ -1,0 +1,39 @@
+name: the table drowns the corpse-candle with six alive, and the glimmer-eye becomes the new one
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do:
+      - the Narrator deals Ana the wardwife
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the harpooner
+      - the Narrator deals Dee the lanternkeeper
+      - the Narrator deals Eli the glimmer-eye
+      - the Narrator deals Fay the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - Fay has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do:
+      - Ana nominates Fay
+      - Ana votes yes
+      - Ben votes yes
+      - Cai votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone: { sees: [Fay was executed, it is night], not-sees: [the lantern wins] }
+      Eli: [Eli is the corpse-candle]
+      Ana: { not-sees: [which role Eli holds] }

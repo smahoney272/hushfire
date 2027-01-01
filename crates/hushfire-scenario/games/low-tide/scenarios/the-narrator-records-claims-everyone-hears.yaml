@@ -1,0 +1,54 @@
+name: the Narrator records claims, which everyone heard, and keeps each player's history
+game: low-tide
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the harpooner
+      - the Narrator deals Ben the bog-oak
+      - the Narrator deals Cai the wardwife
+      - the Narrator deals Dee the mire-brewer
+      - the Narrator deals Eli the corpse-candle
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+      - the Narrator closes slot 0
+      - the Narrator closes slot 1
+      - the Narrator closes slot 2
+      - the Narrator closes slot 3
+      - the Narrator closes slot 4
+      - the Narrator closes slot 5
+      - the Narrator closes slot 6
+  # Dee bluffs a warden by day. A claim was said in front of everyone, so everyone sees it.
+  - do:
+      - the Narrator picks Dee for a claim
+      - the Narrator records a claim of the harpooner
+    expect:
+      Narrator: [it is day, Dee claimed to be the harpooner, what Dee has claimed]
+      everyone: { sees: [Dee claimed to be the harpooner] }
+      public: { sees: [Dee claimed to be the harpooner] }
+  # Later Dee changes the story. The history keeps both, in order.
+  - do:
+      - the Narrator picks Dee for a claim
+      - the Narrator records a claim of the wardwife
+    expect:
+      Narrator: [Dee claimed to be the wardwife, Dee has claimed harpooner+wardwife]
+      everyone: { sees: [Dee claimed to be the wardwife] }
+  # The Narrator can change their mind before recording, and then nothing is recorded.
+  - do:
+      - the Narrator picks Eli for a claim
+      - the Narrator drops the claim
+    expect:
+      Narrator: { not-sees: [what Eli has claimed] }
+  # Only the Narrator records, only a seat that was picked, and only a role in the game.
+  - refused: Ana records a claim by Dee
+    because: not-allowed
+  - refused: the Narrator records a claim of the harpooner
+    because: nobody-picked
+  - do: [the Narrator picks Eli for a claim]
+  - refused: the Narrator records a claim of the dragon
+    because: bad-answer
+expect:
+  Narrator: [Dee has claimed harpooner+wardwife]

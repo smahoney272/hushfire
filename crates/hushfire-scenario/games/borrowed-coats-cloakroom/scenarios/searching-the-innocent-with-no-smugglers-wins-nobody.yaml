@@ -1,0 +1,10 @@
+name: searching someone when there are no smugglers wins nobody the game
+game: borrowed-coats-cloakroom
+seed: 23
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do: [Ana arrives, Ben arrives, Cai arrives, Dee arrives, Eli arrives]
+  - do: [the night ends]
+  - do: [Ana picks Ana, Ben picks Ana, Cai picks Ana, the Narrator closes the vote]
+expect:
+  everyone: { sees: [Ana was searched, nobody wins, the game is over], not-sees: [the house wins] }

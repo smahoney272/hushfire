@@ -1,0 +1,98 @@
+# Long Night's interaction rules, held by the game. Each does nothing unless the characters it
+# names are in play.
+game-abilities:
+  # The Feverling and the Powder-keg: when the Feverling dies, the Narrator may give the
+  # Powder-keg's ability to a living thrall before the next dawn. The first rule notes the death;
+  # the night runs the second as the game's own turn, as its last slot closes (ADR 0032), so the
+  # Narrator is asked, and nobody wakes for it.
+  - ability:
+      id: the-fever-passes
+      trigger:
+        event:
+          event: death
+          filter:
+            cmp:
+              - { attr: { of: { field: { of: event, field: victim } }, facet: role, lens: "true" } }
+              - eq
+              - { name: feverling }
+      body:
+        - set: { name: fever-gift, scope: game, value: { lit: { bool: true } } }
+  - ability:
+      id: the-fever-gift
+      trigger: { act: { window: night } }
+      guard: { holds: { var: { name: fever-gift, scope: game } } }
+      body:
+        - set: { name: fever-gift, scope: game, value: { lit: unit } }
+        - pick:
+            var: heir
+            optional: true
+            default: none
+            from:
+              players:
+                and:
+                  - is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" }
+                  - is: { of: it, facet: category, value: { name: thrall }, lens: "true" }
+        - if:
+            cond: { not: { cmp: [{ get: heir }, eq, { lit: unit }] } }
+            then:
+              - grant:
+                  target: { get: heir }
+                  ability:
+                    lit:
+                      list:
+                        - { name: mark-the-nominator }
+                        - { name: light-the-fuse }
+                        - { name: the-fuse-goes-out }
+                        - { name: the-powder-blows }
+                        - { name: the-last-spark }
+                  on-enter: skip
+              - tell:
+                  to: { of: [{ get: heir }] }
+                  fact: gift
+                  value: { name: powder-keg }
+                  truth: "true"
+  # The Understudy and the Name-caller: once the Understudy holds the Name-caller's abilities, the
+  # first player it nominates is its first word, whatever the day. If that player is executed the
+  # same day, the wisp kills nobody that night.
+  - ability:
+      id: understudy-takes-the-first-word
+      trigger:
+        event:
+          event: nomination
+          filter:
+            and:
+              - is:
+                  of: { field: { of: event, field: by } }
+                  facet: role
+                  value: { name: understudy }
+                  lens: "true"
+              - in:
+                  - { name: first-word }
+                  - value:
+                      attr: { of: { field: { of: event, field: by } }, facet: abilities }
+      guard: { cmp: [{ var: { name: understudy-word, scope: game } }, eq, { lit: unit }] }
+      body:
+        - set:
+            name: understudy-word
+            scope: game
+            value: { field: { of: event, field: nominee } }
+        - set:
+            { name: understudy-word-day, scope: game, value: { var: { name: day, scope: game } } }
+  - ability:
+      id: understudy-hushes-the-night
+      trigger:
+        event:
+          event: executed
+          filter:
+            and:
+              - cmp:
+                  - { field: { of: event, field: seat } }
+                  - eq
+                  - { var: { name: understudy-word, scope: game } }
+              - cmp:
+                  - { var: { name: understudy-word-day, scope: game } }
+                  - eq
+                  - { var: { name: day, scope: game } }
+      body:
+        # The same hush the Name-caller's own first word brings, which its dead-ok guard keeps.
+        - mark: { kind: hushed, until: dawn }

@@ -1,0 +1,54 @@
+name: an executed powder-keg plays a game of hands with its nominator, and winning, it lives
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the powder-keg
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # Executed, it doesn't die: everyone is told it plays Ana, who nominated it.
+  - do:
+      - Ana nominates Cai
+      - Ana votes yes
+      - Ben votes yes
+      - Dee votes yes
+      - the Narrator closes the vote
+      - the Narrator ends the day's voting
+    expect:
+      everyone:
+        {
+          sees: [Cai lights a fuse against Ana, it is the Powder-keg's game],
+          not-sees: [Cai is dead],
+        }
+      public: [Cai lights a fuse against Ana]
+  - do:
+      - the Narrator readies a duel round
+      - the Narrator asks Ana+Cai
+      - Ana plays blade
+      - Cai plays stone
+      - the Narrator closes the choice
+    expect:
+      everyone:
+        {
+          sees: [the hands were shown, the fuse goes out for Cai, it is night],
+          not-sees: [Cai is dead],
+        }

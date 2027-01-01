@@ -1,0 +1,18 @@
+name: accusing the holder announces it and ends the game
+game: toy
+seats:
+  Ana:
+  Theo: holds the token
+  Kofi:
+steps:
+  - do: Ana accuses Kofi
+    expect:
+      everyone:
+        sees: [Ana accused Kofi, the search is on]
+        not-sees: [the token was found]
+      Ana: { not-sees: [whether Theo holds the token] }
+  - do: Kofi accuses Theo
+    expect:
+      everyone: [Kofi accused Theo, the token was found on Theo, Theo holds the token]
+expect:
+  everyone: [the game is over]

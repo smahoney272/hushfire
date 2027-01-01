@@ -1,0 +1,132 @@
+# What the coats mean.
+game-abilities:
+  - ability:
+      id: coats-make-people
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: put-your-coat-on }] },
+            },
+        }
+      body:
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - each:
+                  var: coat
+                  set: { zone: { zone: coat, owner: { get: player } } }
+                  body:
+                    - become:
+                        target: { get: player }
+                        set:
+                          role: { get: coat }
+                          team: { attr: { of: { get: coat }, facet: team } }
+                        inform: true
+  # Everyone sees every coat. If the stowaway's was searched, the stowaway wins alone. If a smuggler's was,
+  # the house does. With neither, the ring wins if any smuggler is there, and the house if nobody was searched.
+  - ability:
+      id: who-was-who
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: turn-out-the-pockets }] },
+            },
+        }
+      body:
+        - each:
+            var: player
+            set: { players: null }
+            body:
+              - each:
+                  var: coat
+                  set: { zone: { zone: coat, owner: { get: player } } }
+                  body:
+                    - become:
+                        target: { get: player }
+                        set:
+                          role: { get: coat }
+                          team: { attr: { of: { get: coat }, facet: team } }
+                    - tell:
+                        to: { players: null }
+                        about: { get: player }
+                        fact: coat
+                        value: { get: coat }
+                        kind: public
+        - if:
+            cond:
+              {
+                qnt:
+                  {
+                    q: any,
+                    var: p,
+                    set:
+                      {
+                        players: { is: { of: it, facet: alive, value: { lit: { bool: false } } } },
+                      },
+                    test: { in: [{ name: stowaway }, { zone: { zone: coat, owner: { get: p } } }] },
+                  },
+              }
+            then: [{ win: { who: { of: [{ name: stowaways }] } } }]
+            else:
+              - if:
+                  cond:
+                    {
+                      qnt:
+                        {
+                          q: any,
+                          var: p,
+                          set:
+                            {
+                              players:
+                                { is: { of: it, facet: alive, value: { lit: { bool: false } } } },
+                            },
+                          test:
+                            {
+                              in: [{ name: smuggler }, { zone: { zone: coat, owner: { get: p } } }],
+                            },
+                        },
+                    }
+                  then: [{ win: { who: { of: [{ name: house }] } } }]
+                  else:
+                    - if:
+                        cond:
+                          qnt:
+                            {
+                              q: any,
+                              var: p,
+                              set: { players: null },
+                              test:
+                                {
+                                  in:
+                                    [
+                                      { name: smuggler },
+                                      { zone: { zone: coat, owner: { get: p } } },
+                                    ],
+                                },
+                            }
+                        then: [{ win: { who: { of: [{ name: ring }] } } }]
+                        else:
+                          - if:
+                              cond:
+                                qnt:
+                                  q: all
+                                  var: p
+                                  set: { players: null }
+                                  test:
+                                    {
+                                      is:
+                                        {
+                                          of: { get: p },
+                                          facet: alive,
+                                          value: { lit: { bool: true } },
+                                        },
+                                    }
+                              then: [{ win: { who: { of: [{ name: house }] } } }]
+                              else: [{ win: { who: { of: [{ name: house }] }, result: draw } }]

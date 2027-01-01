@@ -1,0 +1,8 @@
+# fails: live play, final expectations: Ana doesn't see "Theo holds the token"
+name: another seat is wrongly expected to know the holder
+game: toy
+seats:
+  Ana:
+  Theo: holds the token
+expect:
+  Ana: [Theo holds the token]

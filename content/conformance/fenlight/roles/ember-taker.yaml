@@ -1,0 +1,51 @@
+team: lantern
+category: warden
+abilities:
+  # Each night after the first: picks another player. If it's the wisp, the two swap roles and
+  # sides, each learning their new role and side, and the old wisp stays poisoned for the rest of
+  # the game. Anyone else is safe from the wisp tonight.
+  - ability:
+      id: take-the-ember
+      trigger: { act: { window: night } }
+      body:
+        - pick:
+            var: player
+            from: { players: { cmp: [it, ne, me] } }
+            visit: true
+        - if:
+            cond:
+              { is: { of: { get: player }, facet: category, value: { name: wisp }, lens: "true" } }
+            then:
+              # A swap moves only the facets it names, so the role's category goes with it.
+              - swap: { a: me, b: { get: player }, facets: [role, team, category] }
+              - mark: { on: { get: player }, kind: malfunction }
+              - each:
+                  var: s
+                  set: { of: [me, { get: player }] }
+                  body:
+                    - tell:
+                        to: { of: [{ get: s }] }
+                        about: { get: s }
+                        fact: role
+                        value: { attr: { of: { get: s }, facet: role, lens: "true" } }
+                        truth: "true"
+                    - tell:
+                        to: { of: [{ get: s }] }
+                        about: { get: s }
+                        fact: team
+                        value: { attr: { of: { get: s }, facet: team, lens: "true" } }
+                        truth: "true"
+            else:
+              - mark: { on: { get: player }, kind: embered, until: dawn }
+  # The wisp's attack on a player holding the ember fails.
+  - ability:
+      id: hold-the-ember
+      trigger:
+        intercept:
+          event: kill-attempt
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: wisp }] }
+              - has: { on: { field: { of: event, field: target } }, kind: embered, owner: me }
+      body:
+        - cancel

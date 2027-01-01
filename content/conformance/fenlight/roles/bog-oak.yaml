@@ -1,0 +1,36 @@
+team: lantern
+category: warden
+abilities:
+  # The wisp can't kill it.
+  - ability:
+      id: deep-roots
+      trigger:
+        intercept:
+          event: kill-attempt
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: wisp }] }
+              - { cmp: [{ field: { of: event, field: target } }, eq, me] }
+      body:
+        - cancel
+  # With three players alive, a day that ends without an execution wins for the lantern.
+  - ability:
+      id: stand-fast
+      trigger: { event: { event: no-execution } }
+      guard:
+        cmp:
+          - agg:
+              {
+                agg: count,
+                set:
+                  {
+                    players:
+                      {
+                        is: { of: it, facet: alive, value: { lit: { bool: true } }, lens: "true" },
+                      },
+                  },
+              }
+          - eq
+          - { int: 3 }
+      body:
+        - win: { who: { of: [{ name: lantern }] } }

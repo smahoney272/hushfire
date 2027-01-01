@@ -1,0 +1,53 @@
+name: the peddler kills a living neighbour by day when its other neighbour agrees, once a day
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the well-speaker
+      - the Narrator deals Ben the compass-woman
+      - the Narrator deals Cai the bargainer
+      - the Narrator deals Dee the name-caller
+      - the Narrator deals Eli the twin-flame
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  # Zed sits between Eli and Ana, and settles the score the next day.
+  - do: [Narrator seats Zed after Eli, Narrator gives Zed the drop-in role peddler on team lantern]
+  - the Narrator ends the day's voting
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7, the Narrator closes slot 8]
+  # Everyone sees whom the Peddler picks. Only the other neighbour is asked.
+  - do: [Zed settles a score with Ana]
+    expect:
+      everyone: [Zed settled a score with Ana]
+      Eli: [I was asked by day]
+      Ben: { not-sees: [I was asked by day] }
+  - do: [Eli lets the score be settled]
+    expect:
+      everyone:
+        { sees: [someone died by day, Ana is dead, it is day], not-sees: [the game is over] }
+  # Once a day.
+  - refused: Zed settles a score with Eli

@@ -1,0 +1,36 @@
+team: mire
+category: thrall
+abilities:
+  # Each night, in secret: whether tomorrow's votes are hushed. While they are, everyone sees who
+  # voted but never how, and only the totals are told.
+  - ability:
+      id: strike-a-bargain
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: hush, from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] } }
+        - set: { name: hushed, scope: role, value: { get: hush } }
+  # The vote asks as each day's voting starts. Dead, drunk or poisoned, the Bargainer doesn't
+  # answer, so the day's votes are open.
+  - ability:
+      id: secret-votes
+      trigger:
+        static:
+          query: ballots
+          filter: { holds: { var: { name: hushed, scope: role } } }
+          value: { name: secret }
+  # Once a game, by day and privately, it makes a wish aloud to the Narrator, who decides whether
+  # to grant it. Then the Narrator does by hand whatever granting it takes, and may note down the
+  # wish and what they did, a note only they see. The Bargainer is then told whether it was granted.
+  - ability:
+      id: make-a-wish
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1 } }
+      body:
+        - pick:
+            var: granted
+            by: fac
+            kind: judge
+            from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] }
+            default: { value: { lit: { bool: false } } }
+        - judge: { note: optional }
+        - tell: { to: { of: [me] }, fact: wish-granted, value: { get: granted }, truth: "true" }

@@ -1,0 +1,18 @@
+{
+  "about": "What the load check measured, which every pull request is compared with. Written by `HUSHFIRE_LOAD_BASELINE=write`; see tests/load.rs.",
+  "run": {
+    "games": 8,
+    "players": 12,
+    "seed": 2026,
+    "pace": "Pace { least: 1s, most: 3s, spread: 2 }, patience 5s"
+  },
+  "measured": {
+    "bytes_per_player_per_action": 645.0921108970242,
+    "db_writes_per_action": 3.3429672447013488,
+    "valkey_calls_per_action": 0.12515042117930206,
+    "memory_per_game": {
+      "rss-linux": 617984.0,
+      "working-set-windows": 1982976.0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+name: the first wanderer the bog-lurer picks becomes the bog-lurer and joins the mire, and the old one dies
+game: long-night
+seats: [Ana, Ben, Cai, Dee, Eli]
+steps:
+  - do:
+      - the Narrator deals Ana the compass-woman
+      - the Narrator deals Ben the ember-taker
+      - the Narrator deals Cai the stray
+      - the Narrator deals Dee the cutthroat
+      - the Narrator deals Eli the bog-lurer
+      - the Narrator reveals the roles
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+      - Dee has seen their role
+      - Eli has seen their role
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+        the Narrator closes slot 7,
+      ]
+  - the Narrator ends the day's voting
+  - do:
+      [
+        the Narrator closes slot 0,
+        the Narrator closes slot 1,
+        the Narrator closes slot 2,
+        the Narrator closes slot 3,
+        Eli lures Cai,
+        the Narrator closes slot 4,
+        the Narrator closes slot 5,
+        the Narrator closes slot 6,
+      ]
+  - do: [the Narrator answers neither, the Narrator closes slot 7]
+expect:
+  everyone: { sees: [it is day, Eli is dead], not-sees: [Cai is dead, the game is over] }
+  Cai: [Cai is the bog-lurer, Cai plays for mire]
+  Ana: { not-sees: [which role Cai holds] }
+  Narrator: [Cai is the bog-lurer]

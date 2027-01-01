@@ -1,0 +1,134 @@
+# Folk Werewolf: the traditional village-against-werewolves game, led by a Narrator or run by the
+# rules.
+id: werewolf
+version: 0.6.4
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+content-tags: [death]
+base-language: en
+teams: [village, werewolves]
+narrator: optional
+# Without a Narrator the app deals, and a timer moves on whatever waits for players.
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  night:
+    # Online nobody has to be called, so roles that can't affect each other choose at once.
+    night-order: { seconds: 30, parallel: true }
+  morning:
+    last-shot: { seconds: 30 }
+  # Nobody is there to end the discussion, so players can once they're all ready.
+  discussion:
+    ready: { needed: everyone }
+  voting:
+    vote: { seconds: 90 }
+  aftermath:
+    last-shot: { seconds: 30 }
+# The timers a Narrator can change during a game, in seconds.
+timers:
+  setup: { module: setup, least: 10, most: 600, usual: 60 }
+  night: { module: night-order, least: 10, most: 300, usual: 30 }
+  morning: { module: last-shot, least: 10, most: 300, usual: 30 }
+  discussion: { module: day-clock, least: 30, most: 3600, usual: 300 }
+  voting: { module: vote, least: 15, most: 600, usual: 90 }
+  aftermath: { module: last-shot, least: 10, most: 300, usual: 30 }
+plan:
+  start: setup
+  phases:
+    # The Narrator deals by hand, from cards at a real table or on screen, then reveals.
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: by-hand, review: true }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: night }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # One role wakes at a time: the protector, then the werewolves together, then the seer.
+    - id: night
+      modules:
+        - module: night-order
+          settings:
+            style: ordered
+            reveal: role
+            steps:
+              - role: protector
+              - role: werewolf
+                acts: together
+                release: dawn
+              - role: seer
+      exits:
+        - when: { event: { module: night-order, name: dawn } }
+          then: { to: morning }
+    # A hunter killed in the night takes their shot.
+    - id: morning
+      modules:
+        - module: last-shot
+          settings: { ability: parting-shot, reveal: role }
+      exits:
+        - when: { event: { module: last-shot, name: last-shot } }
+          then: { to: daybreak }
+        - when: { event: { module: last-shot, name: no-last-shot } }
+          then: { to: daybreak }
+    - id: daybreak
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: village, when: none-left, of: werewolves }
+              - { wins: werewolves, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: discussion }
+    - id: discussion
+      modules:
+        - module: day-clock
+          settings: { deadline: day-timer, seconds: 300 }
+        - module: ready
+      exits:
+        - when: { event: { module: ready, name: enough-ready } }
+          then: { to: voting }
+        - when: { deadline: day-timer }
+          then: { to: voting }
+        - when: advance
+          then: { to: voting }
+    # Everyone points at one living player; the most votes is out, and a tie spares everyone.
+    - id: voting
+      modules:
+        - module: day-clock
+          settings: { counts-day: false }
+        - module: vote
+          settings: { kind: choose, needed: plurality, ties: no-one, reveal: role }
+      exits:
+        - when: { event: { module: vote, name: executed } }
+          then: { to: aftermath }
+        - when: { event: { module: vote, name: no-execution } }
+          then: { to: dusk }
+        - when: advance
+          then: { to: dusk }
+    # A hunter voted out takes their shot.
+    - id: aftermath
+      modules:
+        - module: last-shot
+          settings: { ability: parting-shot, reveal: role }
+      exits:
+        - when: { event: { module: last-shot, name: last-shot } }
+          then: { to: dusk }
+        - when: { event: { module: last-shot, name: no-last-shot } }
+          then: { to: dusk }
+    - id: dusk
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: village, when: none-left, of: werewolves }
+              - { wins: werewolves, when: at-least-half }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: end
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: night }

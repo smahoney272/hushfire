@@ -1,0 +1,135 @@
+# Velvet Court: a game of claims, challenges and coins, where everyone plays for themself. It tests the
+# parts such games need, and isn't a game instances offer by default.
+id: velvet-court
+version: 0.1.0
+licence: CC-BY-4.0
+provenance: original
+rating: everyone
+base-language: en
+teams: [guests]
+table: circle
+narrator: optional
+without-narrator:
+  setup:
+    setup: { deal: random, review: false, seconds: 60 }
+  turn:
+    bluffs: { seconds: 45 }
+  settle:
+    cards: { seconds: 45 }
+plan:
+  start: setup
+  phases:
+    - id: setup
+      modules:
+        - module: setup
+          settings: { deal: random, review: false }
+      exits:
+        - when: { event: { module: setup, name: all-seen } }
+          then: { to: masks }
+        - when: { event: { module: setup, name: setup-failed } }
+          then: end
+    # Two masks each, from three of each kind.
+    - id: masks
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - fill: deck
+                with: { banker: 3, magpie: 3, hound: 3, viper: 3, apothecary: 3 }
+              - deal: 2
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: next }
+    - id: next
+      modules: [{ module: leader }]
+      exits:
+        - when: { event: { module: leader, name: leader-chosen } }
+          then: { to: turn }
+    - id: turn
+      modules:
+        - module: bluffs
+          settings:
+            proof: { zone: hand }
+            coins: { start: 2 }
+            actions:
+              - { action: beg, gains: 1 }
+              # Anyone can say they're the banker, and stop it.
+              - { action: borrow, gains: 2, blocked-by: [banker] }
+              - { action: collect, claims: banker, gains: 3 }
+              - action: pilfer
+                claims: magpie
+                target: true
+                takes: 2
+                blocked-by: [magpie, hound]
+              - { action: sniff, claims: hound, target: true }
+              - action: sting
+                claims: viper
+                target: true
+                costs: 3
+                blocked-by: [apothecary]
+              - { action: remix, claims: apothecary }
+              - { action: banish, target: true, costs: 7, forced-at: 10 }
+      exits:
+        - when: { event: { module: bluffs, name: action-stood } }
+          then: { to: settle }
+        - when: { event: { module: bluffs, name: action-stopped } }
+          then: { to: settle }
+        - when: { event: { module: bluffs, name: turn-passed } }
+          then: { to: lull }
+    # Ten turns in a row that nobody takes, and the party breaks up with no winner.
+    - id: lull
+      modules:
+        - module: tracks
+          settings:
+            tracks:
+              - track: quiet
+                counts: [{ module: bluffs, event: turn-passed }]
+                resets:
+                  - { module: bluffs, event: action-stood }
+                  - { module: bluffs, event: action-stopped }
+                steps: [10]
+      exits:
+        - when: { event: { module: tracks, name: track-reached } }
+          then: end
+        - when: { event: { module: tracks, name: tracks-counted } }
+          then: { to: settle }
+    # Whoever lost a challenge, was stung or was banished turns a mask face up. A proved mask is swapped
+    # for a new one, and whoever remixed draws two and puts two back.
+    - id: settle
+      modules:
+        - module: cards
+          settings:
+            steps:
+              - { deal: 1, who: { marked: swaps-mask } }
+              - { put: 1, who: { marked: owes-mask }, shown: true }
+              - out: empty-handed
+              - { deal: 2, who: { marked: draws-two } }
+              - { put: 2, who: { marked: returns-two }, to: deck, shuffle: true }
+      exits:
+        - when: { event: { module: cards, name: cards-done } }
+          then: { to: count }
+    - id: count
+      modules:
+        - module: end-check
+          settings:
+            rules:
+              - { wins: guests, when: alive-at-most, count: 1 }
+      exits:
+        - when: { event: { module: end-check, name: team-won } }
+          then: { to: toast }
+        - when: { event: { module: end-check, name: game-continues } }
+          then: { to: next }
+        - when: { event: { module: end-check, name: game-drawn } }
+          then: end
+    # Everyone is a guest, so the point says which of them won.
+    - id: toast
+      modules:
+        - module: scores
+          settings:
+            points: [{ to: living, gives: 1, on: [{ module: end-check, event: team-won }] }]
+            rounds: 1
+      exits:
+        - when: { event: { module: scores, name: match-won } }
+          then: end
+        - when: { event: { module: scores, name: next-round } }
+          then: end

@@ -1,0 +1,26 @@
+name: a hound sniffs out a mask, and nobody else learns which
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+    expect:
+      Ana:
+        {
+          sees: [Ana holds apothecary+hound, it's Ana to act],
+          not-sees: [what Ben holds, what Cai holds],
+        }
+      public: { not-sees: [what Ana holds] }
+  - do: [Ana chooses to sniff, Ana aims at Ben, Ben believes it]
+    expect:
+      Cai: { not-sees: [Ben let it pass] }
+  - do: [Cai believes it]
+    expect:
+      everyone: [it's Ben to act]
+      Ana: [Ben has the magpie]
+      Ben: { not-sees: [what was sniffed out about Ben] }
+      Cai: { not-sees: [what was sniffed out about Ben, what Ana holds] }
+      public: { not-sees: [what was sniffed out about Ben] }

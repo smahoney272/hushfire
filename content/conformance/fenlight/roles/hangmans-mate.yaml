@@ -1,0 +1,35 @@
+# A traveller, given by the Narrator to a player who joins mid-game.
+team: mire
+category: traveller
+abilities:
+  # After the day's first execution, it may nominate once more.
+  - ability:
+      id: tie-another-noose
+      trigger:
+        static:
+          query: nominations-after-execution
+          filter: { cmp: [{ field: { of: arg, field: "0" } }, eq, me] }
+          value: { int: 1 }
+  # While it lives, nobody else living votes: only it and the dead.
+  - ability:
+      id: hold-the-rope
+      trigger:
+        static:
+          query: may-vote
+          filter:
+            and:
+              - { cmp: [{ field: { of: arg, field: "0" } }, ne, me] }
+              - is:
+                  {
+                    of: { field: { of: arg, field: "0" } },
+                    facet: alive,
+                    value: { lit: { bool: true } },
+                  }
+          value: { lit: { bool: false } }
+  # While it lives, one vote is enough to pass.
+  - ability:
+      id: no-majority
+      trigger:
+        static:
+          query: needed
+          value: { int: 1 }

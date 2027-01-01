@@ -1,0 +1,80 @@
+decls:
+  events:
+    behind-the-curtain: public
+    curtain-opens: public
+game-abilities:
+  - ability:
+      id: slip-behind-the-curtain
+      trigger:
+        event:
+          event: action-stood
+          filter: { cmp: [{ field: { of: event, field: action } }, eq, { name: slip-away }] }
+      body:
+        - mark: { on: { field: { of: event, field: target } }, kind: partner }
+        - grant:
+            target: { field: { of: event, field: by } }
+            ability: { name: under-the-masks }
+  - ability:
+      id: draw-the-curtain
+      trigger:
+        {
+          event:
+            {
+              event: cue-given,
+              filter:
+                { cmp: [{ field: { of: event, field: cue } }, eq, { name: who-slipped-away }] },
+            },
+        }
+      body:
+        - if:
+            cond:
+              {
+                qnt:
+                  {
+                    q: any,
+                    var: p,
+                    set: { players: null },
+                    test: { has: { on: { get: p }, kind: partner } },
+                  },
+              }
+            then: [{ emit: { event: behind-the-curtain } }]
+  # Once the curtain opens, nobody is anyone's partner.
+  - ability:
+      id: part-ways
+      trigger: { event: { event: round-scored } }
+      body:
+        - each:
+            var: before
+            set: { players: null }
+            body:
+              - mark: { on: { get: before }, kind: partner, op: remove }
+              - grant: { target: { get: before }, ability: { name: under-the-masks }, op: remove }
+  - ability:
+      id: look-in-the-mirror
+      trigger:
+        event:
+          event: action-stood
+          filter: { cmp: [{ field: { of: event, field: action } }, eq, { name: look }] }
+      body:
+        - tell:
+            to: { of: [{ field: { of: event, field: by } }] }
+            about: { field: { of: event, field: by } }
+            fact: role
+            value: { attr: { of: { field: { of: event, field: by } }, facet: role, lens: "true" } }
+abilities:
+  # Two masks change places, or they don't. Only the one who chose knows, and the Narrator.
+  - ability:
+      id: under-the-masks
+      trigger: { act: { window: behind-the-curtain } }
+      options: { limit: { uses: 1, per: phase } }
+      body:
+        - pick: { var: choice, from: { of: [{ name: swap }, { name: pretend }] } }
+        - if:
+            cond: { cmp: [{ get: choice }, eq, { name: swap }] }
+            then:
+              - each:
+                  var: partner
+                  set: { players: { has: { on: it, kind: partner } } }
+                  body:
+                    - swap: { a: me, b: { get: partner }, facets: [role] }
+        - emit: { event: curtain-opens }

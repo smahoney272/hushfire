@@ -1,0 +1,15 @@
+team: town
+complex: true
+abilities:
+  # Looks into one other player and learns which side they seem to be on. The drifter seems to be
+  # the mafia's.
+  - ability:
+      id: look-into
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: player, from: { players: { cmp: [it, ne, me] } } }
+        - tell:
+            to: { of: [me] }
+            about: { get: player }
+            fact: team
+            value: { attr: { of: { get: player }, facet: team } }

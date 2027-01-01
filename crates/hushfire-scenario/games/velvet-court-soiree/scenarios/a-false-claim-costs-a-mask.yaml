@@ -1,0 +1,23 @@
+name: a false claim that's challenged costs a mask, and brings in nothing
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - do: [Ana chooses to collect, Ben challenges]
+    expect:
+      everyone:
+        {
+          sees: [Ben caught Ana pretending to be the banker],
+          not-sees: [Ana gained 3, someone shows a mask],
+        }
+      Ben: { not-sees: [what Ana holds] }
+  - refused: Ben gives up card card-1
+  - do: [Ana gives up card card-2]
+    expect:
+      everyone: [Ana shows the hound, it's Ben to act]
+      Ana: [Ana holds apothecary+]
+      Cai: { not-sees: [what Ana holds] }

@@ -1,0 +1,13 @@
+team: row
+abilities:
+  # Drives two players to each other's homes, so whoever comes for one of them finds the other.
+  - ability:
+      id: drive
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: pair, from: { players: null }, n: 2, visit: true }
+        - each:
+            var: rider
+            set: { value: { get: pair } }
+            body:
+              - mark: { on: { get: rider }, kind: driven, until: dawn }

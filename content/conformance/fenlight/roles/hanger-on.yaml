@@ -1,0 +1,40 @@
+team: lantern
+category: wanderer
+abilities:
+  # Each night: picks a patron, other than itself, for tomorrow.
+  - ability:
+      id: pick-a-patron
+      trigger: { act: { window: night } }
+      body:
+        - pick: { var: patron, from: { players: { cmp: [it, ne, me] } } }
+        - mark: { on: { get: patron }, kind: patron, until: dusk }
+  # Its vote counts only if its patron voted yes on the same nomination.
+  - ability:
+      id: follow-the-patron
+      trigger:
+        static:
+          query: vote-weight
+          filter:
+            and:
+              - { cmp: [{ field: { of: arg, field: "0" } }, eq, me] }
+              - not:
+                  qnt:
+                    q: any
+                    var: p
+                    set: { players: { has: { on: it, kind: patron, owner: me } } }
+                    test:
+                      { cmp: [{ attr: { of: { get: p }, facet: vote-ballot } }, eq, { name: yes }] }
+          value: { int: 0 }
+  # If the table executes it, the mire wins.
+  - ability:
+      id: hangers-fall
+      trigger:
+        event:
+          event: death
+          filter:
+            and:
+              - { cmp: [{ field: { of: event, field: victim } }, eq, me] }
+              - { cmp: [{ field: { of: event, field: cause } }, eq, { name: execution }] }
+      options: { flags: { dead-ok: true } }
+      body:
+        - win: { who: { of: [me] }, result: lose }

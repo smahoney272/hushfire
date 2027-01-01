@@ -1,0 +1,19 @@
+name: everyone sees who is on which deck, and nobody sees a card
+game: parted-decks-night-ferry
+seed: 123
+seats: [Ana, Ben, Cai, Dee, Eli, Fay]
+steps:
+  - do: [Ana boards, Ben boards, Cai boards, Dee boards, Eli boards, Fay boards]
+    expect:
+      everyone:
+        [
+          Ana is on the upper deck,
+          Ben is on the lower deck,
+          Cai is on the upper deck,
+          Dee is on the lower deck,
+          Ana took the upper helm,
+          Ben took the lower helm,
+        ]
+      Ana: { sees: [Ana is the stowaway], not-sees: [which side Cai is on, which card Ben has] }
+      public: { not-sees: [which card Ana has, which side Ana is on] }
+      Narrator: [Cai is the captain, Eli is the storm-caller]

@@ -1,0 +1,87 @@
+/* The big moments, as docs/design/mockups/motion has them. What moves is in the components; this is where it ends. */
+@property --light {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* Dark whichever theme is in use, with firelight that draws in to nothing. */
+.night-falls {
+  --dark: var(--bg);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  background: radial-gradient(
+    circle at 50% calc(50% - 52px),
+    color-mix(in srgb, var(--ember-fill) 70%, var(--dark)),
+    var(--dark) var(--light)
+  );
+  color: var(--text);
+  text-align: center;
+}
+:root[data-theme="day"] .night-falls {
+  --dark: var(--text);
+  color: var(--bg);
+}
+.night-falls__fire {
+  transform-origin: 50% 90%;
+}
+.night-falls__words {
+  margin: 0;
+}
+
+/* The reveal: a token for each player, that turns over to show their side. */
+.reveal__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.reveal__fire {
+  display: inline-flex;
+  transform-origin: 50% 90%;
+}
+.reveal__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.reveal__token {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  perspective: 300px;
+}
+.reveal__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  backface-visibility: hidden;
+  font-weight: 700;
+}
+.reveal__face[data-initial] {
+  transform: rotateY(180deg);
+}
+.reveal__face[data-initial]::before {
+  content: attr(data-initial);
+}
+.reveal__face[data-faction="town"] {
+  border-color: var(--faction-town);
+  color: var(--faction-town);
+}
+.reveal__face[data-faction="shadow"] {
+  border-color: var(--faction-shadow);
+  color: var(--faction-shadow);
+}
+.reveal__face[data-faction="wild"] {
+  border-color: var(--faction-wild);
+  color: var(--faction-wild);
+}

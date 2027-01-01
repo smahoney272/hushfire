@@ -1,0 +1,23 @@
+team: house
+abilities:
+  # Always swaps its coat for the first on the rack, and doesn't notice.
+  - ability:
+      id: wander
+      trigger: { phase: { phase: night } }
+      body:
+        - let: { var: first, value: { set: { zone: { zone: coat, owner: me } } } }
+        - let: { var: second, value: { set: { zone: { zone: rack, top: { int: 1 } } } } }
+        - move:
+            {
+              items: { value: { get: first } },
+              from: { zone: coat, owner: me },
+              to: { zone: rack },
+              face: unseen,
+            }
+        - move:
+            {
+              items: { value: { get: second } },
+              from: { zone: rack },
+              to: { zone: coat, owner: me },
+              face: unseen,
+            }

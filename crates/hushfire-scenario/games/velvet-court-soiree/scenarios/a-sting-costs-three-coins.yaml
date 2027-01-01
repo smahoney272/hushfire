@@ -1,0 +1,21 @@
+name: a sting costs three coins, which are lost if it's blocked and given back if the claim was false
+game: velvet-court-soiree
+seed: 3
+seats: [Ana, Ben, Cai]
+steps:
+  - do:
+      - Ana has seen their role
+      - Ben has seen their role
+      - Cai has seen their role
+  - refused: Ana chooses to sting
+  - do: [Ana chooses to beg]
+  - do: [Ben chooses to beg]
+  - do: [Cai chooses to beg]
+  - do: [Ana chooses to sting, Ana aims at Ben, Ben challenges]
+    expect:
+      everyone: [Ana paid 3, Ben caught Ana pretending to be the viper, Ana got back 3]
+  - do: [Ana gives up card card-1]
+  - do: [Ben chooses to sting, Ben aims at Ana, Ana believes it, Cai believes it]
+  - do: [Ana blocks as the apothecary, Ben believes it, Cai believes it]
+    expect:
+      everyone: { sees: [Ben paid 3, it's Cai to act], not-sees: [Ben got back 3, Ana is out] }

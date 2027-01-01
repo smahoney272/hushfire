@@ -1,0 +1,68 @@
+# A traveller, given by the Narrator to a player who joins mid-game.
+team: lantern
+category: traveller
+abilities:
+  # Each night: chooses a living player, who may agree to trade. If they do, it learns their role,
+  # and the Narrator decides whether both die.
+  - ability:
+      id: hawk-wares
+      trigger: { act: { window: night } }
+      body:
+        - pick:
+            var: player
+            from:
+              players:
+                and:
+                  - { cmp: [it, ne, me] }
+                  - is: { of: it, facet: alive, value: { lit: { bool: true } } }
+        - pick:
+            var: agrees
+            by: { seat: { get: player } }
+            from: { of: [{ name: yes }, { name: no }] }
+            default: { value: { name: no } }
+        - if:
+            cond: { cmp: [{ get: agrees }, eq, { name: yes }] }
+            then:
+              - tell:
+                  to: { of: [me] }
+                  about: { get: player }
+                  fact: role
+                  value: { attr: { of: { get: player }, facet: role, lens: "true" } }
+              - pick:
+                  var: both-die
+                  by: fac
+                  from: { of: [{ lit: { bool: true } }, { lit: { bool: false } }] }
+                  default: { value: { lit: { bool: false } } }
+              - if:
+                  cond: { holds: { get: both-die } }
+                  then:
+                    - kill: { target: { get: player }, cause: peddler }
+                    - kill: { target: me, cause: peddler }
+  # Once a day: chooses a living neighbour, who dies if its other living neighbour agrees.
+  - ability:
+      id: settle-a-score
+      trigger: { act: { window: day } }
+      options: { limit: { uses: 1, per: day } }
+      body:
+        - let:
+            var: near
+            value:
+              set:
+                ring:
+                  from: me
+                  k: { int: 1 }
+                  skip: { not: { is: { of: it, facet: alive, value: { lit: { bool: true } } } } }
+        - pick: { var: target, from: { value: { get: near } } }
+        - each:
+            var: other
+            set: { minus: [{ value: { get: near } }, { of: [{ get: target }] }] }
+            body:
+              - pick:
+                  var: agrees
+                  by: { seat: { get: other } }
+                  from: { of: [{ name: yes }, { name: no }] }
+                  default: { value: { name: no } }
+              - if:
+                  cond: { cmp: [{ get: agrees }, eq, { name: yes }] }
+                  then:
+                    - kill: { target: { get: target }, cause: peddler }

@@ -1,0 +1,2279 @@
+[
+  {
+    "name": "learn-one-of-two",
+    "params": {
+      "kind": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night",
+          "n": "first"
+        }
+      },
+      "body": [
+        {
+          "if": {
+            "cond": {
+              "cmp": [
+                {
+                  "agg": {
+                    "agg": "count",
+                    "set": {
+                      "players": {
+                        "is": {
+                          "of": "it",
+                          "facet": "type",
+                          "value": {
+                            "param": "kind"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "eq",
+                {
+                  "int": 0
+                }
+              ]
+            },
+            "then": [
+              {
+                "tell": {
+                  "to": {
+                    "of": ["me"]
+                  },
+                  "fact": "one-of-two",
+                  "value": {
+                    "stmt": {
+                      "template": "none",
+                      "slots": {
+                        "what": {
+                          "param": "kind"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "else": [
+              {
+                "pick": {
+                  "var": "r",
+                  "from": {
+                    "roles": {
+                      "among": "in-play",
+                      "filter": {
+                        "is": {
+                          "of": "it",
+                          "facet": "type",
+                          "value": {
+                            "param": "kind"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "by": "fac",
+                  "default": "first"
+                }
+              },
+              {
+                "pick": {
+                  "var": "x",
+                  "from": {
+                    "players": {
+                      "is": {
+                        "of": "it",
+                        "facet": "role",
+                        "value": {
+                          "get": "r"
+                        },
+                        "lens": "true"
+                      }
+                    }
+                  },
+                  "by": "fac",
+                  "default": "first"
+                }
+              },
+              {
+                "pick": {
+                  "var": "y",
+                  "from": {
+                    "players": {
+                      "and": [
+                        {
+                          "cmp": ["it", "ne", "me"]
+                        },
+                        {
+                          "cmp": [
+                            "it",
+                            "ne",
+                            {
+                              "get": "x"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "by": "fac"
+                }
+              },
+              {
+                "tell": {
+                  "to": {
+                    "of": ["me"]
+                  },
+                  "fact": "one-of-two",
+                  "value": {
+                    "stmt": {
+                      "template": "one-is",
+                      "slots": {
+                        "seats": {
+                          "set": {
+                            "of": [
+                              {
+                                "get": "x"
+                              },
+                              {
+                                "get": "y"
+                              }
+                            ]
+                          }
+                        },
+                        "what": {
+                          "get": "r"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "count-neighbours",
+    "params": {
+      "team": {
+        "kind": "expr"
+      },
+      "kind": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "fact": "neighbours",
+            "value": {
+              "agg": {
+                "agg": "count",
+                "set": {
+                  "ring": {
+                    "from": "me",
+                    "k": {
+                      "int": 1
+                    },
+                    "skip": {
+                      "not": {
+                        "is": {
+                          "of": "it",
+                          "facet": "alive",
+                          "value": {
+                            "lit": {
+                              "bool": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "per": {
+                  "test": {
+                    "is": {
+                      "of": "it",
+                      "facet": "team",
+                      "value": {
+                        "param": "team"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "fact": "nearest",
+            "value": {
+              "dist": {
+                "from": "me",
+                "to": {
+                  "set": {
+                    "players": {
+                      "is": {
+                        "of": "it",
+                        "facet": "type",
+                        "value": {
+                          "param": "kind"
+                        }
+                      }
+                    }
+                  }
+                },
+                "skip": {
+                  "not": {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "watch-visitors",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "cmp": ["it", "ne", "me"]
+              }
+            },
+            "visit": true
+          }
+        },
+        {
+          "after": {
+            "when": {
+              "step": "react"
+            },
+            "body": [
+              {
+                "tell": {
+                  "to": {
+                    "of": ["me"]
+                  },
+                  "fact": "visitors",
+                  "value": {
+                    "set": {
+                      "project": [
+                        {
+                          "log": {
+                            "event": "visit",
+                            "window": "phase",
+                            "filter": {
+                              "and": [
+                                {
+                                  "cmp": [
+                                    {
+                                      "field": {
+                                        "of": "it",
+                                        "field": "target"
+                                      }
+                                    },
+                                    "eq",
+                                    {
+                                      "get": "t"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "cmp": [
+                                    {
+                                      "field": {
+                                        "of": "it",
+                                        "field": "actor"
+                                      }
+                                    },
+                                    "ne",
+                                    "me"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "actor"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shield",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": ["it", "ne", "me"]
+                  },
+                  {
+                    "cmp": [
+                      "it",
+                      "ne",
+                      {
+                        "var": {
+                          "name": "last"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "visit": true
+          }
+        },
+        {
+          "mark": {
+            "on": {
+              "get": "t"
+            },
+            "kind": "protect",
+            "until": "dawn"
+          }
+        },
+        {
+          "set": {
+            "name": "last",
+            "value": {
+              "get": "t"
+            }
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "first": 20,
+          "other": 20
+        }
+      }
+    }
+  },
+  {
+    "name": "protect-markers",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "static": {
+          "query": "defence",
+          "filter": {
+            "has": {
+              "on": {
+                "field": {
+                  "of": "arg",
+                  "field": "0"
+                }
+              },
+              "kind": "protect"
+            }
+          },
+          "value": {
+            "int": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "bodyguard",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "intercept": {
+          "event": "kill-attempt",
+          "filter": {
+            "has": {
+              "on": {
+                "field": {
+                  "of": "event",
+                  "field": "target"
+                }
+              },
+              "kind": "guarded",
+              "owner": "me"
+            }
+          }
+        }
+      },
+      "body": [
+        {
+          "rewrite": {
+            "field": "target",
+            "value": "me"
+          }
+        },
+        {
+          "kill": {
+            "target": {
+              "field": {
+                "of": "event",
+                "field": "attacker"
+              }
+            },
+            "cause": "guard",
+            "tier": {
+              "int": 2
+            }
+          }
+        }
+      ],
+      "options": {
+        "limit": {
+          "uses": 1,
+          "per": "night"
+        }
+      }
+    }
+  },
+  {
+    "name": "slow-curse",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": ["it", "ne", "me"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "on": {
+              "get": "t"
+            },
+            "kind": "doomed"
+          }
+        },
+        {
+          "after": {
+            "when": {
+              "next": {
+                "phase": "night"
+              }
+            },
+            "body": [
+              {
+                "if": {
+                  "cond": {
+                    "has": {
+                      "on": {
+                        "get": "t"
+                      },
+                      "kind": "doomed"
+                    }
+                  },
+                  "then": [
+                    {
+                      "kill": {
+                        "target": {
+                          "get": "t"
+                        },
+                        "cause": "delayed"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "gather-then-strike",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "m",
+            "from": {
+              "of": [
+                {
+                  "name": "add"
+                },
+                {
+                  "name": "release"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "cond": {
+              "cmp": [
+                {
+                  "get": "m"
+                },
+                "eq",
+                {
+                  "name": "add"
+                }
+              ]
+            },
+            "then": [
+              {
+                "pick": {
+                  "var": "t",
+                  "from": {
+                    "players": {
+                      "cmp": ["it", "ne", "me"]
+                    }
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "on": {
+                    "get": "t"
+                  },
+                  "kind": "fuel"
+                }
+              }
+            ],
+            "else": [
+              {
+                "each": {
+                  "var": "p",
+                  "set": {
+                    "players": {
+                      "and": [
+                        {
+                          "is": {
+                            "of": "it",
+                            "facet": "alive",
+                            "value": {
+                              "lit": {
+                                "bool": true
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "has": {
+                            "on": "it",
+                            "kind": "fuel",
+                            "owner": "me"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "body": [
+                    {
+                      "kill": {
+                        "target": {
+                          "get": "p"
+                        },
+                        "tier": {
+                          "int": 3
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "on": {
+                          "get": "p"
+                        },
+                        "kind": "fuel",
+                        "op": "remove"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "night-strike",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "signature": {
+        "targets": [
+          {
+            "var": "t",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": ["it", "ne", "me"]
+                  }
+                ]
+              }
+            },
+            "visit": true
+          }
+        ]
+      },
+      "body": [
+        {
+          "kill": {
+            "target": {
+              "get": "t"
+            },
+            "cause": "strike"
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "first": 50,
+          "other": 50,
+          "step": "kill"
+        }
+      }
+    }
+  },
+  {
+    "name": "token-succession",
+    "params": {
+      "token": {
+        "kind": "expr"
+      },
+      "power": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "event": {
+          "event": "death",
+          "filter": {
+            "in": [
+              {
+                "param": "token"
+              },
+              {
+                "zone": {
+                  "zone": "hand",
+                  "owner": {
+                    "field": {
+                      "of": "event",
+                      "field": "victim"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "body": [
+        {
+          "let": {
+            "var": "victim",
+            "value": {
+              "field": {
+                "of": "event",
+                "field": "victim"
+              }
+            }
+          }
+        },
+        {
+          "let": {
+            "var": "side",
+            "value": {
+              "attr": {
+                "of": {
+                  "get": "victim"
+                },
+                "facet": "team",
+                "lens": "true"
+              }
+            }
+          }
+        },
+        {
+          "pick": {
+            "var": "heir",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "team",
+                      "value": {
+                        "get": "side"
+                      },
+                      "lens": "true"
+                    }
+                  }
+                ]
+              }
+            },
+            "by": {
+              "team": {
+                "get": "side"
+              }
+            },
+            "default": "first"
+          }
+        },
+        {
+          "move": {
+            "items": {
+              "of": [
+                {
+                  "param": "token"
+                }
+              ]
+            },
+            "from": {
+              "zone": "hand",
+              "owner": {
+                "get": "victim"
+              }
+            },
+            "to": {
+              "zone": "hand",
+              "owner": {
+                "get": "heir"
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "target": {
+              "get": "victim"
+            },
+            "ability": {
+              "param": "power"
+            },
+            "op": "remove"
+          }
+        },
+        {
+          "grant": {
+            "target": {
+              "get": "heir"
+            },
+            "ability": {
+              "param": "power"
+            },
+            "until": "holder-dead",
+            "context": {
+              "team": {
+                "get": "side"
+              }
+            }
+          }
+        },
+        {
+          "set": {
+            "name": "passes",
+            "scope": {
+              "team": {
+                "get": "side"
+              }
+            },
+            "value": {
+              "int": 1
+            },
+            "add": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "sickly-neighbours",
+    "params": {
+      "kind": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "static": {
+          "query": "healthy",
+          "filter": {
+            "and": [
+              {
+                "in": [
+                  {
+                    "field": {
+                      "of": "arg",
+                      "field": "0"
+                    }
+                  },
+                  {
+                    "ring": {
+                      "from": "me",
+                      "k": {
+                        "int": 1
+                      },
+                      "skip": {
+                        "not": {
+                          "is": {
+                            "of": "it",
+                            "facet": "alive",
+                            "value": {
+                              "lit": {
+                                "bool": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "is": {
+                  "of": {
+                    "field": {
+                      "of": "arg",
+                      "field": "0"
+                    }
+                  },
+                  "facet": "type",
+                  "value": {
+                    "param": "kind"
+                  },
+                  "lens": "true"
+                }
+              }
+            ]
+          },
+          "value": {
+            "lit": {
+              "bool": false
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "false-self",
+    "params": {
+      "kind": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "setup",
+          "n": "first"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "r",
+            "from": {
+              "roles": {
+                "among": "not-in-play",
+                "filter": {
+                  "is": {
+                    "of": "it",
+                    "facet": "type",
+                    "value": {
+                      "param": "kind"
+                    }
+                  }
+                }
+              }
+            },
+            "by": "fac",
+            "default": "first",
+            "kind": "assign"
+          }
+        },
+        {
+          "present": {
+            "of": "me",
+            "facet": "role",
+            "as": {
+              "get": "r"
+            },
+            "to": "itself"
+          }
+        },
+        {
+          "grant": {
+            "target": "me",
+            "ability": {
+              "attr": {
+                "of": {
+                  "get": "r"
+                },
+                "facet": "abilities"
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "on": "me",
+            "kind": "malfunction"
+          }
+        }
+      ],
+      "options": {
+        "flags": {
+          "on-malf": "run"
+        }
+      }
+    }
+  },
+  {
+    "name": "frame",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "cmp": ["it", "ne", "me"]
+              }
+            }
+          }
+        },
+        {
+          "present": {
+            "of": {
+              "get": "t"
+            },
+            "facet": "team",
+            "as": {
+              "name": "evil"
+            },
+            "until": "dawn",
+            "layer": 1
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "first": 5,
+          "other": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "cleaner",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "intercept": {
+          "event": "death-reveal",
+          "filter": {
+            "has": {
+              "on": {
+                "field": {
+                  "of": "event",
+                  "field": "victim"
+                }
+              },
+              "kind": "cleaned",
+              "owner": "me"
+            }
+          }
+        }
+      },
+      "body": [
+        {
+          "rewrite": {
+            "field": "role",
+            "value": {
+              "name": "hidden"
+            }
+          }
+        },
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "about": {
+              "field": {
+                "of": "event",
+                "field": "victim"
+              }
+            },
+            "fact": "role",
+            "value": {
+              "attr": {
+                "of": {
+                  "field": {
+                    "of": "event",
+                    "field": "victim"
+                  }
+                },
+                "facet": "role",
+                "lens": "true"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "extra-of-kind",
+    "params": {
+      "kind": {
+        "kind": "expr"
+      },
+      "extra": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "static": {
+          "query": "setup-counts",
+          "filter": {
+            "cmp": [
+              {
+                "field": {
+                  "of": "arg",
+                  "field": "0"
+                }
+              },
+              "eq",
+              {
+                "param": "kind"
+              }
+            ]
+          },
+          "value": {
+            "param": "extra"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "vote-shield",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "intercept": {
+          "event": "execution"
+        }
+      },
+      "guard": {
+        "qnt": {
+          "q": "all",
+          "var": "v",
+          "set": {
+            "project": [
+              {
+                "log": {
+                  "event": "vote",
+                  "filter": {
+                    "cmp": [
+                      {
+                        "field": {
+                          "of": "it",
+                          "field": "nomination"
+                        }
+                      },
+                      "eq",
+                      {
+                        "field": {
+                          "of": "event",
+                          "field": "nomination"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "voter"
+            ]
+          },
+          "test": {
+            "is": {
+              "of": {
+                "get": "v"
+              },
+              "facet": "team",
+              "value": {
+                "name": "evil"
+              }
+            }
+          }
+        }
+      },
+      "body": ["cancel"]
+    }
+  },
+  {
+    "name": "heir",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "event": {
+          "event": "death",
+          "filter": {
+            "is": {
+              "of": {
+                "field": {
+                  "of": "event",
+                  "field": "victim"
+                }
+              },
+              "facet": "type",
+              "value": {
+                "name": "fiend"
+              },
+              "lens": "true"
+            }
+          }
+        }
+      },
+      "guard": {
+        "cmp": [
+          {
+            "agg": {
+              "agg": "count",
+              "set": {
+                "players": {
+                  "is": {
+                    "of": "it",
+                    "facet": "alive",
+                    "value": {
+                      "lit": {
+                        "bool": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ge",
+          {
+            "table": {
+              "table": "heir-minimum",
+              "keys": []
+            }
+          }
+        ]
+      },
+      "body": [
+        {
+          "become": {
+            "target": "me",
+            "set": {
+              "role": {
+                "attr": {
+                  "of": {
+                    "field": {
+                      "of": "event",
+                      "field": "victim"
+                    }
+                  },
+                  "facet": "role",
+                  "lens": "true"
+                }
+              }
+            },
+            "inform": true,
+            "on-enter": "apply"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "switch",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "pair",
+            "from": {
+              "players": {
+                "is": {
+                  "of": "it",
+                  "facet": "alive",
+                  "value": {
+                    "lit": {
+                      "bool": true
+                    }
+                  }
+                }
+              }
+            },
+            "n": 2
+          }
+        },
+        {
+          "swap": {
+            "a": {
+              "field": {
+                "of": {
+                  "get": "pair"
+                },
+                "field": "0"
+              }
+            },
+            "b": {
+              "field": {
+                "of": {
+                  "get": "pair"
+                },
+                "field": "1"
+              }
+            },
+            "facets": ["role", "team"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "cell",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "day"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": ["it", "ne", "me"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "set": {
+            "name": "held",
+            "value": {
+              "get": "t"
+            }
+          }
+        },
+        {
+          "after": {
+            "when": {
+              "next": {
+                "phase": "night"
+              }
+            },
+            "body": [
+              {
+                "channel": {
+                  "channel": "cell",
+                  "members": {
+                    "of": [
+                      "me",
+                      {
+                        "get": "t"
+                      }
+                    ]
+                  },
+                  "anonymous": {
+                    "of": ["me"]
+                  },
+                  "until": "dawn"
+                }
+              },
+              {
+                "mark": {
+                  "on": {
+                    "get": "t"
+                  },
+                  "kind": "blocked",
+                  "until": "dawn"
+                }
+              },
+              {
+                "mark": {
+                  "on": {
+                    "get": "t"
+                  },
+                  "kind": "protect",
+                  "until": "dawn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "last-stand",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "intercept": {
+          "event": "game-end",
+          "filter": {
+            "cmp": [
+              {
+                "field": {
+                  "of": "event",
+                  "field": "cause"
+                }
+              },
+              "eq",
+              {
+                "name": "fiend-executed"
+              }
+            ]
+          }
+        }
+      },
+      "guard": {
+        "is": {
+          "of": "me",
+          "facet": "alive",
+          "value": {
+            "lit": {
+              "bool": true
+            }
+          }
+        }
+      },
+      "body": [
+        "cancel",
+        {
+          "after": {
+            "when": {
+              "next": {
+                "phase": "day"
+              }
+            },
+            "body": [
+              {
+                "if": {
+                  "cond": {
+                    "is": {
+                      "of": "me",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  "then": [
+                    {
+                      "win": {
+                        "who": {
+                          "players": {
+                            "is": {
+                              "of": "it",
+                              "facet": "team",
+                              "value": {
+                                "attr": {
+                                  "of": "me",
+                                  "facet": "team",
+                                  "lens": "true"
+                                }
+                              },
+                              "lens": "true"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "crossed-wires",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "intercept": {
+          "event": "action-declared",
+          "filter": {
+            "qnt": {
+              "q": "any",
+              "var": "x",
+              "set": {
+                "value": {
+                  "field": {
+                    "of": "event",
+                    "field": "targets"
+                  }
+                }
+              },
+              "test": {
+                "in": [
+                  {
+                    "get": "x"
+                  },
+                  {
+                    "project": [
+                      {
+                        "marks": {
+                          "kind": "swap-with",
+                          "owner": "me"
+                        }
+                      },
+                      "holder"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "body": [
+        {
+          "let": {
+            "var": "pair",
+            "value": {
+              "set": {
+                "project": [
+                  {
+                    "marks": {
+                      "kind": "swap-with",
+                      "owner": "me"
+                    }
+                  },
+                  "holder"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "rewrite": {
+            "field": "targets",
+            "value": {
+              "op": {
+                "swap-in": [
+                  {
+                    "field": {
+                      "of": "event",
+                      "field": "targets"
+                    }
+                  },
+                  {
+                    "field": {
+                      "of": {
+                        "get": "pair"
+                      },
+                      "field": "0"
+                    }
+                  },
+                  {
+                    "field": {
+                      "of": {
+                        "get": "pair"
+                      },
+                      "field": "1"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "step": "redirect"
+        }
+      }
+    }
+  },
+  {
+    "name": "oddity-count",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "fact": "oddities",
+            "value": {
+              "agg": {
+                "agg": "count",
+                "set": {
+                  "log": {
+                    "event": "ability-resolved",
+                    "window": {
+                      "since": {
+                        "var": {
+                          "name": "checked"
+                        }
+                      }
+                    }
+                  }
+                },
+                "per": {
+                  "field": {
+                    "of": "it",
+                    "field": "abnormal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "set": {
+            "name": "checked",
+            "value": {
+              "var": {
+                "name": "log-length",
+                "scope": "game"
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "first": 90,
+          "other": 90
+        }
+      }
+    }
+  },
+  {
+    "name": "seance",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "guard": {
+        "not": {
+          "is": {
+            "of": "me",
+            "facet": "alive",
+            "value": {
+              "lit": {
+                "bool": true
+              }
+            }
+          }
+        }
+      },
+      "body": [
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "fact": "deaths",
+            "value": {
+              "view": {
+                "view": "deaths",
+                "lens": "true"
+              }
+            }
+          }
+        }
+      ],
+      "options": {
+        "flags": {
+          "dead-ok": true
+        }
+      }
+    }
+  },
+  {
+    "name": "kinship",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "pair",
+            "from": {
+              "players": {
+                "cmp": ["it", "ne", "me"]
+              }
+            },
+            "n": 2
+          }
+        },
+        {
+          "tell": {
+            "to": {
+              "of": ["me"]
+            },
+            "fact": "friendly",
+            "value": {
+              "test": {
+                "rel": {
+                  "a": {
+                    "field": {
+                      "of": {
+                        "get": "pair"
+                      },
+                      "field": "0"
+                    }
+                  },
+                  "b": {
+                    "field": {
+                      "of": {
+                        "get": "pair"
+                      },
+                      "field": "1"
+                    }
+                  },
+                  "relation": "friendly"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "rally",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "day"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "is": {
+                  "of": "it",
+                  "facet": "alive",
+                  "value": {
+                    "lit": {
+                      "bool": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": {
+            "module": "nominate",
+            "op": "force",
+            "args": {
+              "target": {
+                "get": "t"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "event": "rallied",
+            "fields": {
+              "by": "me"
+            }
+          }
+        }
+      ],
+      "options": {
+        "limit": {
+          "uses": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "kin-sight",
+    "params": {
+      "team": {
+        "kind": "expr"
+      }
+    },
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "setup",
+          "n": "first"
+        }
+      },
+      "body": [
+        {
+          "reveal": {
+            "to": {
+              "players": {
+                "is": {
+                  "of": "it",
+                  "facet": "team",
+                  "value": {
+                    "param": "team"
+                  },
+                  "lens": "true"
+                }
+              }
+            },
+            "of": {
+              "players": {
+                "is": {
+                  "of": "it",
+                  "facet": "team",
+                  "value": {
+                    "param": "team"
+                  },
+                  "lens": "true"
+                }
+              }
+            },
+            "facets": ["role"],
+            "lens": "true"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "puppeteer",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "c",
+            "from": {
+              "players": {
+                "cmp": ["it", "ne", "me"]
+              }
+            }
+          }
+        },
+        {
+          "pick": {
+            "var": "t",
+            "from": {
+              "players": {
+                "cmp": [
+                  "it",
+                  "ne",
+                  {
+                    "get": "c"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "use": {
+            "ability": "strike",
+            "actor": {
+              "get": "c"
+            },
+            "targets": {
+              "t": {
+                "get": "t"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "hex-all",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "when": {
+          "cond": {
+            "qnt": {
+              "q": "all",
+              "var": "p",
+              "set": {
+                "players": {
+                  "and": [
+                    {
+                      "is": {
+                        "of": "it",
+                        "facet": "alive",
+                        "value": {
+                          "lit": {
+                            "bool": true
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "is": {
+                          "of": "it",
+                          "facet": "team",
+                          "value": {
+                            "attr": {
+                              "of": "me",
+                              "facet": "team",
+                              "lens": "true"
+                            }
+                          },
+                          "lens": "true"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "test": {
+                "has": {
+                  "on": {
+                    "get": "p"
+                  },
+                  "kind": "hex"
+                }
+              }
+            }
+          }
+        }
+      },
+      "body": [
+        {
+          "win": {
+            "who": {
+              "players": {
+                "is": {
+                  "of": "it",
+                  "facet": "team",
+                  "value": {
+                    "attr": {
+                      "of": "me",
+                      "facet": "team",
+                      "lens": "true"
+                    }
+                  },
+                  "lens": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "wavering",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "side",
+            "from": {
+              "of": [
+                {
+                  "name": "good"
+                },
+                {
+                  "name": "evil"
+                }
+              ]
+            },
+            "by": "fac",
+            "memo": "phase",
+            "kind": "judge"
+          }
+        },
+        {
+          "present": {
+            "of": "me",
+            "facet": "team",
+            "as": {
+              "get": "side"
+            },
+            "until": "dawn"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "poll",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "day"
+        }
+      },
+      "body": [
+        {
+          "pick": {
+            "var": "v",
+            "from": {
+              "of": [
+                {
+                  "name": "yes"
+                },
+                {
+                  "name": "no"
+                }
+              ]
+            },
+            "by": {
+              "each": {
+                "players": {
+                  "is": {
+                    "of": "it",
+                    "facet": "alive",
+                    "value": {
+                      "lit": {
+                        "bool": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "default": {
+              "value": {
+                "name": "no"
+              }
+            }
+          }
+        },
+        {
+          "tell": {
+            "to": {
+              "players": null
+            },
+            "fact": "poll-yes",
+            "kind": "public",
+            "value": {
+              "agg": {
+                "agg": "count",
+                "set": {
+                  "value": {
+                    "get": "v"
+                  }
+                },
+                "per": {
+                  "test": {
+                    "cmp": [
+                      {
+                        "field": {
+                          "of": "it",
+                          "field": "1"
+                        }
+                      },
+                      "eq",
+                      {
+                        "name": "yes"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "narrator-judged",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "body": ["judge"]
+    }
+  },
+  {
+    "name": "secret-strike",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "phase": {
+          "phase": "night"
+        }
+      },
+      "signature": {
+        "targets": [
+          {
+            "var": "t",
+            "from": {
+              "players": {
+                "and": [
+                  {
+                    "is": {
+                      "of": "it",
+                      "facet": "alive",
+                      "value": {
+                        "lit": {
+                          "bool": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": ["it", "ne", "me"]
+                  }
+                ]
+              }
+            },
+            "visit": true
+          }
+        ]
+      },
+      "body": [
+        {
+          "kill": {
+            "target": {
+              "get": "t"
+            },
+            "cause": "strike",
+            "hidden": true
+          }
+        }
+      ],
+      "options": {
+        "order": {
+          "first": 50,
+          "other": 50,
+          "step": "kill"
+        }
+      }
+    }
+  },
+  {
+    "name": "reveal-the-hidden",
+    "template": {
+      "id": "template",
+      "trigger": {
+        "act": {
+          "window": "day"
+        }
+      },
+      "options": {
+        "limit": {
+          "uses": 1
+        }
+      },
+      "body": [
+        {
+          "reveal-deaths": {}
+        }
+      ]
+    }
+  }
+]

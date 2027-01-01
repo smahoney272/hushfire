@@ -1,0 +1,77 @@
+team: lantern
+category: warden
+abilities:
+  # First night: two players, and a warden or wanderer role one of them holds. The Narrator picks
+  # which kind, and the two. With no other player of that kind in play, it learns that instead.
+  # It learns each of the two as a player who might be that role.
+  # The mire-brewer and the corpse-candle may register as wardens.
+  - ability:
+      id: mend-nets
+      trigger: { phase: { phase: night, n: first } }
+      body:
+        - pick:
+            var: kind
+            by: fac
+            from: { of: [{ name: warden }, { name: wanderer }] }
+            default: first
+        - let:
+            var: holders
+            value:
+              set:
+                players:
+                  and:
+                    - { cmp: [it, ne, me] }
+                    - or:
+                        - is: { of: it, facet: category, value: { get: kind }, lens: "true" }
+                        - and:
+                            - { cmp: [{ get: kind }, eq, { name: warden }] }
+                            - in:
+                                - { attr: { of: it, facet: role, lens: "true" } }
+                                - { of: [{ name: mire-brewer }, { name: corpse-candle }] }
+        - if:
+            cond:
+              { cmp: [{ agg: { agg: count, set: { value: { get: holders } } } }, eq, { int: 0 }] }
+            then:
+              - tell: { to: { of: [me] }, fact: none-in-play, value: { get: kind } }
+            else:
+              - pick:
+                  var: x
+                  by: fac
+                  from: { value: { get: holders } }
+                  default: first
+              - pick:
+                  var: r
+                  by: fac
+                  from:
+                    roles:
+                      among: all
+                      filter:
+                        and:
+                          - is: { of: it, facet: category, value: { get: kind } }
+                          - or:
+                              - is:
+                                  {
+                                    of: it,
+                                    facet: name,
+                                    value: { attr: { of: { get: x }, facet: role, lens: "true" } },
+                                  }
+                              - not:
+                                  is:
+                                    {
+                                      of: { get: x },
+                                      facet: category,
+                                      value: { get: kind },
+                                      lens: "true",
+                                    }
+                  default: first
+              - pick:
+                  var: y
+                  by: fac
+                  from: { players: { and: [{ cmp: [it, ne, me] }, { cmp: [it, ne, { get: x }] }] } }
+                  default: first
+              - each:
+                  var: s
+                  set: { of: [{ get: x }, { get: y }] }
+                  body:
+                    - tell:
+                        { to: { of: [me] }, about: { get: s }, fact: might-be, value: { get: r } }

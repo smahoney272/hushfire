@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+# Dependency install scripts run only when allowed here. Lefthook's isn't needed, because the root
+# `prepare` script installs the git hooks.
+allowBuilds:
+  lefthook: false
+# The router offers optional agent skills on install; the app doesn't need them.
+permissions:
+  "@tanstack/react-router":
+    skills: false
