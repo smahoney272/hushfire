@@ -2,6 +2,7 @@ import { Button } from "@hushfire/ui";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { instance } from "../instance";
+import { safeLink } from "../instance/served";
 import { optionalLinks } from "../instance/schema";
 import { countriesIn } from "../shared/countries";
 import { usePageTitle } from "../shared/usePageTitle";
@@ -57,7 +58,7 @@ export function SafetyScreen() {
         </ul>
         <div>
           <p>{t("safety.fixed.source")}</p>
-          <a href={instance.links.source_code}>{t("safety.fixed.sourceLink")}</a>
+          <a href={safeLink(instance.links.source_code)}>{t("safety.fixed.sourceLink")}</a>
         </div>
       </section>
       {typeof page === "object" ? (
@@ -184,7 +185,7 @@ function Operator() {
           <ul className="safety__links">
             {published.map((key) => (
               <li key={key}>
-                <a href={links[key]}>{t(`footer.${key}`)}</a>
+                <a href={safeLink(links[key])}>{t(`footer.${key}`)}</a>
               </li>
             ))}
           </ul>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "../account/AccountProvider";
 import { instance } from "../instance";
+import { safeLink } from "../instance/served";
 import { optionalLinks } from "../instance/schema";
 import { NewsLink } from "../news/NewsLink";
 import { NewsProvider } from "../news/NewsProvider";
@@ -159,7 +160,7 @@ function Frame() {
         <footer className="shell__footer" aria-label={t("footer.label")}>
           <ul className="shell__footer-links">
             <li>
-              <a href={instance.links.source_code}>{t("footer.source")}</a>
+              <a href={safeLink(instance.links.source_code)}>{t("footer.source")}</a>
             </li>
             <li>
               <Link to="/report">{t("footer.report")}</Link>
@@ -169,7 +170,7 @@ function Frame() {
             </li>
             {links.map((key) => (
               <li key={key}>
-                <a href={instance.links[key]}>{t(`footer.${key}`)}</a>
+                <a href={safeLink(instance.links[key])}>{t(`footer.${key}`)}</a>
               </li>
             ))}
           </ul>

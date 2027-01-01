@@ -9,3 +9,6 @@ allowBuilds:
 permissions:
   "@tanstack/react-router":
     skills: false
+overrides:
+  "glob@>=9.0.0 <15.0.14": ">=15.0.14"
+  "minimatch@>=7.0.0 <11.0.25": ">=11.0.25"
