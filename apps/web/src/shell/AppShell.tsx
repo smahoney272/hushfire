@@ -3,7 +3,8 @@ import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "../account/AccountProvider";
-import { instance, safeLink } from "../instance";
+import { instance } from "../instance";
+import { safeLink } from "../instance/served";
 import { optionalLinks } from "../instance/schema";
 import { NewsLink } from "../news/NewsLink";
 import { NewsProvider } from "../news/NewsProvider";

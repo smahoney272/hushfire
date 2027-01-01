@@ -1,7 +1,8 @@
 import { Button } from "@hushfire/ui";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { instance, safeLink } from "../instance";
+import { instance } from "../instance";
+import { safeLink } from "../instance/served";
 import { optionalLinks } from "../instance/schema";
 import { countriesIn } from "../shared/countries";
 import { usePageTitle } from "../shared/usePageTitle";

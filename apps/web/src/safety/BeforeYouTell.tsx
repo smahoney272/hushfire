@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { instance, safeLink } from "../instance";
+import { instance } from "../instance";
+import { safeLink } from "../instance/served";
 import { missing } from "./published";
 import "./safety.css";
 import { listIn } from "../shared/formats";

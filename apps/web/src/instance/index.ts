@@ -7,7 +7,5 @@ import { served } from "./served";
 
 declare const __HUSHFIRE_INSTANCE__: InstanceConfig | null;
 
-export { safeLink } from "./served";
-
 /** Its configuration. */
 export const instance: InstanceConfig = __HUSHFIRE_INSTANCE__ ?? served().instance;
