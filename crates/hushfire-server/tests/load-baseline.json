@@ -7,11 +7,11 @@
     "pace": "Pace { least: 1s, most: 3s, spread: 2 }, patience 5s"
   },
   "measured": {
-    "bytes_per_player_per_action": 645.0921108970242,
-    "db_writes_per_action": 3.3429672447013488,
-    "valkey_calls_per_action": 0.12515042117930206,
+    "bytes_per_player_per_action": 672.5498526005475,
+    "db_writes_per_action": 3.414403032217309,
+    "valkey_calls_per_action": 0.131396083385976,
     "memory_per_game": {
-      "rss-linux": 617984.0,
+      "rss-linux": 812544.0,
       "working-set-windows": 1982976.0
     }
   }
