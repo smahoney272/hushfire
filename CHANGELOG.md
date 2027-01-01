@@ -10,6 +10,8 @@ instance operator would notice. Internal refactors and tests don't need one.
 
 ## [Unreleased]
 
+## [0.1.0-rc.1] - 2027-01-01
+
 ### Added
 
 - **Roles from Discord:** a space's owner can have its roles for running games follow those on a Discord server they manage, for each member who chooses it. It only takes back what it gave, and can't give a role that reads reports or manages people.

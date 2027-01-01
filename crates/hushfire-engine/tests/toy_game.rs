@@ -229,7 +229,13 @@ fn projections_after_the_deal() {
     insta::assert_json_snapshot!("holder", authority.project(Viewer::Seat(holder)));
     insta::assert_json_snapshot!("other-seat", authority.project(Viewer::Seat(other)));
     insta::assert_json_snapshot!("public", authority.project(Viewer::Public));
-    insta::assert_json_snapshot!("truth", authority.project(Viewer::Truth));
+    let mut truth = authority.project(Viewer::Truth);
+    if let Projection::Truth(view) = &mut truth {
+        for batch in &mut view.batches {
+            batch.engine = EngineVersion("[engine]".to_owned());
+        }
+    }
+    insta::assert_json_snapshot!("truth", truth);
 }
 
 #[test]
