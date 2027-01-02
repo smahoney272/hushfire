@@ -878,3 +878,72 @@ async fn someone_can_be_blocked_by_their_seat_during_a_game() {
     assert_eq!(server.blocks(&ana).await[0].1, "Cai");
     assert_eq!(server.blocks(&cai).await.len(), 0);
 }
+
+#[tokio::test]
+async fn signed_in_accounts_use_their_stored_age_and_guests_must_give_one() {
+    let server = Server::start().await;
+    let adult = server.sign_up(ADULT).await;
+    let teen = server.sign_up(15).await;
+
+    // Guests still need to answer the age screen.
+    let (status, body) = server
+        .post("/api/rooms", json!({ "who": { "name": "G1" } }))
+        .await;
+    assert_eq!(
+        (status, body["reason"].clone()),
+        (StatusCode::BAD_REQUEST, json!("bad-date"))
+    );
+
+    // Signed-in adult can open an adults-only room with no `born` field.
+    let (status, body) = server
+        .request(
+            Method::POST,
+            "/api/rooms",
+            Some(&adult.cookie),
+            ORIGIN,
+            json!({ "who": { "name": "Nia" }, "audience": "adults-only" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let room: Admission = serde_json::from_value(body).unwrap();
+
+    // Guest joining without `born` is refused.
+    let (status, body) = server
+        .post(
+            &format!("/api/rooms/{}/people", room.room),
+            json!({ "who": { "name": "G2" } }),
+        )
+        .await;
+    assert_eq!(
+        (status, body["reason"].clone()),
+        (StatusCode::BAD_REQUEST, json!("bad-date"))
+    );
+
+    // Signed-in minor is still refused by their stored account age band.
+    let (status, body) = server
+        .request(
+            Method::POST,
+            &format!("/api/rooms/{}/people", room.room),
+            Some(&teen.cookie),
+            ORIGIN,
+            json!({ "who": { "name": "Kit" } }),
+        )
+        .await;
+    assert_eq!(
+        (status, body["reason"].clone()),
+        (StatusCode::FORBIDDEN, json!("audience"))
+    );
+
+    // Signed-in adult can join a mixed room with no `born` field.
+    let mixed = server.open(json!({})).await;
+    let (status, body) = server
+        .request(
+            Method::POST,
+            &format!("/api/rooms/{}/people", mixed.room),
+            Some(&adult.cookie),
+            ORIGIN,
+            json!({ "who": { "name": "Ana" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+}

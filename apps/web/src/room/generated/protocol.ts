@@ -512,9 +512,10 @@ export type Joining = {
  */
 who: Introduction, 
 /**
- * When they were born, from the age screen. Only their age band is kept.
+ * When they were born, from the age screen. Only their age band is kept. Signed-in accounts
+ * may leave it out, and their account's age band is used.
  */
-born: Born, };
+born?: Born, };
 
 /**
  * Someone knocking.
@@ -818,9 +819,10 @@ export type Opening = {
  */
 who: Introduction, 
 /**
- * When they were born, from the age screen. Only their age band is kept.
+ * When they were born, from the age screen. Only their age band is kept. Signed-in accounts
+ * may leave it out, and their account's age band is used.
  */
-born: Born, 
+born?: Born, 
 /**
  * Who the room is for. Left out, it's the instance's default for guest rooms. It can't be
  * changed once the room is open.

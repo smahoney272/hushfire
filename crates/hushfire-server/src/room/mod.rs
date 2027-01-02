@@ -670,20 +670,26 @@ fn unavailable(error: impl std::error::Error) -> Refused {
     refuse(JoinError::Unavailable)
 }
 
-/// Someone coming in, who says they're this old. Signed in, they come as their account, and the
-/// younger of the two ages counts.
+/// Someone coming in, who may have said how old they are. Signed in, they come as their account
+/// (and if they also gave an age, the younger of the two counts). Guests must give one.
 async fn newcomer(
     state: &AppState,
     headers: &HeaderMap,
-    age: Age,
+    age: Option<Age>,
 ) -> Result<(Person, Option<Uuid>), Refused> {
     let arriving = account::arriving(state, headers).await;
     let Some(arriving) = arriving.map_err(|_| refuse(JoinError::Unavailable))? else {
+        let Some(age) = age else {
+            return Err(refuse(JoinError::BadDate));
+        };
         return Ok((Person::guest(age), None));
     };
-    let who = Person {
-        age: age.younger(arriving.who.age),
-        ..arriving.who
+    let who = match age {
+        Some(given) => Person {
+            age: given.younger(arriving.who.age),
+            ..arriving.who
+        },
+        None => arriving.who,
     };
     Ok((who, Some(arriving.account)))
 }
@@ -733,7 +739,7 @@ pub async fn create(
         .map(|r| proof(&r.proof).map_err(|_| JoinError::BadProof))
         .transpose()
         .map_err(refuse)?;
-    let age = declared(born).map_err(refuse)?;
+    let age = born.map(declared).transpose().map_err(refuse)?;
     let hosting = Hosting::read(&state, place, audience).await?;
     let (arrives, account) = newcomer(&state, &headers, age).await?;
     let new = NewRoom {
@@ -997,7 +1003,7 @@ async fn come_in(
     link: String,
 ) -> Result<(StatusCode, Json<Admission>), Refused> {
     let Joining { who, born } = given;
-    let age = declared(born).map_err(refuse)?;
+    let age = born.map(declared).transpose().map_err(refuse)?;
     let intro = check(&who).map_err(refuse)?;
     // Counted before the room is found, so asking for rooms that aren't there is limited too.
     spend(state, client, Limited::Join).await?;
