@@ -214,7 +214,7 @@ describe("a signed-in device that never joined", () => {
     });
     await renderAt(`/online/${room}`);
     expect(await screen.findByRole("link", { name: "Account" })).toBeVisible();
-    expect(screen.getByRole("heading", { level: 1, name: "Before you join" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Join the room" })).toBeVisible();
     expect(FakeSocket.all).toEqual([]);
   });
 

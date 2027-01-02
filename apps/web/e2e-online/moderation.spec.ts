@@ -94,7 +94,6 @@ test("an adult reported for child safety is held, told so, and freed when the ca
 
   const nia = await enter(browser, "/online", "Nia", "Open a room");
   await ben.goto(await nia.getByLabel("Invite link").inputValue());
-  await giveAge(ben, 30);
   await ben.getByLabel("Your name").fill("Ben");
   await ben.getByRole("button", { name: "Join" }).click();
   await expect(ben.getByRole("heading", { level: 1, name: "The lobby" })).toBeVisible();
@@ -156,7 +155,6 @@ test("an operator hands a case over, and finds it again once it's closed", async
   const link = await nia.getByLabel("Invite link").inputValue();
   const ana = await enter(browser, link, "Ana", "Join");
   await ben.goto(link);
-  await giveAge(ben, 30);
   await ben.getByLabel("Your name").fill("Ben");
   await ben.getByRole("button", { name: "Join" }).click();
   await expect(ben.getByRole("heading", { level: 1, name: "The lobby" })).toBeVisible();
@@ -233,7 +231,6 @@ async function spaceWithRoom(browser: Browser) {
   await nia.reload();
   await expect(nia.getByRole("heading", { name: "Reports and appeals" })).toHaveCount(0);
   await nia.getByRole("link", { name: "Open a room" }).click();
-  await giveAge(nia, 30);
   await nia.getByRole("button", { name: "Open a room" }).click();
   const room = await nia.getByLabel("Invite link").inputValue();
   for (const [page, name] of [
@@ -241,7 +238,6 @@ async function spaceWithRoom(browser: Browser) {
     [cy, "Cy"],
   ] as const) {
     await page.goto(room);
-    await giveAge(page, 30);
     await page.getByLabel("Your name").fill(name);
     await page.getByRole("button", { name: "Join" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "The lobby" })).toBeVisible();

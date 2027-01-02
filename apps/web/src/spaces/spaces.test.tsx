@@ -756,15 +756,13 @@ describe("games", () => {
     });
     const { container } = await renderAt("/spaces/s1");
     await userEvent.click(await screen.findByRole("link", { name: "Open a room" }));
-    await userEvent.selectOptions(await screen.findByLabelText("Month"), "4");
-    await userEvent.type(screen.getByLabelText("Year"), "2001");
-    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText(/Only people in Night Owls can join/)).toBeVisible();
-    expect(screen.getByLabelText("Your name")).toHaveValue("Ana");
+    expect(screen.getByText("Opening as Ana")).toBeVisible();
     expect(screen.queryByLabelText("Who is the room for?")).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
     const counts = await screen.findByLabelText("Do these games count in a league?");
     await userEvent.selectOptions(counts, "Winter nights");
+    await userEvent.click(screen.getByText("Game and table options"));
     await userEvent.click(screen.getByLabelText("Private notes and marks on players"));
     await userEvent.click(screen.getByRole("button", { name: "Open a room" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("You can't open a room there");
@@ -773,7 +771,6 @@ describe("games", () => {
         "/api/rooms",
         {
           who: { name: "Ana" },
-          born: { year: 2001, month: 4 },
           game: expect.any(String) as string,
           modifiers: [],
           spread_teams: false,
@@ -795,9 +792,7 @@ describe("games", () => {
     server((path) => (path === "/api/spaces/s1" ? view : new No("unavailable")));
     await renderAt("/spaces/s1");
     await userEvent.click(await screen.findByRole("link", { name: "Open a room" }));
-    await userEvent.selectOptions(await screen.findByLabelText("Month"), "4");
-    await userEvent.type(screen.getByLabelText("Year"), "2001");
-    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Change for this room" }));
     // The name they have in the space comes before their profile's.
     expect(await screen.findByLabelText("Your name")).toHaveValue("Ana");
     expect(screen.getByLabelText(/^Your pronouns/)).toHaveValue(offered);

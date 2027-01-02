@@ -1808,11 +1808,11 @@ async fn joining_by_invite_link_checks_the_age_against_the_room() {
     let bad = json!({ "who": { "name": "Kit" }, "born": { "year": 2001, "month": 13 } });
     let answer = server.post(&people(&mixed.room), bad).await;
     assert_eq!(answer, refusal(StatusCode::BAD_REQUEST, "bad-date"));
-    // Saying nothing about age isn't a way in.
+    // Saying nothing about age isn't a way in for a guest.
     let silent = json!({ "who": { "name": "Kit" } });
     assert_eq!(
-        server.post(&people(&mixed.room), silent).await.0,
-        StatusCode::UNPROCESSABLE_ENTITY
+        server.post(&people(&mixed.room), silent).await,
+        refusal(StatusCode::BAD_REQUEST, "bad-date")
     );
 
     for (age, name) in [

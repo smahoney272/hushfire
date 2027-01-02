@@ -41,8 +41,7 @@ test("someone makes a space, and a friend joins by its link", async ({ browser }
 
   // Ana opens a room there, and Ben finds it.
   await ana.getByRole("link", { name: "Open a room" }).click();
-  await giveAge(ana, 30);
-  await expect(ana.getByLabel("Your name")).toHaveValue("Ana");
+  await expect(ana.getByText("Opening as Ana")).toBeVisible();
   await check(ana);
   await ana.getByRole("button", { name: "Open a room" }).click();
   await expect(ana.getByText(/^It's in Night Owls/)).toBeVisible();
@@ -51,7 +50,6 @@ test("someone makes a space, and a friend joins by its link", async ({ browser }
   await expect(ben.getByText("run by Ana")).toBeVisible();
   await check(ben);
   await ben.getByRole("link", { name: "Join Ana's game" }).click();
-  await giveAge(ben, 30);
   await ben.getByLabel("Your name").fill("Ana");
   await ben.getByRole("button", { name: "Join" }).click();
   await expect(ben.getByRole("alert")).toContainText("Someone else in the space has that name");

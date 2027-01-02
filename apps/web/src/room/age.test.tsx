@@ -305,6 +305,98 @@ describe("opening a room", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("You can't open a room for that.");
     expect(choice).toBeVisible();
   });
+
+  it("skips the age screen and collapses identity when signed in with a profile name", async () => {
+    const account = {
+      id: "a1",
+      born: { year: 1990, month: 4 },
+      profile: {
+        name: "Scott",
+        pronouns: "he/him",
+        pronouns_for: "everyone",
+        picture: null,
+      },
+      methods: [],
+      rooms: [],
+    };
+    const fetched = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) => {
+      if (path === "/api/account") return Promise.resolve(Response.json(account));
+      if (path === "/api/rooms") {
+        return Promise.resolve(Response.json({ room, key: "k" }, { status: 201 }));
+      }
+      return Promise.resolve(new Response(null, { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetched);
+    rememberRoom({ room, key: "k", name: "Scott" });
+
+    const { container } = await renderAt("/online");
+    expect(await screen.findByText("Opening as Scott (he/him)")).toBeVisible();
+    expect(screen.queryByLabelText("Month")).toBeNull();
+    expect(screen.queryByLabelText("Your name")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Already in a room" })).toBeVisible();
+    expect(screen.getByText("Defaults")).toBeVisible();
+    expect(await axeViolations(container)).toEqual([]);
+
+    // Opening "Game and table options" updates the changed badge live.
+    await userEvent.click(screen.getByText("Game and table options"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Spread teams around" }));
+    expect(screen.getByText("1 changed")).toBeVisible();
+
+    // Toggling "Change for this room" reveals the editable name/pronouns inputs.
+    await userEvent.click(screen.getByRole("button", { name: "Change for this room" }));
+    expect(screen.getByLabelText("Your name")).toHaveValue("Scott");
+    expect(screen.getByLabelText(/^Your pronouns/)).toHaveValue("he/him");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByLabelText("Your name")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Open a room" }));
+    const opened = fetched.mock.calls.find(([path]) => path === "/api/rooms");
+    const body = JSON.parse(opened?.[1]?.body as string) as Record<string, unknown>;
+    expect(body).not.toHaveProperty("born");
+    expect(body).toMatchObject({
+      who: { name: "Scott", pronouns: "he/him" },
+      spread_teams: true,
+    });
+  });
+
+  it("skips the age screen when joining while signed in and expands inputs on name refusal", async () => {
+    const account = {
+      id: "a1",
+      born: { year: 1990, month: 4 },
+      profile: {
+        name: "Scott",
+        pronouns: null,
+        pronouns_for: "everyone",
+        picture: null,
+      },
+      methods: [],
+      rooms: [],
+    };
+    let tries = 0;
+    const fetched = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) => {
+      if (path === "/api/account") return Promise.resolve(Response.json(account));
+      if (path === `/api/rooms/${room}/people`) {
+        tries += 1;
+        return tries === 1
+          ? Promise.resolve(Response.json({ reason: "name-taken" }, { status: 409 }))
+          : Promise.resolve(Response.json({ room, key: "k" }, { status: 201 }));
+      }
+      return Promise.resolve(new Response(null, { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetched);
+
+    const { container } = await renderAt(`/online/${room}`);
+    expect(await screen.findByText("Joining as Scott")).toBeVisible();
+    expect(screen.queryByLabelText("Month")).toBeNull();
+    expect(screen.queryByLabelText("Your name")).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Join" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("or one like it");
+    expect(screen.getByLabelText("Your name")).toBeVisible();
+    const first = fetched.mock.calls.find(([path]) => path === `/api/rooms/${room}/people`);
+    expect(JSON.parse(first?.[1]?.body as string)).not.toHaveProperty("born");
+  });
 });
 
 describe("the lobby", () => {

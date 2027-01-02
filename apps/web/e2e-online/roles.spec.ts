@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { check } from "../e2e/check";
-import { giveAge, person, signUp } from "./people";
+import { person, signUp } from "./people";
 import { test } from "./test";
 
 test("an owner makes a role, and whoever has it runs games there", async ({ browser }) => {
@@ -50,7 +50,6 @@ test("an owner makes a role, and whoever has it runs games there", async ({ brow
   await expect(ben.getByRole("region", { name: "Roles" })).toHaveCount(0);
   await check(ben);
   await ben.getByRole("link", { name: "Open a room" }).click();
-  await giveAge(ben, 30);
   await ben.getByRole("button", { name: "Open a room" }).click();
   await expect(ben.getByText(/^It's in Day Larks/)).toBeVisible();
 

@@ -10,6 +10,10 @@ instance operator would notice. Internal refactors and tests don't need one.
 
 ## [Unreleased]
 
+### Changed
+
+- **Opening and joining online rooms:** signed-in accounts now skip the age screen (using their stored age band), see a compact summary row with a toggle to change their name or pronouns for the room, and find active rooms above the form. Rule changes, custom setups, saved setups, team spreading and player aids now sit inside **Game and table options**.
+
 ## [0.1.0-rc.2] - 2027-01-02
 
 ### Fixed

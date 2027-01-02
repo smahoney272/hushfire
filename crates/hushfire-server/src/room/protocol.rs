@@ -1168,8 +1168,11 @@ pub struct WaitingToPlay {
 pub struct Joining {
     /// What to call them.
     pub who: Introduction,
-    /// When they were born, from the age screen. Only their age band is kept.
-    pub born: Born,
+    /// When they were born, from the age screen. Only their age band is kept. Signed-in accounts
+    /// may leave it out, and their account's age band is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub born: Option<Born>,
 }
 
 /// The body of a request to open a room. It has no `Debug`, because it holds a month and year of
@@ -1184,8 +1187,11 @@ pub struct Joining {
 pub struct Opening {
     /// What to call them.
     pub who: Introduction,
-    /// When they were born, from the age screen. Only their age band is kept.
-    pub born: Born,
+    /// When they were born, from the age screen. Only their age band is kept. Signed-in accounts
+    /// may leave it out, and their account's age band is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub born: Option<Born>,
     /// Who the room is for. Left out, it's the instance's default for guest rooms. It can't be
     /// changed once the room is open.
     #[serde(default, skip_serializing_if = "Option::is_none")]
