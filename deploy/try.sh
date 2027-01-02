@@ -7,10 +7,15 @@ set -euo pipefail
 
 password() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
+http_port="${HUSHFIRE_HTTP_PORT:-18080}"
+https_port="${HUSHFIRE_HTTPS_PORT:-18443}"
+
 settings="$(mktemp)"
 cat > "$settings" <<END
 COMPOSE_PROFILES=https
 HUSHFIRE_DOMAIN=localhost
+HUSHFIRE_HTTP_PORT=$http_port
+HUSHFIRE_HTTPS_PORT=$https_port
 POSTGRES_PASSWORD=$(password)
 HUSHFIRE_SERVER_PASSWORD=$(password)
 VALKEY_PASSWORD=$(password)
@@ -29,7 +34,12 @@ trap finish EXIT
 fail() { echo "FAILED: $1" >&2; exit 1; }
 
 # Caddy signs localhost's certificate itself, so nothing outside is asked for one.
-ask() { curl --silent --show-error --insecure --max-time 10 "$@"; }
+ask() {
+  curl --silent --show-error --insecure --max-time 10 \
+    --connect-to "localhost:443:127.0.0.1:$https_port" \
+    --connect-to "localhost:80:127.0.0.1:$http_port" \
+    "$@"
+}
 
 compose up --build --detach
 
