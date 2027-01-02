@@ -10,6 +10,13 @@ instance operator would notice. Internal refactors and tests don't need one.
 
 ## [Unreleased]
 
+## [0.1.0-rc.2] - 2027-01-02
+
+### Fixed
+
+- Room connections wait one heartbeat interval before sending the first ping, so a client that leaves or is removed right after connecting still receives its closing reason.
+- Pin `sigstore/cosign-installer` to `v4.1.4` in the release workflow and allow `deploy/try.sh` to use unprivileged proxy ports.
+
 ## [0.1.0-rc.1] - 2027-01-01
 
 ### Added

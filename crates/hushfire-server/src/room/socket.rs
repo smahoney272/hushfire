@@ -10,7 +10,7 @@ use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
 use hushfire_engine::screen::message::{FromScreen, Place, ToScreen, check_format};
 use tokio::sync::mpsc;
-use tokio::time::{MissedTickBehavior, interval, timeout};
+use tokio::time::{Instant, MissedTickBehavior, interval, interval_at, timeout};
 
 use super::identity::{Credential, KeyHash, RoomId};
 use super::protocol::{Closed, Incoming, Outgoing, RoomMessage, RoomRequest};
@@ -207,7 +207,9 @@ async fn talk(
     table: &mpsc::Sender<ToTable>,
     limits: Limits,
 ) {
-    let mut beat = interval(limits.heartbeat);
+    // Wait a full heartbeat before the first ping so a client leaving or being removed right after
+    // connecting doesn't reply with a pong into a closing socket and lose its closing reason.
+    let mut beat = interval_at(Instant::now() + limits.heartbeat, limits.heartbeat);
     beat.set_missed_tick_behavior(MissedTickBehavior::Delay);
     let mut unanswered = 0;
     let mut refill = interval(PACE);
