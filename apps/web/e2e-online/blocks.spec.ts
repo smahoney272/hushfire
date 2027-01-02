@@ -1,11 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 import { check } from "../e2e/check";
-import { giveAge, person, signUp } from "./people";
+import { person, signUp } from "./people";
 import { test } from "./test";
 
 async function arrive(page: Page, url: string, name: string, go: string) {
   await page.goto(url);
-  await giveAge(page, 30);
   await page.getByLabel("Your name").fill(name);
   await expect(page.getByText(/this place will belong to your account/)).toBeVisible();
   await page.getByRole("button", { name: go }).click();

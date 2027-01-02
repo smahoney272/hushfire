@@ -135,13 +135,24 @@ function JoinSteps({
   onJoined: (key: string, name: string) => void;
 }) {
   const { t } = useTranslation();
+  const { state: account } = useAccount();
   const offered = useOffered("room");
   const [step, setStep] = useState<JoinStep>(() => {
     if (isTurnedAway()) return { at: "away", from: "here" };
     if (isTurnedAwayFrom(room)) return { at: "away", from: "room" };
     return { at: "age" };
   });
-  const screen = useStepFocus<HTMLDivElement>(step.at);
+  const signedIn = account.status === "signed-in";
+  const skipAge = signedIn && !(step.at === "age" && step.problem);
+  const focusKey =
+    step.at === "away"
+      ? "away"
+      : skipAge
+        ? "name"
+        : account.status === "loading"
+          ? "loading"
+          : step.at;
+  const screen = useStepFocus<HTMLDivElement>(focusKey);
 
   const refused = (reason: JoinError) => {
     if (reason === "refused") {
@@ -159,16 +170,16 @@ function JoinSteps({
   let content: ReactNode;
   if (step.at === "away") {
     content = <TurnedAway message={t(`room.age.${step.from}`)} />;
-  } else if (step.at === "age") {
+  } else if (account.status === "loading") {
     content = (
-      <AgeScreen
-        title={t(watches ? "room.watch.join.age" : "room.age.joinTitle")}
-        problem={step.problem}
-        onAnswer={(born) => setStep({ at: "name", born })}
-      />
+      <div className="board">
+        <h1 className="hf-title">{t(watches ? "room.watch.join.title" : "room.join.title")}</h1>
+        <p role="status">{t("spaces.loading")}</p>
+      </div>
     );
-  } else {
-    const { born } = step;
+  } else if (skipAge || step.at === "name") {
+    const born = step.at === "name" ? step.born : undefined;
+    const showInlineAccount = !watches && signedIn && !offered.name?.trim();
     content = (
       <div className="board">
         <h1 className="hf-title">{t(watches ? "room.watch.join.title" : "room.join.title")}</h1>
@@ -176,7 +187,8 @@ function JoinSteps({
         <IntroductionForm
           go={t(watches ? "room.watch.join.go" : "room.join.go")}
           offered={offered}
-          send={(who) => (watches ? watchRoom : joinRoom)(room, { who, born })}
+          compact={watches ? undefined : "join"}
+          send={(who) => (watches ? watchRoom : joinRoom)(room, { who, ...(born ? { born } : {}) })}
           watches={watches}
           onRefused={refused}
           onJoined={(joined, name) => {
@@ -184,9 +196,17 @@ function JoinSteps({
             onJoined(joined.key, name);
           }}
         >
-          {watches ? null : <AsYourAccount />}
+          {showInlineAccount ? <AsYourAccount /> : null}
         </IntroductionForm>
       </div>
+    );
+  } else {
+    content = (
+      <AgeScreen
+        title={t(watches ? "room.watch.join.age" : "room.age.joinTitle")}
+        problem={step.problem}
+        onAnswer={(born) => setStep({ at: "name", born })}
+      />
     );
   }
   return <div ref={screen}>{content}</div>;

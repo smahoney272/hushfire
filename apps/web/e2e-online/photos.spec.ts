@@ -50,8 +50,7 @@ test("adults in a room see a photo someone uploaded, and nobody under 18 is told
   const link = await host.getByLabel("Invite link").inputValue();
 
   await ana.goto(link);
-  await giveAge(ana, 30);
-  await ana.getByLabel("Your name", { exact: true }).fill("Ana");
+  await expect(ana.getByText("Joining as Ana")).toBeVisible();
   await ana.getByRole("button", { name: "Join" }).click();
   await expect(host.getByRole("listitem").filter({ hasText: "Ana" })).toBeVisible();
 

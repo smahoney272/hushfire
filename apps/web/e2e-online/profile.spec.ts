@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { check } from "../e2e/check";
-import { giveAge, person, signUp } from "./people";
+import { person, signUp } from "./people";
 import { test } from "./test";
 
 test("a profile goes with someone into a room, which keeps the picture they came in with", async ({
@@ -17,11 +17,13 @@ test("a profile goes with someone into a room, which keeps the picture they came
   await ana.getByRole("button", { name: "Save" }).click();
   await expect(ana.getByText("Your profile is saved.").first()).toBeVisible();
 
-  // It's kept, and a room starts with it.
+  // It's kept, and a room starts with it without asking the age again.
   await ana.goto("/online");
-  await giveAge(ana, 30);
+  await expect(ana.getByText("Opening as Ana (she/her)")).toBeVisible();
+  await ana.getByRole("button", { name: "Change for this room" }).click();
   await expect(ana.getByLabel("Your name", { exact: true })).toHaveValue("Ana");
   await expect(ana.getByLabel(/^Your pronouns/)).toHaveValue("she/her");
+  await ana.getByRole("button", { name: "Done" }).click();
   await ana.getByRole("button", { name: "Open a room" }).click();
   const link = await ana.getByLabel("Invite link").inputValue();
 
@@ -33,8 +35,7 @@ test("a profile goes with someone into a room, which keeps the picture they came
   await cy.getByRole("button", { name: "Save" }).click();
   await expect(cy.getByText("Your profile is saved.").first()).toBeVisible();
   await cy.goto(link);
-  await giveAge(cy, 30);
-  await expect(cy.getByLabel("Your name", { exact: true })).toHaveValue("Cy");
+  await expect(cy.getByText("Joining as Cy")).toBeVisible();
   await cy.getByRole("button", { name: "Join" }).click();
   const theirs = ana.getByRole("listitem").filter({ hasText: "Cy" });
   await expect(theirs.locator('[data-picture="owl"]')).toBeVisible();

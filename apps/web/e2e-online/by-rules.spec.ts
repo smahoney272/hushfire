@@ -11,6 +11,7 @@ async function hosted(browser: Browser, game = "Folk Werewolf", changes: string[
   await ana.getByLabel("Your name").fill("Ana");
   await ana.getByLabel("Which game?").selectOption({ label: game });
   await ana.getByRole("radio", { name: "The rules do, and I play" }).check();
+  if (changes.length > 0) await ana.getByText("Game and table options").click();
   for (const name of changes) await ana.getByRole("checkbox", { name }).check();
   await check(ana);
   await ana.getByRole("button", { name: "Open a room" }).click();
@@ -101,6 +102,7 @@ test("a room plays a setup its host has changed, and everyone sees what's differ
   await ana.getByLabel("Your name").fill("Ana");
   await ana.getByLabel("Which game?").selectOption({ label: "Folk Werewolf" });
   await ana.getByRole("radio", { name: "The rules do, and I play" }).check();
+  await ana.getByText("Game and table options").click();
   await ana.getByText("Change the setup").click();
   await ana.getByRole("checkbox", { name: "Villager" }).uncheck();
   await ana.getByRole("button", { name: "Open a room" }).click();

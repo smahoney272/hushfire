@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { check } from "../e2e/check";
-import { giveAge, person, signUp } from "./people";
+import { person, signUp } from "./people";
 import { test } from "./test";
 
 test("someone makes a role with a form, and opens a room to play it", async ({ browser }) => {
@@ -43,7 +43,6 @@ test("someone makes a role with a form, and opens a room to play it", async ({ b
   await expect(ana.getByRole("heading", { level: 3, name: "River Night" })).toBeVisible();
   await ana.getByRole("link", { name: "Back" }).click();
   await ana.getByRole("link", { name: "Open a room" }).click();
-  await giveAge(ana, 30);
   await ana.getByLabel("Which game?").selectOption("River Night");
   await ana.getByRole("button", { name: "Open a room" }).click();
   await expect(ana.getByText(/^It's in Night Owls/)).toBeVisible();

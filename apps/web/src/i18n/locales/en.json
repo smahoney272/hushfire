@@ -1981,8 +1981,16 @@
       "kept_one": "The names and the game are deleted when you close the room, or {{count}} day after it's last used. If anyone there keeps the games they play with their account, a summary and a record of who did what stay, without anything people wrote. If someone makes a report, what it's about is kept for as long as it's needed.",
       "kept_other": "The names and the game are deleted when you close the room, or {{count}} days after it's last used. If anyone there keeps the games they play with their account, a summary and a record of who did what stay, without anything people wrote. If someone makes a report, what it's about is kept for as long as it's needed.",
       "back": "Go back to a room",
+      "alreadyIn": "Already in a room",
+      "rejoin": "Rejoin",
       "as": "Room {{room}}, as {{name}}",
       "watchAs": "Watch room {{room}}, as {{name}}",
+      "options": {
+        "title": "Game and table options",
+        "defaults": "Defaults",
+        "changed_one": "{{count}} changed",
+        "changed_other": "{{count}} changed"
+      },
       "audience": {
         "legend": "Who is the room for?",
         "help": "It can't be changed once the room is open.",
@@ -2058,7 +2066,14 @@
       "name": "Your name",
       "help": "Everyone in the room sees it. A nickname is fine.",
       "pronouns": "Your pronouns, if you like",
-      "signedIn": "You're signed in, so this place will belong to your account, and you can come back to it on any device you sign in on. Nobody in the room is told."
+      "signedIn": "You're signed in, so this place will belong to your account, and you can come back to it on any device you sign in on. Nobody in the room is told.",
+      "openingAs": "Opening as {{name}}",
+      "openingAsPronouns": "Opening as {{name}} ({{pronouns}})",
+      "joiningAs": "Joining as {{name}}",
+      "joiningAsPronouns": "Joining as {{name}} ({{pronouns}})",
+      "usingAccount": "Using your account",
+      "changeForRoom": "Change for this room",
+      "doneChanging": "Done"
     },
     "refused": {
       "already-here": "Your account is already in this room. Reload this page to take your place.",

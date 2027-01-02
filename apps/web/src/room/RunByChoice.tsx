@@ -20,26 +20,28 @@ export function RunByChoice({ narrator, rules, onChange }: RunByChoiceProps) {
   return (
     <fieldset className="room__run-by">
       <legend className="hf-label">{t("room.runBy.title")}</legend>
-      {([false, true] as const).map((value) => {
-        const way = value ? "rules" : "narrator";
-        return (
-          <div key={way}>
-            <label className="board__check">
-              <input
-                type="radio"
-                name={`${id}-run-by`}
-                checked={rules === value}
-                aria-describedby={`${id}-${way}`}
-                onChange={() => onChange(value)}
-              />
-              {t(`room.runBy.${way}`)}
-            </label>
-            <p id={`${id}-${way}`} className="hf-small board__muted">
-              {t(`room.runBy.${way}Help`)}
-            </p>
-          </div>
-        );
-      })}
+      <div className="room__run-by-options">
+        {([false, true] as const).map((value) => {
+          const way = value ? "rules" : "narrator";
+          return (
+            <div key={way} className="room__run-by-card">
+              <label className="board__check">
+                <input
+                  type="radio"
+                  name={`${id}-run-by`}
+                  checked={rules === value}
+                  aria-describedby={`${id}-${way}`}
+                  onChange={() => onChange(value)}
+                />
+                {t(`room.runBy.${way}`)}
+              </label>
+              <p id={`${id}-${way}`} className="hf-small board__muted">
+                {t(`room.runBy.${way}Help`)}
+              </p>
+            </div>
+          );
+        })}
+      </div>
     </fieldset>
   );
 }
